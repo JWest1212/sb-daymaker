@@ -33,9 +33,13 @@ export interface DigestSummary {
   /** Card Imagery Build Spec Phase 2 §5.5 addendum, 2026-07-10 (Jim's ask), *  confirmed-dead Google venue photos auto-replaced this run, so he can
    *  re-review the stand-in and go find a better photo himself if he wants one. */
   venueFallbacks?: VenueFallbackEvent[];
-  /** Data Arch Redesign 23 Phase 4 §5.4, sources auto-paused THIS run for
-   *  hitting the consecutive-empty threshold. */
-  autoPausedSources?: { key: string; label: string; consecutiveEmpty: number }[];
+  /** Rebuild Wave 1 (R03). Sources that normally yield but returned nothing,
+   *  or errored, on each of their last 3 nights. Nothing is paused any more:
+   *  this list is the alert, and the source keeps running every night. */
+  silentSources?: { key: string; label: string; consecutiveEmpty: number }[];
+  /** Rebuild Wave 1, task 18. One line on the weekly backup (written tonight,
+   *  or the date of the latest one, or why it failed). */
+  backup?: string;
 }
 
 export async function sendDigest(sb: SupabaseClient, s: DigestSummary): Promise<void> {
@@ -78,7 +82,7 @@ export async function sendDigest(sb: SupabaseClient, s: DigestSummary): Promise<
   const heldEditions = heldEditionsRes.data ?? [];
   const belowBaseline = ((sourcesRes.data ?? []) as SourceHealthRow[])
     .filter((r) => sourceHealth(r) === 'below_baseline');
-  const autoPausedSources = s.autoPausedSources ?? [];
+  const silentSources = s.silentSources ?? [];
 
   const site = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.sbdaymaker.com';
   const subject = `SB Daymaker, ${queued ?? 0} in review queue (${s.landed} new tonight)`;
@@ -106,8 +110,9 @@ export async function sendDigest(sb: SupabaseClient, s: DigestSummary): Promise<
       ${down.length ? line('⚠ Sources down', down.map((d) => d.source).join(', ')) : ''}
       ${belowBaseline.length ? line('🔻 Below own baseline',
         belowBaseline.map((r) => `${r.label} (${r.last_yield ?? 0}/${r.expected_yield} typical)`).join(', ')) : ''}
-      ${autoPausedSources.length ? line('⏸ Auto-paused tonight',
-        autoPausedSources.map((p) => `${p.label} (${p.consecutiveEmpty} empty runs in a row)`).join(', ')) : ''}
+      ${silentSources.length ? line('🔕 Silent sources',
+        silentSources.map((p) => `${p.label} (nothing for ${p.consecutiveEmpty} nights in a row, still running)`).join(', ')) : ''}
+      ${s.backup ? line('Backup', s.backup) : ''}
       ${failedEditions.length ? line('🔴 Edition assembly failed',
         failedEditions.map((e) => `${e.edition_date} (${e.edition_type}): ${e.skip_reason ?? 'unknown'}`).join('; ')) : ''}
       ${heldEditions.length ? line('⏸ Edition on hold',
@@ -119,7 +124,7 @@ export async function sendDigest(sb: SupabaseClient, s: DigestSummary): Promise<
     <a href="${site}/admin/review" style="display:inline-block;background:#16586A;color:#FCFAF5;text-decoration:none;font-weight:600;padding:11px 20px;border-radius:999px">Review the queue →</a>
     ${(failedEditions.length || heldEditions.length) ? `<a href="${site}/admin/edition-draft" style="display:inline-block;margin-left:10px;background:#B0592A;color:#FCFAF5;text-decoration:none;font-weight:600;padding:11px 20px;border-radius:999px">Review the edition →</a>` : ''}
     ${s.venueFallbacks?.length ? `<a href="${site}/admin/venues" style="display:inline-block;margin-left:10px;background:#7E8B6B;color:#FCFAF5;text-decoration:none;font-weight:600;padding:11px 20px;border-radius:999px">Review venue photos →</a>` : ''}
-    ${(belowBaseline.length || autoPausedSources.length) ? `<a href="${site}/admin/coverage" style="display:inline-block;margin-left:10px;background:#B23A2E;color:#FCFAF5;text-decoration:none;font-weight:600;padding:11px 20px;border-radius:999px">Review source health →</a>` : ''}
+    ${(belowBaseline.length || silentSources.length) ? `<a href="${site}/admin/coverage" style="display:inline-block;margin-left:10px;background:#B23A2E;color:#FCFAF5;text-decoration:none;font-weight:600;padding:11px 20px;border-radius:999px">Review source health →</a>` : ''}
   </div>`;
 
   const ok = await sendEmail({ to, subject, html });

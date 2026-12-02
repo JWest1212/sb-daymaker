@@ -1,5 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { reduceToText, buildExtractUserMessage, extractTool } from './extract';
+import type Anthropic from '@anthropic-ai/sdk';
+import {
+  reduceToText, buildExtractUserMessage, extractTool,
+  splitText, mergeExtractedEvents, extractEvents, MAX_OUTPUT_TOKENS, MAX_SPLIT_DEPTH,
+  type ExtractedEvent, type MessagesClient,
+} from './extract';
 
 describe('reduceToText, strips chrome, keeps content', () => {
   it('removes nav/header/footer/script/style before extracting text', () => {
@@ -55,5 +60,93 @@ describe('extractTool schema', () => {
   it('is strict with no additional properties, matching the enrich.ts precedent', () => {
     expect(extractTool.strict).toBe(true);
     expect((extractTool.input_schema as any).additionalProperties).toBe(false);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Rebuild Wave 1 (R08): long pages are read in parts instead of losing events.
+// ---------------------------------------------------------------------------
+
+function fakeMessage(events: ExtractedEvent[], stop: 'tool_use' | 'max_tokens', inTok = 100, outTok = 50): Anthropic.Message {
+  return {
+    id: 'msg_test', type: 'message', role: 'assistant', model: 'claude-haiku-4-5',
+    stop_reason: stop, stop_sequence: null,
+    content: [{ type: 'tool_use', id: 'tu_1', name: 'extract_events', input: { events } }],
+    usage: { input_tokens: inTok, output_tokens: outTok },
+  } as unknown as Anthropic.Message;
+}
+
+/** A fake client that reports the answer as cut off whenever the page text is
+ *  longer than `limit` characters, and otherwise returns one event per line. */
+function fakeClient(limit: number) {
+  const bodies: Anthropic.MessageCreateParamsNonStreaming[] = [];
+  const client: MessagesClient = {
+    messages: {
+      create: async (body) => {
+        bodies.push(body);
+        const content = String(body.messages[0].content);
+        const text = content.slice(content.indexOf('Page text:\n') + 'Page text:\n'.length);
+        const events = text.split('\n').filter(Boolean).map((line) => ({ title: line, start_date: '2026-12-10', confidence: 'high' as const }));
+        return fakeMessage(events, text.length > limit ? 'max_tokens' : 'tool_use');
+      },
+    },
+  };
+  return { client, bodies };
+}
+
+describe('splitText', () => {
+  it('cuts at the line break nearest the middle', () => {
+    expect(splitText('Event A\nEvent B\nEvent C\nEvent D')).toEqual(['Event A\nEvent B', 'Event C\nEvent D']);
+  });
+  it('falls back to a space, then the middle, never losing text', () => {
+    const [a, b] = splitText('one two three four');
+    expect(`${a} ${b}`).toBe('one two three four');
+    const [c, d] = splitText('abcdefgh');
+    expect(c + d).toBe('abcdefgh');
+  });
+});
+
+describe('mergeExtractedEvents', () => {
+  it('keeps one of any events sharing a title and start, ignoring case and punctuation', () => {
+    const a: ExtractedEvent = { title: 'Jazz Night!', start_date: '2026-12-10', start_time: '20:00', confidence: 'high' };
+    const b: ExtractedEvent = { title: 'jazz night', start_date: '2026-12-10', start_time: '20:00', confidence: 'low' };
+    const c: ExtractedEvent = { title: 'Jazz Night', start_date: '2026-12-11', start_time: '20:00', confidence: 'high' };
+    expect(mergeExtractedEvents([[a], [b, c]])).toEqual([a, c]);
+  });
+});
+
+describe('extractEvents', () => {
+  it('reads a short page in one call with the raised output cap', async () => {
+    const { client, bodies } = fakeClient(1_000);
+    const r = await extractEvents('https://example.com/cal', 'Show one\nShow two', client);
+    expect(r.calls).toBe(1);
+    expect(r.truncated).toBe(false);
+    expect(r.events.map((e) => e.title)).toEqual(['Show one', 'Show two']);
+    expect(r.events[0].url).toBe('https://example.com/cal');
+    expect(bodies[0].max_tokens).toBe(MAX_OUTPUT_TOKENS);
+    expect(bodies[0].model).toBe('claude-haiku-4-5');
+  });
+
+  it('splits a page whose answer was cut off and merges the parts', async () => {
+    const lines = Array.from({ length: 8 }, (_, i) => `Show number ${i + 1}`);
+    const { client } = fakeClient(80);
+    const r = await extractEvents('https://example.com/cal', lines.join('\n'), client);
+    expect(r.truncated).toBe(false);
+    expect(r.events.map((e) => e.title)).toEqual(lines);
+    expect(r.calls).toBeGreaterThan(1);
+    // Usage is summed over every call, the discarded cut-off answer included.
+    expect(r.usage.inputTokens).toBe(100 * r.calls);
+    expect(r.usage.outputTokens).toBe(50 * r.calls);
+  });
+
+  it('stops halving at the depth bound and drops the last, half-written event', async () => {
+    const lines = Array.from({ length: 64 }, (_, i) => `Show number ${i + 1}`);
+    const { client } = fakeClient(1); // every answer is "cut off"
+    const r = await extractEvents('https://example.com/cal', lines.join('\n'), client);
+    expect(r.truncated).toBe(true);
+    // One call per node of a full binary tree of depth MAX_SPLIT_DEPTH.
+    expect(r.calls).toBe(2 ** (MAX_SPLIT_DEPTH + 1) - 1);
+    // Each of the 2^depth leaves keeps all but its last event.
+    expect(r.events.length).toBe(64 - 2 ** MAX_SPLIT_DEPTH);
   });
 });

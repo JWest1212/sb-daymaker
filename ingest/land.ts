@@ -16,6 +16,10 @@ import { deriveNearbyZone } from '../lib/geo';
 import { categoryToActivities } from './activityBackfill';
 import { resolveNeighborhood, autoWrites, type VenueDictEntry, type ResolvableThing } from './adapters/_shared/resolveNeighborhood';
 import { cleanText } from '../lib/text/stripEmDash';
+import { cleanTitle } from './clean';
+import { seriesKey } from './series';
+import { resolveArea } from './areasBackfill';
+import { areaForNeighborhood } from '../lib/areas';
 
 /** Map a gated Candidate to a `things` row. `source` stores the URL, the seed
  *  convention, and the same string the uuid5 id is keyed on. `dictionary`
@@ -35,8 +39,30 @@ function toThingRow(c: Candidate, dictionary: VenueDictEntry[] = []): Record<str
     },
     dictionary,
   );
-  const neighborhood = autoWrites(resolved) && resolved.neighborhood ? resolved.neighborhood : (c.neighborhood ?? null);
-  const nearby_zone = deriveNearbyZone(neighborhood, c.lat, c.lng);
+  let neighborhood = autoWrites(resolved) && resolved.neighborhood ? resolved.neighborhood : (c.neighborhood ?? null);
+  let nearby_zone = deriveNearbyZone(neighborhood, c.lat, c.lng);
+  // Rebuild Wave 1, task 10 (N06). A row with an address that nothing above
+  // could place goes through the same area rule the W4.4 backfill used
+  // (seeded venues, the dictionary, the source's own venue, the postcode,
+  // a close centroid), so new rows stop joining the unplaceable pile. Nothing
+  // is guessed: an unresolved row stays unresolved for the sweep console.
+  if (c.address?.trim() && !areaForNeighborhood(neighborhood) && !nearby_zone) {
+    const area = resolveArea(
+      { title: c.title, address: c.address, place_id: c.place_id ?? null, source: c.source_url, lat: c.lat ?? null, lng: c.lng ?? null },
+      dictionary,
+    );
+    if (area.neighborhood) {
+      neighborhood = area.neighborhood;
+      nearby_zone = deriveNearbyZone(neighborhood, c.lat, c.lng);
+    }
+  }
+  // Rebuild Wave 1, task 10 (R11). Title cleaning at landing, the same rule
+  // the W5.1 backfill applied to rows already in the catalog: "Title | Venue"
+  // splits, acronyms expand, shouting calms. The id is untouched (the gate
+  // keyed it on the raw title), so re-running a night still lands nothing twice.
+  const cleaned = cleanTitle(c.title);
+  const title = cleanText(cleaned.title);
+  const venueName = cleanText(cleaned.venueName);
   return {
     id: c.id,
     type: c.type,
@@ -44,7 +70,12 @@ function toThingRow(c: Candidate, dictionary: VenueDictEntry[] = []): Record<str
     // G0.9 write-time sanitizer: strip any em dash from scraped/AI copy before it
     // is written (the Golden Rule's belt; the render guard in mapThing is the
     // suspenders).
-    title: cleanText(c.title),
+    title,
+    venue_name: venueName,
+    // R1 W5.2. One identity for every occurrence of a recurring thing; the
+    // backfill that wrote it for the existing catalog is retired, so landing
+    // keeps it current from here on (title + venue, null for an undated row).
+    series_key: seriesKey({ title, venue_name: venueName, starts_at: c.starts_at }),
     blurb: cleanText(c.blurb ?? null),
     blurb_long: cleanText(c.blurb_long ?? null),
     happening_tier: c.tier,
@@ -103,15 +134,21 @@ export interface RunRow {
   dropped: number;
   landed: number;
   /** Data Arch Redesign 25 Phase 3, AI spend this run (USD). Only the
-   *  generic-lane adapter sets this; every other adapter leaves it at 0. */
+   *  AI-read sites (one row each, Rebuild Wave 1 R10) set this; every other
+   *  source leaves it at 0. */
   ai_cost_usd?: number;
+  /** Rebuild Wave 1 (R03). False once the source errored this run; its row is
+   *  finished at once, and the nightly baselines still count the night. */
+  ok?: boolean;
+  error?: string;
 }
 
-/** Open a source_runs row; returns its id for finishRun/recordDrops. */
-export async function startRun(sb: SupabaseClient, source: string): Promise<RunRow> {
+/** Open a source_runs row; returns its id for finishRun/recordDrops.
+ *  `startedAt` lets an AI-read site's row carry the moment that site was read. */
+export async function startRun(sb: SupabaseClient, source: string, startedAt?: string): Promise<RunRow> {
   const { data, error } = await sb
     .from('source_runs')
-    .insert({ source })
+    .insert(startedAt ? { source, started_at: startedAt } : { source })
     .select('id')
     .single();
   if (error) throw new Error(`startRun(${source}): ${error.message}`);

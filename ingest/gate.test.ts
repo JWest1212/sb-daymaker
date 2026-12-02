@@ -10,7 +10,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { v5 as uuidv5 } from 'uuid';
-import { gate } from './gate';
+import { gate, resolveVenue, venuesFromTable, normalizeVenueName, FALLBACK_VENUES } from './gate';
 import type { SeedRow } from './parseSeed';
 import type { RawCandidate, Tier } from '../packages/shared/types';
 
@@ -193,5 +193,57 @@ describe('gate() honors the address-resolution relaxation', () => {
     const res = gate({ ...base, address: undefined, venueName: 'Santa Barbara Bowl' });
     expect(res.ok).toBe(true);
     expect(res.candidate!.address).toContain('1122 N. Milpas');
+  });
+});
+
+describe('venue lookup from the venues table (Rebuild Wave 1, R07)', () => {
+  const table = venuesFromTable([
+    { display_name: 'Santa Barbara Bowl', name_patterns: ['santa barbara bowl', 'sb bowl'], lat: 34.435115, lng: -119.693409, status: 'active' },
+    { display_name: 'Soho Music Club', name_patterns: ['soho restaurant and music club', 'soho'], lat: 34.42, lng: -119.70, status: 'active' },
+    { display_name: 'Lucky Penny', name_patterns: ['lucky penny'], lat: 34.414, lng: -119.692, status: 'active' },
+    { display_name: 'Lobero Theatre', name_patterns: ['lobero theatre'], lat: 34.42, lng: -119.70, status: 'archived' },
+  ]);
+
+  it('resolves a venue the table knows and the old hand list never did', () => {
+    const res = gate({ ...base, address: undefined, venueName: 'The Lucky Penny' }, table);
+    expect(res.ok).toBe(true);
+    expect(res.candidate!.address).toBe('Lucky Penny');
+    // Its coordinates come with it, so the event can be placed on the map.
+    expect(res.candidate!.lat).toBe(34.414);
+    expect(res.candidate!.lng).toBe(-119.692);
+  });
+
+  it('keeps the street address the old list had for a venue the table also names', () => {
+    expect(resolveVenue('sb bowl', table)).toContain('1122 N. Milpas');
+    expect(resolveVenue('SOhO Restaurant & Music Club', table)).toBe('1221 State St #205, Santa Barbara, CA 93101');
+  });
+
+  it('drops a venue the founder archived in the table, even one the old list had', () => {
+    expect(resolveVenue('Lobero Theatre', table)).toBeUndefined();
+  });
+
+  it('keeps old-list venues the table does not mention at all', () => {
+    expect(resolveVenue('Music Academy of the West', table)).toContain('1070 Fairway Rd');
+  });
+
+  it('matches whole names only, never a fragment', () => {
+    expect(resolveVenue('Bowl', table)).toBeUndefined();
+    expect(resolveVenue('Santa Barbara Bowl Parking Lot', table)).toBeUndefined();
+  });
+
+  it("never overrides an address or coordinates the source gave", () => {
+    const res = gate({ ...base, address: '9 Elsewhere Rd', lat: 1, lng: 2, venueName: 'Lucky Penny' }, table);
+    expect(res.candidate!.address).toBe('9 Elsewhere Rd');
+    expect(res.candidate!.lat).toBe(1);
+  });
+
+  it('falls back to the old list when no table is passed (DRY_RUN, or the read failed)', () => {
+    expect(FALLBACK_VENUES).toHaveLength(11);
+    expect(gate({ ...base, address: undefined, venueName: 'Granada Theatre' }).candidate!.address).toBe('1214 State St, Santa Barbara, CA 93101');
+  });
+
+  it('normalizes case, accents, punctuation, "&" and a leading "The"', () => {
+    expect(normalizeVenueName('The Alcázar Theater!')).toBe('alcazar theater');
+    expect(normalizeVenueName('SOhO Restaurant & Music Club')).toBe('soho restaurant and music club');
   });
 });
