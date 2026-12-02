@@ -117,8 +117,8 @@ const PLACEHOLDER_ADDRESS = "Santa Barbara, Santa Barbara, CA";
 /**
  * R1 W2.4. Is this row fit to be the day's pick right now?
  *
- * `hero_eligible` carries the slow-moving editorial judgement (set by the
- * nightly pass in ingest/heroEligibility.ts). The rest is the time-sensitive
+ * `hero_eligible` carries the slow-moving editorial judgement, stored on the
+ * row. The rest is the time-sensitive
  * part, which only the request knows: has it already started, and can a visitor
  * find it. Civic rows never reach here because the pool excludes them, but the
  * check is repeated rather than assumed, because this is the front page.

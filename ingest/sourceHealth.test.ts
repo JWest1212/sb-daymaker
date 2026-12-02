@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  summarizeNights, consecutiveEmptyNights, normallyYields, assessSourceNights, medianCount,
+  summarizeNights, consecutiveEmptyNights, assessSourceNights, medianCount,
   type RunHistoryRow,
 } from './sourceHealth';
 
@@ -16,9 +16,15 @@ describe('summarizeNights (Rebuild Wave 1, R03)', () => {
   });
 
   it('counts several runs in one night once, and the night is empty only if every run was', () => {
-    // Two runs on the same Pacific night (07:30 and 09:30 UTC): one empty, one with items.
-    const nights = summarizeNights([run(3, 0, true, 7), run(3, 4, true, 9)]);
+    // Two runs on the same Pacific night (05:30 and 07:30 UTC, 21:30 and 23:30
+    // Pacific on Dec 2): one empty, one with items.
+    const nights = summarizeNights([run(3, 0, true, 5), run(3, 4, true, 7)]);
     expect(nights).toEqual([{ night: '2026-12-02', empty: false }]);
+  });
+
+  it('counts a run delayed past Pacific midnight on the next date, as the heartbeat does', () => {
+    // 09:30 UTC on Dec 3 is 01:30 on Dec 3 in Santa Barbara.
+    expect(summarizeNights([run(3, 4, true, 9)])).toEqual([{ night: '2026-12-03', empty: false }]);
   });
 
   it('treats an errored run as empty even when it reports a fetched count', () => {

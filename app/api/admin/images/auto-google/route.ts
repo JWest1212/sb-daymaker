@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getAdminUser, revalidatePublic } from "@/lib/reviewServer";
 import { getAdminSupabase } from "@/lib/supabaseAdmin";
-import { createVenue } from "@/lib/venuesServer";
+import { createVenue, isPlaceRow } from "@/lib/venuesServer";
 import { pickFromPool, isWeakPlaceMatch } from "@/lib/venuePool";
 import { sbDay } from "@/lib/explore";
 import { fetchGooglePhotoCandidates, searchPlaceByText, monthKey, loadSpend, saveSpend, CAP } from "@/ingest/images";
@@ -50,7 +50,7 @@ export async function POST(req: Request) {
 
   const [thingsRes, venuesRes] = await Promise.all([
     sb.from("things")
-      .select("id, title, address, place_id, lat, lng, venue_id, photo_url, photo_source, photo_attribution, photo_options")
+      .select("id, title, type, happening_tier, address, place_id, lat, lng, venue_id, photo_url, photo_source, photo_attribution, photo_options")
       .in("id", ids),
     sb.from("venues").select("id, display_name, place_id").eq("status", "active"),
   ]);
@@ -120,6 +120,11 @@ export async function POST(req: Request) {
             payload: { venue_id: venue.id, reason: "exact place_id match", via: "images_auto_google" },
           });
         }
+      } else if (!isPlaceRow({ type: (t.type as string) ?? null, happening_tier: (t.happening_tier as number) ?? 1 })) {
+        // Rebuild Wave 1 task 11 (N13). An event's title names the event, not
+        // the place it is at, so no venue is auto-created from it.
+        results.push({ id, action: "skipped", reason: "an event with no venue: attach it to its venue in Venues first" });
+        continue;
       } else {
         try {
           const created = await createVenue(sb, {

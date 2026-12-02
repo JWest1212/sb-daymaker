@@ -52,14 +52,19 @@ describe('buildExtractUserMessage', () => {
 });
 
 describe('extractTool schema', () => {
+  type Schema = {
+    additionalProperties: boolean;
+    properties: { events: { items: { required: string[]; properties: { confidence: { enum: string[] } } } } };
+  };
+  const schema = extractTool.input_schema as unknown as Schema;
   it('forces title + confidence as the only required fields', () => {
-    const props = (extractTool.input_schema as any).properties.events.items;
+    const props = schema.properties.events.items;
     expect(props.required).toEqual(['title', 'confidence']);
     expect(props.properties.confidence.enum).toEqual(['high', 'low']);
   });
   it('is strict with no additional properties, matching the enrich.ts precedent', () => {
     expect(extractTool.strict).toBe(true);
-    expect((extractTool.input_schema as any).additionalProperties).toBe(false);
+    expect(schema.additionalProperties).toBe(false);
   });
 });
 

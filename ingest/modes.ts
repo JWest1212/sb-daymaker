@@ -38,7 +38,7 @@ type Mode = () => Promise<void>;
 
 /** The one-off mode an environment asks for, or null for the nightly run.
  *  First match wins, in the order the flags were always checked. */
-export function pickMode(env: NodeJS.ProcessEnv): Mode | null {
+export function pickMode(env: Record<string, string | undefined>): Mode | null {
   const on = (k: string) => env[k] === '1';
   if (on('ENRICH_BACKFILL')) return backfillEnrich;
   if (on('IMAGE_BACKFILL')) return backfillImages;

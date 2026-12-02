@@ -721,12 +721,19 @@ export function VenuesView({ initial }: { initial: VenuesData }) {
                     >
                       Attach to existing…
                     </button>
-                    <button
-                      className="btn btn-edit btn-sm"
-                      onClick={() => { setCreatingFor(creatingFor === t.id ? null : t.id); setCreateName(t.title); setAttachingFor(null); }}
-                    >
-                      Create venue from here…
-                    </button>
+                    {/* Rebuild Wave 1 task 11 (N13). Only a place, or an address
+                        several unmatched events share, is offered as a new venue,
+                        named from the place or the address. A lone event's title
+                        names the event, not a venue, so it gets no button. */}
+                    {t.venueProposal ? (
+                      <button
+                        className="btn btn-edit btn-sm"
+                        title={t.venueProposal.kind === "address" ? `${t.venueProposal.count} unmatched events share this address` : undefined}
+                        onClick={() => { setCreatingFor(creatingFor === t.id ? null : t.id); setCreateName(t.venueProposal?.name ?? ""); setAttachingFor(null); }}
+                      >
+                        Create venue from here…
+                      </button>
+                    ) : null}
                     <button className="btn btn-quiet btn-sm" disabled={catcherBusy} onClick={() => doAck(t.id)}>
                       {DISMISS_KEEP_MOTIF_FOREVER}
                     </button>
