@@ -103,6 +103,7 @@ export default async function GuidePage({
   // R1 W6.8 (TP-B-01). The server's clock, read once here and passed down, so
   // the "Now" chapter badge is identical on both sides of hydration. Reading it
   // inside the client component was the guide pages' React #418.
+  // eslint-disable-next-line react-hooks/purity -- async server component, renders once per request, so reading the request's clock here is correct
   const nowMs = Date.now();
 
   // R1 W6.7 (DET-007, DSC-004). A guide with a slug has ONE address; the UUID

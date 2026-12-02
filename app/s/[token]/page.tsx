@@ -70,6 +70,7 @@ export default async function SharedListPage({
 
   // R1 W7.3. The request's clock, handed down so the client renders the same
   // "already happened" lines the server did.
+  // eslint-disable-next-line react-hooks/purity -- async server component, renders once per request, so reading the request's clock here is correct
   const nowMs = Date.now();
   return <SharedListView items={items} nowMs={nowMs} />;
 }

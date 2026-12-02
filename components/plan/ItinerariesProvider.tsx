@@ -50,6 +50,7 @@ export function ItinerariesProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrates from localStorage, which exists only after mount; reading it during render would mismatch the server HTML
       if (raw) setItems(JSON.parse(raw) as Itinerary[]);
     } catch {
       /* ignore corrupt storage */

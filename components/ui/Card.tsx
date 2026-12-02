@@ -2,7 +2,7 @@
 
 import { sizedPhoto, type PhotoSlot } from "@/lib/photoSize";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import type { OccasionKey } from "@/lib/occasions";
 import { OCCASION_BY_KEY } from "@/lib/occasions";
@@ -54,9 +54,11 @@ export function usePhoto(
  *  load rather than inheriting a prior URL's failure. */
 
 export function usePhotoFallback(photo: string | undefined): [boolean, () => void] {
-  const [broken, setBroken] = useState(false);
-  useEffect(() => setBroken(false), [photo]);
-  return [broken, () => setBroken(true)];
+  // The failure is remembered with the URL it belongs to (same shape as usePhoto
+  // above), so a new photo starts unbroken without an effect to reset it.
+  const [failed, setFailed] = useState<{ url: string | undefined } | null>(null);
+  const broken = failed !== null && failed.url === photo;
+  return [broken, () => setFailed({ url: photo })];
 }
 
 type MediaTone = "gold" | "sage" | "pacific";

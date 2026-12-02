@@ -56,6 +56,7 @@ export function TourProvider({ children }: { children: ReactNode }) {
       return; // storage blocked → never auto-open
     }
     // Not written here: the key records a CHOICE, the visitor closing the strip.
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- derived from localStorage, which exists only after mount (and after saves hydrate); computing it during render would mismatch the server HTML
     setShowStrip(!seen && counts.total === 0 && !hasItin);
   }, [hydrated, counts.total]);
 

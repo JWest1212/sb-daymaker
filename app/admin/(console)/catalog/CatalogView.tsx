@@ -101,6 +101,7 @@ export function CatalogView({ initial }: { initial: CatalogResult }) {
   }, [tier, vibe, zone, qDebounced, status, civic]);
 
   // Refetch from page 1 whenever a filter changes.
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- refetches from the server on filter change; the synchronous setState calls are fetchPage's loading/selection reset
   useEffect(() => { fetchPage(1); }, [tier, vibe, zone, qDebounced, status, civic, fetchPage]);
 
   const toggleHero = useCallback(async (r: CatalogRow) => {
