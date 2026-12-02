@@ -17,6 +17,9 @@ const eslintConfig = defineConfig([
     // eslint's built-in node_modules ignore does not match the real path.
     "node_modules.nosync/**",
     "experiments/**",
+    // Rebuild Wave 1 task 15. Frozen reference copies of old code kept in the
+    // docs (for example docs/platform-snapshot). Never built or shipped.
+    "docs/**",
   ]),
 ]);
 

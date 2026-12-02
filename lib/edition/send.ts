@@ -50,7 +50,7 @@ export async function sendEdition(sb: SupabaseClient, editionDate: string): Prom
   }
 
   const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.sbdaymaker.com").replace(/\/+$/, "");
-  const edition = await loadRenderableEdition(sb, editionDate, { siteUrl, unsubscribeToken: UNSUB_SENTINEL }, true);
+  const edition = await loadRenderableEdition(sb, editionDate, { siteUrl, unsubscribeToken: UNSUB_SENTINEL, dropEndedAt: Date.now() }, true);
   if (!edition) return { ok: false, sent: 0, skipReason: "could not render edition" };
 
   const subject = stripEmDashes(edition.subject); // belt-and-suspenders, an operator-edited subject may not be clean

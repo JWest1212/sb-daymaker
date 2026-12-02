@@ -161,6 +161,10 @@ export function ExploreClient({
     return cascade(filterByArea(activityFiltered, place));
   }, [inHorizon, vibe, activity, place]);
 
+  // Rebuild Wave 1 task 10 (R11). The page's one count, computed here once and
+  // handed to both the visible line and the feed's screen-reader line.
+  const resultCount = ordered.length;
+
   const hasActiveFilters = vibe !== null || place !== null || activity !== null;
 
   // Home Rework spec §4/§12, the sponsor-blind ranker: a valid founder pin for
@@ -282,7 +286,7 @@ export function ExploreClient({
           horizon={horizon}
           nowMs={nowMs}
           onHorizonChange={(h) => writeUrl({ horizon: h })}
-          resultCount={ordered.length}
+          resultCount={resultCount}
         />
         <CascadeFeed
           items={feed}
@@ -296,6 +300,7 @@ export function ExploreClient({
           onShowClosestMatches={handleShowClosestMatches}
           relaxedNote={relaxedNote}
           venuePools={venuePools}
+          resultCount={resultCount}
         />
 
         {/* R1 W7.8 (A11Y-005, review fix). The signup stays with the feed; the

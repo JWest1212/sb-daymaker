@@ -26,7 +26,9 @@ export function LoginForm() {
       setError("That sign-in didn't work. Check the email and password.");
       return;
     }
-    router.push("/admin/today");
+    // Rebuild Wave 1 task 5: the two-step screen decides what comes next
+    // (enroll, enter the code, or straight into the cockpit).
+    router.push("/admin/mfa");
     router.refresh();
   };
 

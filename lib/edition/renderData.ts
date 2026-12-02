@@ -9,6 +9,7 @@
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { sbDay } from "../explore";
+import { hasEnded } from "../poolFilter";
 import { whenString } from "../review";
 import { titleCaseNeighborhood } from "./format";
 import { EDITION_CONFIG, weekdayOf } from "./window";
@@ -33,6 +34,7 @@ export interface ThingRow {
   reason_to_go: string | null;
   neighborhood: string | null;
   starts_at: string | null;
+  ends_at?: string | null;
   happening_tier: number;
   photo_attribution: string | null;
   recurring_schedules: {
@@ -57,7 +59,7 @@ interface PickRow {
 
 const PICK_SELECT = `slot, position, thing_id, override_title, override_blurb, override_when,
   override_neighborhood, override_local_note, override_image_url, cached_image_url,
-  things ( title, slug, blurb, blurb_long, local_note, reason_to_go, neighborhood, starts_at, happening_tier,
+  things ( title, slug, blurb, blurb_long, local_note, reason_to_go, neighborhood, starts_at, ends_at, happening_tier,
     photo_attribution, recurring_schedules ( day_of_week, label, start_time, end_time, frequency ) )`;
 
 /** Noon-UTC anchor for a "YYYY-MM-DD" key (same convention as window.ts /
@@ -109,6 +111,12 @@ function toRenderPick(row: PickRow, siteUrl: string): RenderPick {
 export interface LoadEditionOptions {
   siteUrl: string;
   unsubscribeToken?: string | null; // present only when rendering for an actual send
+  /** Rebuild Wave 1 task 10 (R14). For an actual send: drop any pick whose
+   *  event has already ended at this instant (ms), so a draft approved days
+   *  earlier can never mail out a past event as if it were still ahead. The
+   *  public permalink of a sent edition leaves this unset and shows the issue
+   *  as it went out. */
+  dropEndedAt?: number;
 }
 
 /** Loads by edition_date. `allowAnyStatus` lets the cockpit preview a
@@ -136,7 +144,10 @@ export async function loadRenderableEdition(
     .order("position");
   if (pErr) throw new Error(`renderData: picks select failed: ${pErr.message}`);
 
-  const picks = (picksRaw ?? []) as unknown as PickRow[];
+  const allPicks = (picksRaw ?? []) as unknown as PickRow[];
+  const picks = opts.dropEndedAt == null
+    ? allPicks
+    : allPicks.filter((p) => !p.things || !hasEnded({ starts_at: p.things.starts_at, ends_at: p.things.ends_at ?? null }, opts.dropEndedAt!));
   const bySlot = (slot: EditionSlot) => picks.filter((p) => p.slot === slot);
 
   const heroRow = bySlot("hero")[0];

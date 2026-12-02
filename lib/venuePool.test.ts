@@ -7,6 +7,7 @@ import {
   extractVenueNameFromAddress,
   type PoolPhoto,
   type MatchableVenue,
+  type FeedDedupeItem,
 } from './venuePool';
 
 describe('pickFromPool', () => {
@@ -64,7 +65,7 @@ describe('dedupeFeedVenuePhotos', () => {
     const out = dedupeFeedVenuePhotos(feed, pools);
     expect(out[3].photo_url).toBeNull();
     expect(out[3].photo_source).toBe('motif');
-    expect(['motif', 'bigtype']).toContain(out[3].visual_kind);
+    expect(['motif', 'bigtype']).toContain((out[3] as FeedDedupeItem).visual_kind);
   });
 
   it('leaves a non-colliding item alone (no other card shares its venue)', () => {

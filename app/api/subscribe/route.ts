@@ -2,6 +2,12 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getSupabase } from "@/lib/supabase";
 import { sendEmail } from "@/lib/email";
 import { renderTransactionalEmail } from "@/lib/email/transactional";
+import { allowEmailSend } from "@/lib/rateLimit";
+
+// The answer to every accepted signup. Also the answer when the hourly email
+// limit is passed (Rebuild Wave 1, task 13, T5), so a caller cannot tell the
+// two apart and nothing about the address is revealed.
+const ACCEPTED = { ok: true, status: "pending" } as const;
 
 export async function POST(req: NextRequest) {
   let email: unknown;
@@ -12,6 +18,13 @@ export async function POST(req: NextRequest) {
   }
   if (typeof email !== "string" || !email.includes("@")) {
     return NextResponse.json({ ok: false, error: "invalid email" }, { status: 400 });
+  }
+
+  // T5. At most 3 emails per address and 5 per visitor each hour. Checked
+  // before subscribe_email, whose row leads to an email; over the limit, send
+  // nothing and answer exactly as a success does.
+  if (!(await allowEmailSend({ email, headers: req.headers }))) {
+    return NextResponse.json(ACCEPTED);
   }
 
   const sb = getSupabase();
@@ -51,7 +64,7 @@ export async function POST(req: NextRequest) {
       cadence: true,
     });
     await sendEmail({ to: email, subject: "You're already subscribed to SB Daymaker", html: note.html, text: note.text });
-    return NextResponse.json({ ok: true, status: "pending" });
+    return NextResponse.json(ACCEPTED);
   }
 
   // Send the double-opt-in confirmation (no-op if Resend isn't configured yet).
@@ -76,5 +89,5 @@ export async function POST(req: NextRequest) {
     text: mail.text,
   });
 
-  return NextResponse.json({ ok: true, status: "pending" });
+  return NextResponse.json(ACCEPTED);
 }

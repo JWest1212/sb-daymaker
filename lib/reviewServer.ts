@@ -8,6 +8,8 @@ import "server-only";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { getServerSupabase } from "./supabaseServer";
 import { getAdminSupabase } from "./supabaseAdmin";
+import type { User } from "@supabase/supabase-js";
+import { decideAdmin, isAllowed, parseAdminEmails, verifiedFactorCount, type AdminDecision } from "./adminAccess";
 import {
   chipFor, whenString, prioritize, rollupSources,
   isRegistryProposalSource, buildRegistrySnippet, dropRetiredPhotoOptions,
@@ -33,11 +35,36 @@ export function revalidatePublic() {
   revalidatePath("/thing/[id]", "page");
 }
 
-/** The signed-in admin user, or null. Used to gate the page + API routes. */
-export async function getAdminUser() {
+/** Rebuild Wave 1 task 5 (R05). The cockpit access decision for this request:
+ *  the email must be in ADMIN_EMAILS and, once a second factor is enrolled,
+ *  the session must have used it (lib/adminAccess.ts holds the rule). */
+export async function getAdminAccess(): Promise<{ decision: AdminDecision; user: User | null }> {
   const sb = await getServerSupabase();
   const { data: { user } } = await sb.auth.getUser();
-  return user;
+  if (!user) return { decision: "anonymous", user: null };
+  // getUser() validated this session's access token with the auth server, so
+  // the assurance level read from that same token can be trusted.
+  const { data: aal } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+  const decision = decideAdmin({
+    signedIn: true,
+    email: user.email,
+    adminEmails: parseAdminEmails(process.env.ADMIN_EMAILS),
+    verifiedFactorCount: verifiedFactorCount(user),
+    currentLevel: aal?.currentLevel ?? null,
+  });
+  if (decision === "forbidden" && parseAdminEmails(process.env.ADMIN_EMAILS).length === 0) {
+    console.error("[admin] ADMIN_EMAILS is not set, so nobody can use the cockpit");
+  }
+  return { decision, user };
+}
+
+/** The signed-in ADMIN user, or null. Every cockpit page and every /api/admin
+ *  and /api/review route gates on this, so a signed-in user who is not in
+ *  ADMIN_EMAILS (or who skipped an enrolled second factor) gets null, which
+ *  those routes answer with 401. */
+export async function getAdminUser(): Promise<User | null> {
+  const { decision, user } = await getAdminAccess();
+  return isAllowed(decision) ? user : null;
 }
 
 export interface CockpitData {

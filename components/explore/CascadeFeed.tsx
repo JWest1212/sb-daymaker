@@ -239,6 +239,7 @@ export function CascadeFeed({
   onShowClosestMatches,
   relaxedNote = null,
   venuePools,
+  resultCount,
 }: {
   items: Thing[];
   horizon: Horizon;
@@ -266,6 +267,10 @@ export function CascadeFeed({
    *  venue_id. Optional: callers that don't pass one (there are none left, but the
    *  type stays permissive) simply skip the per-feed dedupe pass. */
   venuePools?: Record<string, PoolPhoto[]>;
+  /** Rebuild Wave 1 task 10 (R11). The home page's one count, computed once in
+   *  ExploreClient and shown by DiscoveryControls; the feed announces the same
+   *  number instead of adding up its own. */
+  resultCount?: number;
 }) {
   const [tier2Open, setTier2Open] = useState(false);
   const [tier3Open, setTier3Open] = useState(false);
@@ -292,8 +297,11 @@ export function CascadeFeed({
     [rawItems, venuePools],
   );
 
-  // Reset collapsed state and pagination on horizon change
-  useEffect(() => {
+  // Reset collapsed state and pagination on horizon change, during render
+  // (React's "adjust state when a prop changes"), not in an effect.
+  const [prevHorizon, setPrevHorizon] = useState(horizon);
+  if (horizon !== prevHorizon) {
+    setPrevHorizon(horizon);
     setMonthShownCount(8);
     setTier2Open(false);
     setTier3Open(false);
@@ -302,7 +310,7 @@ export function CascadeFeed({
     // a section the visitor is not looking at.
     setTier2Ever(false);
     setTier3Ever(false);
-  }, [horizon]);
+  }
 
   // Reveal stagger, IntersectionObserver adds .is-in; skipped under reduced-motion
   useEffect(() => {
@@ -390,7 +398,7 @@ export function CascadeFeed({
   // decides which sentence is honest.
   const filteredEmpty = hasActiveFilters && tier1.length + tier2.length + tier3.length === 0;
 
-  const totalCount = tier1.length + tier2.length + tier3.length + (pick ? 1 : 0);
+  const totalCount = resultCount ?? tier1.length + tier2.length + tier3.length + (pick ? 1 : 0);
 
   return (
     <div ref={feedRef}>
