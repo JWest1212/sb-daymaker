@@ -70,3 +70,49 @@ describe('toThingRow, Doc 19 §6 Phase 5 neighborhood self-heal', () => {
     expect(row.neighborhood).toBeNull(); // no dictionary available to match place_id against
   });
 });
+
+describe('toThingRow, Rebuild Wave 1 task 10: title cleaning at landing', () => {
+  it('cleans the title and lifts the venue out of "Title | Venue", keeping the id', () => {
+    const row = toThingRow(candidate({ id: 'stable-id', title: 'LOTG | Goleta Valley Library' }));
+    expect(row.id).toBe('stable-id');
+    expect(row.title).toBe('Library on the Go');
+    expect(row.venue_name).toBe('Goleta Valley Library');
+  });
+
+  it('calms a shouting title and leaves venue_name empty when there is no pipe', () => {
+    const row = toThingRow(candidate({ title: 'JAZZ NIGHT AT THE PIER' }));
+    expect(row.title).toBe('Jazz Night at the Pier');
+    expect(row.venue_name).toBeNull();
+  });
+
+  it('keys the series on the cleaned title and venue, and only for a dated row', () => {
+    const dated = toThingRow(candidate({ title: 'Recreation Swim | Los Banos del Mar' }));
+    expect(dated.series_key).toBe('recreation swim :: los banos del mar');
+    const undated = toThingRow(candidate({ title: 'Recreation Swim', starts_at: null }));
+    expect(undated.series_key).toBeNull();
+  });
+});
+
+describe('toThingRow, Rebuild Wave 1 task 10: address but no area', () => {
+  it('places a row by the W4.4 area rule (here an unambiguous postcode) when nothing else could', () => {
+    const row = toThingRow(candidate({ address: '1136 E Montecito St, Santa Barbara, CA 93103' }), []);
+    expect(row.neighborhood).toBe('downtown');
+    expect(row.nearby_zone).toBeTruthy();
+  });
+
+  it('uses a hand-seeded venue from the raw title before the postcode', () => {
+    const row = toThingRow(candidate({ title: 'Lap Swim | Los Banos del Mar', address: '401 Shoreline Dr, 93103' }), []);
+    expect(row.neighborhood).toBe('waterfront');
+  });
+
+  it('leaves a row it cannot place unresolved rather than guessing', () => {
+    const row = toThingRow(candidate({ address: '123 Unknown Rd, Santa Barbara, CA 93101' }), []);
+    expect(row.neighborhood).toBeNull();
+    expect(row.nearby_zone).toBeNull();
+  });
+
+  it('never overrides an area the row already has', () => {
+    const row = toThingRow(candidate({ neighborhood: 'mesa', address: '1136 E Montecito St, 93103' }), []);
+    expect(row.neighborhood).toBe('mesa');
+  });
+});

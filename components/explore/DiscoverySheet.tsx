@@ -34,25 +34,21 @@ export function DiscoverySheet({
   onClose: () => void;
 }) {
   const open = dimension !== null;
-  const tiles = dimension ? tilesFor(dimension, things) : [];
+  // Rebuild Wave 1 task 10 (N15). A label with no events is hidden, not shown
+  // greyed with a 0 (this replaces the R1 W4.2 disabled tile). The selected
+  // tile always stays so the visitor can see and clear their own choice.
+  const tiles = dimension ? tilesFor(dimension, things).filter((t) => t.count > 0 || t.key === selected) : [];
   const meta = dimension ? DOOR_META[dimension] : null;
 
   return (
     <BottomSheet open={open} onClose={onClose} title={meta?.sheetTitle}>
       <div className="sbd-tilegrid">
         {tiles.map((tile) => {
-          // R1 W4.2. A zero-count tile is DISABLED and still shown, with its
-          // count. Hiding it would make the vocabulary shift under the visitor
-          // between horizons; showing it greyed says "this area exists, there is
-          // nothing in it right now", which is the truth.
-          const empty = tile.count === 0 && selected !== tile.key;
           return (
             <button
               key={tile.key}
               type="button"
-              disabled={empty}
-              aria-disabled={empty || undefined}
-              className={`sbd-tile sbd-tile--${dimension}${selected === tile.key ? " is-active" : ""}${empty ? " is-empty" : ""}`}
+              className={`sbd-tile sbd-tile--${dimension}${selected === tile.key ? " is-active" : ""}`}
               style={dimension ? { backgroundImage: `var(--sbd-door-scrim-${dimension}), url(${tile.image})` } : undefined}
               onClick={() => onSelect(tile.key)}
             >

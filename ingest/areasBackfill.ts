@@ -92,6 +92,82 @@ export function seededAreaForSource(source: string | null): AreaKey | null {
   return SEEDED_SOURCES.find((x) => s.includes(x.key.toLowerCase()))?.area ?? null;
 }
 
+export interface AreaResolvable {
+  title: string;
+  address: string | null;
+  place_id?: string | null;
+  /** The row's source URL (things.source). */
+  source: string | null;
+  lat: number | null;
+  lng: number | null;
+}
+
+/**
+ * The area for one row that has none, by the W4.4 rules in order (see the file
+ * comment). Pure. Shared by the one-time backfill below and by landing
+ * (ingest/land.ts), so a new row and a backfilled row are placed the same way
+ * (Rebuild Wave 1, task 10).
+ */
+export function resolveArea(
+  r: AreaResolvable,
+  dictionary: VenueDictEntry[],
+): { via: ResolveVia; neighborhood: Neighborhood | null } {
+  // 1. The hand-seeded venue table (ingest/data/venues.json), W4.4's first
+  //    rule. Deliberate local knowledge, so it outranks the automatic
+  //    resolver: the bounding boxes below are an acknowledged weak spot and
+  //    were, for instance, putting the Arts and Crafts Show on Cabrillo
+  //    Boulevard in the Funk Zone rather than on the Waterfront it runs along.
+  {
+    const key = seededAreaForTitle(r.title);
+    if (key) return { via: 'seeded_venue', neighborhood: AREA_CANONICAL_NEIGHBORHOOD[key] };
+  }
+
+  // 2. The venue dictionary, through the resolver ingest and the cockpit
+  //    sweep already share (names, aliases, place_ids, then boxes and streets).
+  const viaDict = resolveNeighborhood(
+    {
+      title: r.title,
+      address: r.address,
+      place_id: r.place_id ?? null,
+      source_url: r.source ?? '',
+      lat: r.lat,
+      lng: r.lng,
+      neighborhood: null,
+    } as ResolvableThing,
+    dictionary,
+  );
+  if (viaDict.neighborhood && viaDict.confidence >= 0.75) {
+    return { via: 'venue', neighborhood: viaDict.neighborhood };
+  }
+
+  // 3. The source's own home venue, for single-venue sources only.
+  {
+    const key = seededAreaForSource(r.source);
+    if (key) return { via: 'source_venue', neighborhood: AREA_CANONICAL_NEIGHBORHOOD[key] };
+  }
+
+  // 4. An unambiguous postcode. 122 of the unplaced rows sit in 93103, the
+  //    Eastside, which is unmistakably one area.
+  {
+    const key = areaForPostcode(r.address);
+    if (key) return { via: 'postcode', neighborhood: AREA_CANONICAL_NEIGHBORHOOD[key] };
+  }
+
+  // 5. Nearest area centroid, but only when the coordinate is genuinely close
+  //    to one. A point out by the airport is not "Downtown" just because
+  //    Downtown is the least-far centroid.
+  if (r.lat != null && r.lng != null) {
+    const key = nearestArea(r.lat, r.lng);
+    const a = AREA_BY_KEY[key];
+    const near =
+      Math.abs(a.lat - r.lat) <= MAX_CENTROID_DEGREES &&
+      Math.abs(a.lng - r.lng) <= MAX_CENTROID_DEGREES;
+    if (near) return { via: 'coordinates', neighborhood: AREA_CANONICAL_NEIGHBORHOOD[key] };
+  }
+
+  return { via: 'unresolved', neighborhood: null };
+}
+
 export interface BackfillRow {
   id: string;
   title: string;
@@ -181,74 +257,7 @@ export async function backfillAreas(
 
   for (const r0 of rows) {
     const r = r0 as typeof r0 & { place_id: string | null };
-    let via: ResolveVia = 'unresolved';
-    let neighborhood: Neighborhood | null = null;
-
-    // 1. The hand-seeded venue table (ingest/data/venues.json), W4.4's first
-    //    rule. Deliberate local knowledge, so it outranks the automatic
-    //    resolver: the bounding boxes below are an acknowledged weak spot and
-    //    were, for instance, putting the Arts and Crafts Show on Cabrillo
-    //    Boulevard in the Funk Zone rather than on the Waterfront it runs along.
-    {
-      const key = seededAreaForTitle(r.title);
-      if (key) {
-        neighborhood = AREA_CANONICAL_NEIGHBORHOOD[key];
-        via = 'seeded_venue';
-      }
-    }
-
-    // 2. The venue dictionary, through the resolver ingest and the cockpit
-    //    sweep already share (names, aliases, place_ids, then boxes and streets).
-    const viaDict = resolveNeighborhood(
-      {
-        title: r.title,
-        address: r.address,
-        place_id: r.place_id ?? null,
-        source_url: r.source ?? '',
-        lat: r.lat,
-        lng: r.lng,
-        neighborhood: null,
-      } as ResolvableThing,
-      dictionary,
-    );
-    if (!neighborhood && viaDict.neighborhood && viaDict.confidence >= 0.75) {
-      neighborhood = viaDict.neighborhood;
-      via = 'venue';
-    }
-
-    // 3. The source's own home venue, for single-venue sources only.
-    if (!neighborhood) {
-      const key = seededAreaForSource(r.source);
-      if (key) {
-        neighborhood = AREA_CANONICAL_NEIGHBORHOOD[key];
-        via = 'source_venue';
-      }
-    }
-
-    // 4. An unambiguous postcode. 122 of the unplaced rows sit in 93103, the
-    //    Eastside, which is unmistakably one area.
-    if (!neighborhood) {
-      const key = areaForPostcode(r.address);
-      if (key) {
-        neighborhood = AREA_CANONICAL_NEIGHBORHOOD[key];
-        via = 'postcode';
-      }
-    }
-
-    // 5. Nearest area centroid, but only when the coordinate is genuinely close
-    //    to one. A point out by the airport is not "Downtown" just because
-    //    Downtown is the least-far centroid.
-    if (!neighborhood && r.lat != null && r.lng != null) {
-      const key = nearestArea(r.lat, r.lng);
-      const a = AREA_BY_KEY[key];
-      const near =
-        Math.abs(a.lat - r.lat) <= MAX_CENTROID_DEGREES &&
-        Math.abs(a.lng - r.lng) <= MAX_CENTROID_DEGREES;
-      if (near) {
-        neighborhood = AREA_CANONICAL_NEIGHBORHOOD[key];
-        via = 'coordinates';
-      }
-    }
+    const { via, neighborhood } = resolveArea(r, dictionary);
 
     const areaKey = areaForNeighborhood(neighborhood);
     const row: BackfillRow = {

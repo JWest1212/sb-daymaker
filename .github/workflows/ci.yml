@@ -1,0 +1,42 @@
+name: ci
+
+# Rebuild Wave 1, task 15 (T4). Every pull request runs the tests, the type
+# check, the linter and the production build. Any failure turns the check red, and with the branch
+# rule on `main` (set once by Jim at Gate A) a red check blocks the merge.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: tests, types, lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Tests
+        run: npx vitest run
+      - name: Type check
+        run: npx tsc --noEmit -p .
+      - name: Lint (includes the no-dash check)
+        run: npm run lint
+      - name: Build
+        # Vercel runs this same build on deploy; catching a break here keeps a
+        # bad merge from ever reaching it.
+        run: npx next build

@@ -52,6 +52,7 @@ export default async function RestorePage({
   const resolved = await getThingsByIds(Object.keys(saves)).catch(() => new Map<string, Thing>());
   // Review fix: the same rule the cards use, so the count named here matches
   // the "Already happened" lines the visitor sees after restoring.
+  // eslint-disable-next-line react-hooks/purity -- async server component, renders once per request, so reading the request's clock here is correct
   const nowMs = Date.now();
   const pastCount = [...resolved.values()].filter((t) => isOver(t, nowMs)).length;
   return (

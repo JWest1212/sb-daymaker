@@ -141,12 +141,20 @@ function VenueDetailSheet({
   // the fetch effect below (same shape as BudgetChip.tsx's fetch-on-mount).
   const [attachedForVenueId, setAttachedForVenueId] = useState<string | null>(null);
   const loadingAttached = attachedForVenueId !== venue.id;
-  useEffect(() => {
+  // Reset the form when the venue (or its saved fields) changes, during render
+  // (React's "adjust state when a prop changes"), not in an effect.
+  const [prevVenue, setPrevVenue] = useState(venue);
+  if (
+    venue.id !== prevVenue.id || venue.display_name !== prevVenue.display_name ||
+    venue.radius_m !== prevVenue.radius_m || venue.place_id !== prevVenue.place_id ||
+    venue.lat !== prevVenue.lat || venue.lng !== prevVenue.lng
+  ) {
+    setPrevVenue(venue);
     setName(venue.display_name); setRadius(String(venue.radius_m));
     setPlaceId(venue.place_id ?? "");
     setLat(venue.lat != null ? String(venue.lat) : "");
     setLng(venue.lng != null ? String(venue.lng) : "");
-  }, [venue.id, venue.display_name, venue.radius_m, venue.place_id, venue.lat, venue.lng]);
+  }
 
   // V-7, fetched lazily per sheet open, not baked into the main loader's
   // upfront payload (which already carries every venue).
@@ -713,12 +721,19 @@ export function VenuesView({ initial }: { initial: VenuesData }) {
                     >
                       Attach to existing…
                     </button>
-                    <button
-                      className="btn btn-edit btn-sm"
-                      onClick={() => { setCreatingFor(creatingFor === t.id ? null : t.id); setCreateName(t.title); setAttachingFor(null); }}
-                    >
-                      Create venue from here…
-                    </button>
+                    {/* Rebuild Wave 1 task 11 (N13). Only a place, or an address
+                        several unmatched events share, is offered as a new venue,
+                        named from the place or the address. A lone event's title
+                        names the event, not a venue, so it gets no button. */}
+                    {t.venueProposal ? (
+                      <button
+                        className="btn btn-edit btn-sm"
+                        title={t.venueProposal.kind === "address" ? `${t.venueProposal.count} unmatched events share this address` : undefined}
+                        onClick={() => { setCreatingFor(creatingFor === t.id ? null : t.id); setCreateName(t.venueProposal?.name ?? ""); setAttachingFor(null); }}
+                      >
+                        Create venue from here…
+                      </button>
+                    ) : null}
                     <button className="btn btn-quiet btn-sm" disabled={catcherBusy} onClick={() => doAck(t.id)}>
                       {DISMISS_KEEP_MOTIF_FOREVER}
                     </button>

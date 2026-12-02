@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Inter, JetBrains_Mono } from "next/font/google";
+import { fraunces, inter, jetbrainsMono } from "./fonts";
 import { SavesProvider } from "@/components/saves/SavesProvider";
 import { ItinerariesProvider } from "@/components/plan/ItinerariesProvider";
 import { TourProvider } from "@/components/tour/TourProvider";
@@ -12,27 +12,6 @@ import "./sbdaymaker_tokens.css";
 import "./globals.css";
 import "./components.css";
 
-// Brand type per CLAUDE.md §5: Fraunces (display), Inter (body/UI), JetBrains Mono (data).
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
-  subsets: ["latin"],
-  weight: ["400", "600", "700", "900"],
-  display: "swap",
-});
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-jetbrains",
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  display: "swap",
-});
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.sbdaymaker.com";
 

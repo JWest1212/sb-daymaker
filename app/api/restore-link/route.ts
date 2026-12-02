@@ -1,14 +1,17 @@
+import { randomUUID } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { createSaveRestore } from "@/lib/shares";
 import { sendEmail } from "@/lib/email";
 import { renderTransactionalEmail } from "@/lib/email/transactional";
+import { allowEmailSend } from "@/lib/rateLimit";
 
 export const dynamic = "force-dynamic";
 
 // Save-restore snapshot + magic-link email. Uses the anon client's SECURITY
 // DEFINER RPC (an end-user action, never the service-role key). Like
 // /api/subscribe, this public route can be made to email an arbitrary address;
-// content is fixed and non-sensitive, so rate limiting is deferred to Wave 4.
+// the content is fixed and non-sensitive, and since Rebuild Wave 1 (task 13, T5)
+// it sends at most 3 emails per address and 5 per visitor each hour.
 
 type SaveState = "want" | "been";
 
@@ -33,6 +36,18 @@ export async function POST(req: NextRequest) {
   }
   if (!isValidSaves(saves)) {
     return NextResponse.json({ ok: false, error: "invalid saves" }, { status: 400 });
+  }
+
+  // T5. Checked before the snapshot is written and before any send. Over the
+  // limit nothing is stored or sent, and the answer has the same shape as a
+  // success: a token in the real format (one that restores nothing) and the
+  // `sent` a real send would most likely report, so the limit is not revealed.
+  if (!(await allowEmailSend({ email, headers: req.headers }))) {
+    return NextResponse.json({
+      ok: true,
+      token: randomUUID().replace(/-/g, ""),
+      sent: Boolean(process.env.RESEND_API_KEY),
+    });
   }
 
   const token = await createSaveRestore(email, saves);

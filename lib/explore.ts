@@ -4,6 +4,7 @@ import type { OccasionKey } from "./occasions";
 import type { Zone } from "./zones";
 import type { ActivityKey } from "./activities";
 import { sbHour } from "./format/daypart";
+import { hasEnded } from "./poolFilter";
 
 // Elevation v1 · Gate 3 · G3.3, "This weekend" is a first-class horizon alongside
 // Today / Week / Month. Fri 5pm to Sun 11:59pm SB (or from now, if it's already
@@ -116,8 +117,8 @@ const PLACEHOLDER_ADDRESS = "Santa Barbara, Santa Barbara, CA";
 /**
  * R1 W2.4. Is this row fit to be the day's pick right now?
  *
- * `hero_eligible` carries the slow-moving editorial judgement (set by the
- * nightly pass in ingest/heroEligibility.ts). The rest is the time-sensitive
+ * `hero_eligible` carries the slow-moving editorial judgement, stored on the
+ * row. The rest is the time-sensitive
  * part, which only the request knows: has it already started, and can a visitor
  * find it. Civic rows never reach here because the pool excludes them, but the
  * check is repeated rather than assumed, because this is the front page.
@@ -235,6 +236,12 @@ export function withinHorizon(
     return tier2OccursThisWeekend(thing);
   }
   if (thing.happening_tier !== 1 || !thing.starts_at) return true;
+  // Rebuild Wave 1 task 10 (R14). An event that has already ended (its stated
+  // end, or its start plus the assumed four hours) is never in any horizon, so
+  // the morning's yoga class does not sit in tonight's Today list as if it were
+  // still on. The pool's one-day grace (lib/poolFilter.ts) only keeps it
+  // reachable by link, where the detail page says it already happened.
+  if (hasEnded({ starts_at: thing.starts_at, ends_at: thing.ends_at ?? null }, now)) return false;
   const start = new Date(thing.starts_at).getTime();
   const todayKey = sbDay(now);
   const startKey = sbDay(start);

@@ -1,6 +1,8 @@
 # SB Daymaker Rebuild: Build Spec for Claude Code
 
-Version 1.0 · December 2, 2026 · Owner: Jim · Repo path for this file: `docs/rebuild-dec-2026/00_BUILD_SPEC.md`
+Version 1.1 · December 2, 2026 (updated after Wave 0) · Owner: Jim · Repo path for this file: `docs/rebuild-dec-2026/00_BUILD_SPEC.md`
+
+**What changed in 1.1:** Wave 0 is done (section 6, Wave 0, records what was found). The scheduler fix (T1), error tracking (T2) and the leaked-password setting (R15) now use methods that need no keys, tokens or accounts from Jim; section 3 items 13 to 16 explain why. Wave 1 gains a weekly backup. The Resend webhook is already repaired. Search Console needs one DNS record, moved to Wave 6.
 
 This is the single build spec that comes out of the December 2026 assessment and its three decision boards (Platform, Look and feel, Digest/Planner/Guides/Cockpit). Every decision below was made by Jim. Where his answers collided, section 3 records how the collision was resolved.
 
@@ -144,6 +146,10 @@ Owner checks K1 to K5 were not answered. They are Owner actions in Wave 0.
 10. **C6 keeps "pin the lead for a day" though the home page no longer has a hero.** A pin now means: that event sits first in its day's list on the site and is the email lead if it falls in the edition window.
 11. **C6 keeps "choose pictures by hand".** For an event: pick a different art subject or variant. For a place: upload a photo Jim owns, which replaces the live Google photo for that place.
 12. **I5 and Jim's note on Google photos.** Resolved in 6.4: live loads on place pages only, nothing stored, capped.
+13. **T1 chose "Vercel starts it, GitHub runs it".** That needs a GitHub access token stored in Vercel, which Jim would have to create and paste, and Vercel has no such token today. Wave 0 also showed the GitHub schedule is not currently disabled. To keep Jim's steps at zero, the intent of T1 (a nightly job that cannot silently lapse and is ready by morning) is met another way: keep GitHub's schedule, move it earlier, add a keepalive inside the workflow that uses GitHub's built-in token, and rely on the Wave 1 alarm as the backstop. If Jim later wants the original method, it is one token and a small change.
+14. **T2 chose error tracking plus an uptime check on free tiers.** A third-party error tracker needs an account and a key pasted into Vercel. Errors are instead captured inside the app and emailed through Resend, which is already set up. The external uptime check stays optional (Wave 1, task 12) because it is the only way to hear about the whole site being down, and it needs only a two-minute sign-up with no key.
+15. **R15 included leaked-password protection.** Supabase refused it because the organization is on the Free plan, not Pro as older project notes say. With public sign-ups off and one admin account, the setting is dropped unless the plan is upgraded.
+16. **Supabase Free plan.** The project has no paid-plan backups. Wave 1 adds a weekly export of the main tables to a private storage bucket (subscribers excluded from any file outside the database). Upgrading to Pro stays Jim's choice and is not required by this spec.
 
 ---
 
@@ -168,7 +174,7 @@ Gate B (art samples) runs in parallel from Wave 1 because it needs Jim's eye and
 
 ## 5. Gates (the only places to stop for Jim)
 
-- **Gate A, end of Wave 1.** Jim confirms: he received a test alert email; he can sign in to the cockpit with two-factor and a second account cannot; the cockpit shows today's date on the last run.
+- **Gate A, end of Wave 1.** Jim confirms: he received a test alert email; he enrolled two-factor on the new screen (about two minutes with an authenticator app on his phone) and can sign in with it, and a second account cannot; the cockpit shows today's date on the last run. Optional: the UptimeRobot monitor from Wave 1, task 12.
 - **Gate B, art samples.** Six images from the locked style (Appendix B), shown side by side at 100px and at 600px, each in day and night lighting. Jim approves the style, asks for a change, or switches to the fallback. No batch generation before approval.
 - **Gate C, new look preview.** A preview deployment with the new home, one event page, one venue page and Saved, with real data. Jim approves before the look is rolled across every other surface.
 - **Gate D, first new edition.** The first rebuilt edition is sent to Jim only, with the check results listed. He approves, and the next Thursday goes to the list.
@@ -179,19 +185,20 @@ Gate B (art samples) runs in parallel from Wave 1 because it needs Jim's eye and
 
 ## 6. The waves
 
-### Wave 0 · Owner setup (Jim, about 45 minutes, no code)
+### Wave 0 · Owner setup (done December 2, 2026)
 
-Claude Code prepares a one-page checklist with screenshots or exact menu paths for each item and waits for nothing: Wave 1 work starts in parallel.
+Done by Claude in Jim's browser, with Jim signing in:
 
-- **K1.** In GitHub, Actions, nightly-ingest: cancel runs #131 and #132, then press Run workflow. Report whether it turned green.
-- **K2.** Vercel, project, Analytics: confirm Web Analytics is on.
-- **K3.** Set up Google Search Console for sbdaymaker.com (and Bing Webmaster Tools). Add the verification record Claude Code names.
-- **K4.** Resend: confirm the sending domain shows as verified.
-- **K5.** Supabase, Authentication, Sign In / Providers: turn public sign-ups off.
-- Supabase, Authentication: enroll two-factor (an authenticator app) on Jim's own account. Turn on leaked-password protection.
-- Vercel environment variables to add: `ALERT_TO` (where alerts go), `ADMIN_EMAILS` (Jim's sign-in email), plus the keys below as they come up.
-- Create free accounts when Wave 1 asks: an error tracker (Sentry free tier or equivalent) and an uptime checker (UptimeRobot or Better Stack free tier).
-- Decide the image generator for Gate B (see 6.4, "Who generates").
+- **K1, nightly job:** run #133 started manually at 12:46 Pacific and succeeded in 9m 48s. It published 85 events; events in the next 7 days went from 1 to 49. The workflow's schedule is not disabled. Runs #131 and #132 are stuck "Queued" and GitHub refused to cancel them ("Failed to cancel workflow"); they do not block new runs.
+- **K2:** Vercel Web Analytics is on.
+- **K4:** the Resend domain sbdaymaker.com is verified. The Resend webhook to the site was disabled and pointed at `sbdaymaker.com`; it now points at `https://www.sbdaymaker.com/api/webhooks/resend` and is enabled.
+- **K5:** Supabase public sign-ups are off (confirmed after reload).
+- **Vercel settings added (Production):** `ALERT_TO`, `ADMIN_EMAILS` and `DIGEST_TO`, all `jwlight89@gmail.com`. `DIGEST_TO` is the address today's heartbeat reads. They take effect at the next deployment; Vercel's Redeploy did not respond, so the first Wave 1 merge applies them.
+- **K3:** the Search Console domain property for sbdaymaker.com exists under jlightbo@grad.bryant.edu, waiting for one DNS record (Wave 6, task 5).
+- Not possible: leaked-password protection (Free plan, see section 3 item 15).
+- Found: Vercel has no `GITHUB_DISPATCH_TOKEN`, so the cockpit's "Run now" and restock buttons cannot work today. They are removed in Wave 7.
+- Moved to Gate A: two-factor enrollment, because the cockpit has no screen for it until Wave 1.
+- Image generator: default stands (6.4, "Who generates").
 
 ### Wave 1 · Restore and trust
 
@@ -199,29 +206,33 @@ Claude Code prepares a one-page checklist with screenshots or exact menu paths f
 
 **Tasks**
 
-1. **One scheduler (R01, T1).** Add a Vercel cron route that calls GitHub's `workflow_dispatch` for the nightly job at 01:30 Pacific using the existing `GITHUB_DISPATCH_TOKEN` and `lib/githubActions.ts`. Remove the `schedule:` block for the nightly from `.github/workflows/ingest.yml`. The deprecated no-op at `app/api/cron/nightly/route.ts` may be reused for this. The 60-day inactivity rule no longer applies because GitHub no longer owns the schedule.
+0. **Bring this spec up to date.** If `~/Downloads/SBDaymaker_Rebuild_Build_Spec.md` exists and says Version 1.1, copy it over `docs/rebuild-dec-2026/00_BUILD_SPEC.md` and commit it before anything else.
+1. **A nightly job that cannot lapse (R01, T1, see section 3 item 13).** Keep the GitHub schedule in `.github/workflows/ingest.yml` and move the nightly cron to 07:00 UTC (11 PM Pacific standard time) so that even GitHub's usual delay of several hours finishes before morning. Add a keepalive step that re-enables the workflow through GitHub's API using the built-in `GITHUB_TOKEN` (grant `actions: write` in the workflow's permissions), so the 60-day inactivity rule can never switch it off. Update the Node version the workflow uses to clear GitHub's Node 20 deprecation warning. Leave the deprecated no-op at `app/api/cron/nightly/route.ts` alone. If the session has a way to force-cancel runs #131 and #132, do it; otherwise ignore them.
 2. **Alarms that cannot be silent (R02, D6).** `app/api/cron/heartbeat/route.ts` currently returns ok when its address variable is unset. Make it fail loudly when `ALERT_TO` is missing. Alert when: no successful nightly run in 36 hours; a source that normally yields returned nothing three nights running; total new-plus-seen volume fell by more than half against its 14-night median. One alert per condition per day.
 3. **Monday all-clear note.** One short email every Monday 07:00 Pacific: last run time, events live in the next 7 days against the D8 target, sources working out of total, site errors in the week, and (after Wave 5) the four email numbers.
 4. **Fix the pause rule (R03).** `updateSourceBaselines` in `ingest/run.ts` pauses a source after five runs with nothing new. Change it to react only when a source returns nothing at all or errors, count nights not runs, and alert instead of pausing. Provide SQL to set the 26 paused sources back to active, except those retired in task 9.
-5. **Lock the admin (R05).** `getAdminUser` in `lib/reviewServer.ts` treats any signed-in user as admin. Require the user's email to be in `ADMIN_EMAILS` and require a verified second factor. Apply the same check to every `/api/admin/*` and `/api/review/*` route.
+5. **Lock the admin (R05).** `getAdminUser` in `lib/reviewServer.ts` treats any signed-in user as admin. Require the user's email to be in `ADMIN_EMAILS` and require a verified second factor. Apply the same check to every `/api/admin/*` and `/api/review/*` route. Build a one-screen phone-friendly enrollment page: after sign-in, if no factor exists, show a QR code for an authenticator app and a box for the six-digit code. Jim enrolls at Gate A. Until he has enrolled, allow his email in without the factor so he cannot be locked out.
 6. **Truthful health (N01).** On the existing cockpit home, show the full date and time of the last successful run, and show red when it is older than 36 hours. Replace "every source reported healthy" with counts of active, paused and silent sources from the database. This is a stopgap until Wave 7.
 7. **Venue lookup (R07).** `resolveVenue` in `ingest/gate.ts` uses an 11-entry list in code. Resolve against the `venues` table instead.
 8. **AI reader limits (R08, R10).** `ingest/extract.ts` caps output at 2,048 tokens with no check. Raise the cap, detect a truncated answer by its stop reason, and when truncated split the page and read it in parts. Log one run row per AI-read site, not one lump.
 9. **Retire dead sources (R13).** Mark as retired any reader that has never returned a listing and will not be rebuilt (AllEvents and similar). Keep Granada, Eventbrite and UCSB for Wave 2.
 10. **Counts and leftovers (R11, R14, N06, N15).** One count on the home page, computed once. Filter counts exclude evergreen places when they say "today". Run title cleaning at landing. Send events with an address but no area through the area rule. Confirm the weekly clean-up archives ended events; 429 of 434 published dated events are in the past. No public surface, the email, or My day may read a past event as current. Hide filter labels that have zero events.
 11. **Small repairs (N03, N07, N12, N13, N14).** Expire any edition draft whose date has passed. Send one reminder to subscribers pending more than 7 days, then expire unconfirmed signups at 14 days. Move the farmers markets waiting in the queue into the recurring schedule. Stop the venue matcher from proposing events as venues. After Jim confirms, clear the test flag of September 21 and the 31 share links of September 21 and 22.
-12. **Public safety net (R12, T2).** Add an error screen for public routes in the current look (it is restyled in Wave 3). Add error tracking and an uptime check that emails `ALERT_TO`.
+12. **Public safety net (R12, T2, see section 3 item 14).** Add an error screen for public routes in the current look (it is restyled in Wave 3). Capture server and page errors inside the app (Next.js `onRequestError` and the error screens) into a small `error_log` table, and email `ALERT_TO` through Resend when more than 5 occur in an hour, at most once an hour. Show the count in the Monday note. Optional for Jim, listed at Gate A: a free UptimeRobot monitor on `https://www.sbdaymaker.com` that emails him; give him the exact two-minute steps.
 13. **Email form limits (T5).** `app/api/subscribe/route.ts` and `app/api/restore-link/route.ts`: at most 3 emails per address per hour and 5 per visitor per hour, counted in a small table. Over the limit returns the same friendly message as success so nothing is revealed.
 14. **Return visits (T3).** On each visit, keep on the device a visit number and the date of the last visit. Send only "visit number" and "days since last visit" as properties on existing analytics events. This also powers X11 later.
 15. **Deploy checks (T4).** Run the existing tests (79 files) and a type check in CI on every pull request and block merge on failure. Clear the 74 lint errors.
-16. **Security housekeeping (R15).** Add a content security policy header, fix the three database functions flagged for a mutable search path, confirm leaked-password protection is on.
+16. **Security housekeeping (R15).** Add a content security policy header and fix the three database functions flagged for a mutable search path. Leaked-password protection is not available on the Free plan (section 3 item 15).
+18. **Weekly backup (section 3 item 16).** Once a week, from the nightly job, export the main tables (things, venues, sources, guides, guide_stops, editions, recurring schedules) as compressed JSON to a private Supabase storage bucket, keeping the last 8. Subscribers are not exported. Report the latest backup date in the Monday note.
 17. **Nightly job structure (T9).** While `ingest/run.ts` (2,485 lines, about 40 modes) is open, split it into named steps in separate files: fetch, check, de-duplicate, describe, publish, report. Delete one-off backfill modes that have done their job. Finish in Wave 2.
 
 **DDL intent:** a rate-limit table (address hash, visitor hash, hour, count); alert log table (condition, day, sent); per-site run rows if the current table cannot hold them.
 
 **Acceptance checks**
 
-- A manual dispatch from the Vercel route starts the GitHub job and it completes.
+- The workflow file has the earlier schedule, the keepalive step and `actions: write`; a manual run completes and the keepalive step succeeds.
+- A deliberately thrown test error lands in `error_log` and, past the threshold, sends one alert.
+- One weekly backup file exists in the private bucket and contains no subscriber data.
 - With `ALERT_TO` unset in a test environment the heartbeat returns an error, not ok.
 - A second Supabase user who is not in `ADMIN_EMAILS` gets 401 from `/admin/today` and from one admin API route.
 - The cockpit home shows a dated last run and is red when the last run is older than 36 hours.
@@ -299,7 +310,7 @@ Until Wave 4 lands, cards use the existing code-drawn motifs recolored to the ne
 
 **Scope:** V4, V16, V17, I3, I4, I5, C6 (choose pictures by hand), retire the photo waterfall.
 
-**Who generates.** Default: Claude Code runs a scripted batch against the image model already in Jim's stack (Gemini image generation, batch pricing), using the locked style prompt in Appendix B. Jim supplies the key as an environment variable. Fallback if the samples drift or carry any visible mark: Jim generates in ChatGPT from the same prompt sheet and uploads the files. Either way, no image with a visible watermark, face, lettering or logo is accepted.
+**Who generates.** Default: Claude Code runs a scripted batch against the image model already in Jim's stack (Gemini image generation, batch pricing), using the locked style prompt in Appendix B. First look for an existing Gemini key in the local environment files used for the earlier door-tile art; only if none exists, ask Jim to paste one into the local `.env.local` (never into chat). Fallback if the samples drift or carry any visible mark: Jim generates in ChatGPT from the same prompt sheet and uploads the files. Either way, no image with a visible watermark, face, lettering or logo is accepted.
 
 **Tasks**
 
@@ -343,7 +354,7 @@ Until Wave 4 lands, cards use the existing code-drawn motifs recolored to the ne
 
 **Tasks**
 
-1. **Schedule (E2).** One edition, Thursday 07:00 Pacific, covering Friday through Sunday. Draft Wednesday 17:00 Pacific. Remove the Sunday edition, its copy pools and the week-ahead type from the send path. Drafting and sending both run from Vercel cron (drafting may dispatch the GitHub job as in Wave 1).
+1. **Schedule (E2).** One edition, Thursday 07:00 Pacific, covering Friday through Sunday. Draft Wednesday 17:00 Pacific. Remove the Sunday edition, its copy pools and the week-ahead type from the send path. Drafting runs on the GitHub schedule (Wednesday, set so it finishes by 17:00 Pacific) and sending stays on Vercel cron.
 2. **Selection (E3, N02).** Rules build a shortlist of twenty from the Wave 2 quality score, after removing: classes, meetings, weekly programs, holiday notices, anything without a venue, anything without art, anything already led in the last 12 editions. A Sonnet editor call picks the lead and three more from the twenty against the written test "would a local text this to a friend?" and returns ids only. If the call fails, use the top four by score. A pin (C6) overrides the lead.
 3. **Layout (E1, E6, E7).** Subject and preheader, a small brand header, the count ("86 things happening this weekend"), the best four as cards with art, then Friday, Saturday and Sunday each with its count and up to six one-line rows and "See all N on Saturday", linking to the weekend page. Built on the Wave 3 tokens with email-safe fallbacks. Must render without sideways scroll at 375px.
 4. **Words (E5).** Subject: lead title at venue, "and N more this weekend". Preheader: the three day counts. No greeting, no rotating phrases. Each pick: when, where, price, and one sentence only if it passes the X8 check.
@@ -354,7 +365,7 @@ Until Wave 4 lands, cards use the existing code-drawn motifs recolored to the ne
 9. **Share link (E9 C).** Each edition has a public page at `/edition/[date]` with a subscribe button, linked from the email as "Share this".
 10. **First email (E10).** On confirmation, send the current edition immediately if one was sent in the last 6 days; otherwise the confirmation says when the next one arrives.
 11. **Signup placements (E8).** Confirm the Wave 3 placements are live: in the feed after the first few events, and at the end of every event and guide page.
-12. **Measure (E11, N05).** Find why opens and clicks read zero on all 22 past editions (tracking setting at Resend or the webhook at `app/api/webhooks/resend/route.ts`). Then add readers, opened, clicked and most-clicked event to the Monday note.
+12. **Measure (E11, N05).** Open and click tracking are on at Resend. The cause of the zeros was the Resend webhook: disabled and pointed at the bare domain. On December 2 it was re-pointed to `https://www.sbdaymaker.com/api/webhooks/resend` and enabled. Confirm `app/api/webhooks/resend/route.ts` verifies with `RESEND_WEBHOOK_SECRET` and counts events by edition, send one test, and check the counters move. Then add readers, opened, clicked and most-clicked event to the Monday note.
 13. **Sample page (N04, R09).** `/digest/sample` shows the latest sent edition's public page, future events only, and fits a phone.
 14. **Remove what is no longer needed.** The per-pick editor, swap picker, image editor and their API routes go in Wave 7. The image re-hosting step for Google photos goes now.
 
@@ -378,7 +389,7 @@ Until Wave 4 lands, cards use the existing code-drawn motifs recolored to the ne
 2. Each page states its count and date range in plain text near the top, in the V9 voice.
 3. Add all of them to the sitemap with sensible change frequency. Past events leave the sitemap; their pages stay and say the event has passed, with a link to the venue page.
 4. Item-list structured data on list pages. Verify event structured data with Google's testing tool for five events.
-5. Owner action: submit the sitemap in Search Console.
+5. **Search Console (owner action, about three minutes, or Claude does it if Jim is signed in to Cloudflare in the browser pane).** In Cloudflare: sbdaymaker.com, DNS, Records, Add record. Type TXT, Name `@`, Content `google-site-verification=-UDHeRZofBVJ3lsSvu5ORN5DGvHaJxPrDPGz04duDtw`, Save. Then in Search Console press Verify, open Sitemaps, and submit `https://www.sbdaymaker.com/sitemap.xml`.
 
 **Acceptance checks:** every new page returns 200, has a unique title, and lists at least the events its filter implies; the sitemap count rises from 86 to the new total; no page targets the same phrase as another.
 
@@ -438,14 +449,15 @@ Rules for guide writing: no em dashes; every factual claim (hours, prices, closu
 
 | When | Action |
 |---|---|
-| Wave 0 | K1 to K5, two-factor on your account, add `ALERT_TO` and `ADMIN_EMAILS`, create the error tracker and uptime accounts, choose the image generator |
+| Wave 0 | Done December 2 |
+| Wave 1 start | Nothing. Claude Code copies the updated spec from Downloads itself |
 | Each wave | Paste that wave's SQL into the Supabase SQL editor (one paste per wave) |
-| Gate A | Confirm the alert email arrived and the cockpit is locked to you |
+| Gate A | Confirm the alert email arrived, enroll two-factor with your phone (two minutes), optionally add the UptimeRobot monitor |
 | Gate B | Approve six art samples |
 | Wave 4 | Scan the contact sheet and reject outliers; review the Google photo delete statements |
 | Gate C | Approve the new look on a preview link |
 | Gate D | Approve the first rebuilt edition, sent to you only |
-| Wave 6 | Submit the sitemap in Search Console |
+| Wave 6 | Add one DNS record in Cloudflare and submit the sitemap (three minutes) |
 | Gate E | Approve deleting the old cockpit screens |
 | Gate F, six times | Answer a ten-question brief and review one preview per guide |
 
@@ -455,10 +467,10 @@ Rules for guide writing: no em dashes; every factual claim (hours, prices, closu
 
 | Item | Monthly | Note |
 |---|---|---|
-| Vercel Pro, Supabase Pro | existing | unchanged |
+| Vercel, Supabase (Free plan) | existing | unchanged. Supabase Pro ($25 a month list price) is optional for paid backups |
 | AI in the nightly job and weekly editor | a few dollars at most | was about $0.10 a week; wider funnel and second checks raise it |
 | Google place photos | $0 to $15 | hard cap in code |
-| Error tracking, uptime | $0 | free tiers |
+| Error capture, uptime | $0 | in-app capture; UptimeRobot free tier if Jim adds it |
 | Resend | existing | unchanged at this list size |
 | Illustrated art | one time, estimated $20 to $60 | depends on rejects and variants; stop and ask above $75 |
 
@@ -482,7 +494,7 @@ Re-read these before building 6.4. If any has changed, stop and tell Jim.
 Paste one at the start of each session.
 
 **Wave 1**
-> Read `Core Project Files/CLAUDE.md` and `docs/rebuild-dec-2026/00_BUILD_SPEC.md`. Build Wave 1, Restore and trust, exactly as specified. Follow the standing rules in section 1. Write the wave's SQL to `docs/rebuild-dec-2026/ddl/wave-1.sql` and show it to me once. Run every acceptance check yourself and report pass or fail for each. Stop only at Gate A. Also start Gate B in parallel: produce the six art samples from Appendix B and show them to me.
+> First, if `~/Downloads/SBDaymaker_Rebuild_Build_Spec.md` says Version 1.1, copy it over `docs/rebuild-dec-2026/00_BUILD_SPEC.md` and commit it. Then read `Core Project Files/CLAUDE.md` and `docs/rebuild-dec-2026/00_BUILD_SPEC.md`. Build Wave 1, Restore and trust, exactly as specified. Follow the standing rules in section 1. Write the wave's SQL to `docs/rebuild-dec-2026/ddl/wave-1.sql` and show it to me once. Run every acceptance check yourself and report pass or fail for each. Stop only at Gate A. Also start Gate B in parallel: produce the six art samples from Appendix B and show them to me.
 
 **Waves 2 to 9**
 > Read `Core Project Files/CLAUDE.md`, `docs/rebuild-dec-2026/00_BUILD_SPEC.md` and `docs/rebuild-dec-2026/CHANGELOG.md`. Build Wave N as specified. Follow the standing rules in section 1. Show me the wave's SQL once. Run every acceptance check yourself and report pass or fail for each. Stop only at the gate named for this wave.

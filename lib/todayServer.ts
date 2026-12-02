@@ -19,6 +19,8 @@ import { loadPendingEditions } from "./edition/cockpitServer";
 import { loadHeroPlan } from "./heroServer";
 import { loadCoverage } from "./coverageServer";
 import { COVERAGE_WINDOWS, COVERAGE_FLOORS, type CoverageResult } from "./coverage";
+import { loadIntakeHealth } from "./healthServer";
+import type { HealthLevel, SourceCounts } from "./health";
 
 const VENUE_MATCHES_ATTENTION_THRESHOLD = 30;
 const EDITION_SENDING_SOON_HOURS = 48;
@@ -54,7 +56,10 @@ export interface TodayData {
   nightSummary: string;
   attention: TodayAttentionItem[]; // at most 2, urgency-ordered
   rows: TodayRow[];
+  /** Rebuild Wave 1 task 6 (N01): the last SUCCESSFUL run, not just the last row. */
   lastRunAt: string | null;
+  /** Red when the last success is older than 36 hours (lib/health.ts). */
+  intake: { level: HealthLevel; stale: boolean; counts: SourceCounts; silent: string[] } | null;
   recentlyRejectedCount: number;
   unhealthy: boolean;
 }
@@ -80,7 +85,7 @@ export async function loadToday(now: number = Date.now()): Promise<TodayData> {
   const empty: TodayData = {
     generatedAt,
     nightSummary: "Cockpit data isn't configured.",
-    attention: [], rows: [], lastRunAt: null, recentlyRejectedCount: 0, unhealthy: true,
+    attention: [], rows: [], lastRunAt: null, intake: null, recentlyRejectedCount: 0, unhealthy: true,
   };
   const sb = getAdminSupabase();
   if (!sb) return empty;
@@ -91,7 +96,7 @@ export async function loadToday(now: number = Date.now()): Promise<TodayData> {
     const [
       queueRes, overlayRes, dropsRes, runsRes,
       sourceHealthRows, venueMatches, imagesBacklog, openFlags,
-      pendingEditions, heroPlan, coverageVibe, coverageZone, rejectedRes,
+      pendingEditions, heroPlan, coverageVibe, coverageZone, rejectedRes, intake,
     ] = await Promise.all([
       sb.from("things").select("id", { count: "exact", head: true }).eq("status", "needs_review"),
       sb.from("thing_edits").select("id", { count: "exact", head: true }).eq("status", "pending"),
@@ -107,6 +112,7 @@ export async function loadToday(now: number = Date.now()): Promise<TodayData> {
       loadCoverage("zone", now),
       sb.from("audit_log").select("id", { count: "exact", head: true })
         .eq("action", "reject").eq("actor", "founder").gte("created_at", sevenDaysAgo),
+      loadIntakeHealth(sb, new Date(now)),
     ]);
 
     const queueCount = queueRes.count ?? 0;
@@ -124,10 +130,15 @@ export async function loadToday(now: number = Date.now()): Promise<TodayData> {
 
     const sourceRunRows = rollupSources((runsRes.data ?? []) as never);
     const sourcesDown = sourceRunRows.filter((s) => s.status === "fail").length;
-    const lastRunAt = ((runsRes.data ?? [])[0]?.started_at as string | undefined) ?? null;
+    // Rebuild Wave 1 task 6 (N01). The last SUCCESSFUL run, from the same rule
+    // the heartbeat alarm uses, so the cockpit can never read green while the
+    // alarm says the intake is down.
+    const lastRunAt = intake.lastRunAt;
+    const { counts: sourceCounts } = intake;
+    const sourceCountLine = `${sourceCounts.active} active, ${sourceCounts.paused} paused, ${sourceCounts.silent} silent`;
+    const failedLine = `${sourcesDown} failed ${sourcesDown === 1 ? "its" : "their"} last run`;
 
     const activeHealth = sourceHealthRows.filter((s) => s.status === "active");
-    const sourcesReporting = activeHealth.length;
     const sourcesBelowBaseline = activeHealth.filter((s) => s.health === "below_baseline").length;
 
     const nextEdition = pendingEditions[0] ?? null;
@@ -151,8 +162,9 @@ export async function loadToday(now: number = Date.now()): Promise<TodayData> {
     const nightSummary =
       `The queue has ${queueCount} thing${queueCount === 1 ? "" : "s"} waiting` +
       (overlayCount > 0 ? ` (${overlayCount} founder edit${overlayCount === 1 ? "" : "s"} awaiting a second look)` : "") +
-      `, ${dropsTotal} recently dropped${dropBreakdown ? ` (${dropBreakdown})` : ""}, and ` +
-      (sourcesDown === 0 ? "every source reported healthy." : `${sourcesDown} source${sourcesDown === 1 ? "" : "s"} reporting trouble.`);
+      `, ${dropsTotal} recently dropped${dropBreakdown ? ` (${dropBreakdown})` : ""}. ` +
+      `Sources: ${sourceCountLine}` +
+      (sourcesDown > 0 ? `, ${failedLine}.` : ".");
 
     // ---- ledger rows ----------------------------------------------------------
     const rows: TodayRow[] = [
@@ -220,13 +232,11 @@ export async function loadToday(now: number = Date.now()): Promise<TodayData> {
       },
       {
         key: "sources", label: "Sources", href: "/admin/coverage/sources", goLabel: "Registry →",
-        dot: sourcesDown > 0 ? "bad" : sourcesBelowBaseline > 0 ? "warn" : "ok",
-        count: sourcesReporting, countLabel: "reporting",
-        story: sourcesDown > 0
-          ? `${sourcesDown} source${sourcesDown === 1 ? "" : "s"} failed its last run.`
-          : sourcesBelowBaseline > 0
-            ? `${sourcesBelowBaseline} source${sourcesBelowBaseline === 1 ? "" : "s"} below baseline yield.`
-            : "All healthy.",
+        dot: intake.stale || sourcesDown > 0 ? "bad" : sourceCounts.silent > 0 || sourcesBelowBaseline > 0 ? "warn" : "ok",
+        count: sourceCounts.active, countLabel: "active",
+        story: `${sourceCountLine}.` +
+          (intake.silent.length ? ` Silent: ${intake.silent.map((s) => s.label).join(", ")}.` : "") +
+          (sourcesDown > 0 ? ` ${failedLine[0].toUpperCase()}${failedLine.slice(1)}.` : ""),
       },
     ];
 
@@ -269,6 +279,7 @@ export async function loadToday(now: number = Date.now()): Promise<TodayData> {
       attention: attention.slice(0, 2),
       rows,
       lastRunAt,
+      intake: { level: intake.level, stale: intake.stale, counts: sourceCounts, silent: intake.silent.map((s) => s.label) },
       recentlyRejectedCount,
       unhealthy: false,
     };

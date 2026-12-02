@@ -1,17 +1,18 @@
 name: nightly-ingest
 
-# Phase 13: runs automatically every night, plus the manual "Run workflow" button.
+# Runs automatically every night, plus the manual "Run workflow" button.
+# Rebuild Wave 1 task 1 (R01, T1): GitHub keeps the schedule. The nightly cron
+# is 07:00 UTC (11 PM Pacific standard time, midnight daylight time) so even
+# GitHub's usual delay of several hours finishes before morning. The keepalive
+# job below re-enables this workflow on every run so GitHub's 60-day inactivity
+# rule can never switch the schedule off, and the heartbeat alarm
+# (/api/cron/heartbeat) emails ALERT_TO if no run succeeds for 36 hours.
 on:
   schedule:
-    # 09:00 UTC = 02:00 America/Los_Angeles (PDT). Cron is fixed-UTC, so this is
-    # 01:00 local in winter (PST) — fine for a nightly batch.
-    - cron: '0 9 * * *'
-    # Edition drafter (spec §3.1, amended): originally 19:00 PT the night before
-    # each send; moved to morning-of-the-day-before so the operator gets a full
-    # day to review instead of just an overnight window. 13:00 UTC Wed/Sat =
-    # 06:00 PDT Wed/Sat (fixed-UTC, same DST-drift tradeoff as every other cron
-    # here — 05:00 local in winter PST). Runs draftEdition.ts INSTEAD of the
-    # regular ingest — see the job steps' `if:` conditions below.
+    - cron: '0 7 * * *'
+    # Edition drafter: 13:00 UTC Wed/Sat (06:00 PDT, 05:00 PST). Runs
+    # draftEdition.ts INSTEAD of the regular ingest (see the steps' `if:`
+    # conditions below). Wave 5 moves this to the Wednesday-only schedule.
     - cron: '0 13 * * 3,6'
   workflow_dispatch:
     inputs:
@@ -28,19 +29,15 @@ on:
         type: boolean
         default: false
       image_force:
-        description: 'With image_backfill: re-resolve every row, skip cache (IMAGE_FORCE=1) — Card Imagery Phase 0 triage'
+        description: 'With image_backfill: re-resolve every row, skip cache (IMAGE_FORCE=1). Card Imagery Phase 0 triage'
         type: boolean
         default: false
       image_backfill_published:
-        description: 'Re-resolve PUBLISHED rows too (IMAGE_BACKFILL_PUBLISHED=1) — Card Imagery Phase 0, Jim-authorized broader pass. May overwrite a founder-picked photo (no way to detect one).'
+        description: 'Re-resolve PUBLISHED rows too (IMAGE_BACKFILL_PUBLISHED=1). Card Imagery Phase 0, Jim-authorized broader pass. May overwrite a founder-picked photo (no way to detect one).'
         type: boolean
         default: false
       image_backfill_food:
-        description: 'Re-resolve published food/drink rows through the new direct-Google routing (IMAGE_BACKFILL_FOOD=1) — Card Imagery Phase 1 §4.5, scoped/forced'
-        type: boolean
-        default: false
-      weight_backfill:
-        description: 'Auto-downweight civic filler on existing rows (WEIGHT_BACKFILL=1)'
+        description: 'Re-resolve published food/drink rows through the new direct-Google routing (IMAGE_BACKFILL_FOOD=1). Card Imagery Phase 1 §4.5, scoped/forced'
         type: boolean
         default: false
       repeat_backfill:
@@ -51,37 +48,50 @@ on:
         description: 'Repeat-offender share threshold (1 = spread even pairs; default 3)'
         type: string
         default: '3'
-      voice_backfill:
-        description: 'Re-draft published blurbs in the new knowing-local-friend voice (VOICE_BACKFILL=1)'
-        type: boolean
-        default: false
-      venue_seed:
-        description: 'One-off: seed the venues table from marqueeVenues.ts + Tier-1 address clusters (VENUE_SEED=1) — Card Imagery Phase 2 §5.2'
-        type: boolean
-        default: false
       publish_gate_now:
         description: 'Publish every waiting green-chip item now (CONFIDENCE_GATE_APPLY=1), the same auto-publish gate the nightly runs. Skips the full ingest.'
         type: boolean
         default: false
       directive_id:
-        description: 'Restock Run-now (C2b): process only this restock_directives.id — full fresh pass, finalizes just that directive, skips the nightly digest.'
+        description: 'Restock Run-now (C2b): process only this restock_directives.id: full fresh pass, finalizes just that directive, skips the nightly digest.'
         type: string
         default: ''
 
+# The keepalive job needs to re-enable this workflow through GitHub's API with
+# the built-in token, which takes actions: write. Nothing else is granted.
+permissions:
+  actions: write
+  contents: read
+
 jobs:
+  # Rebuild Wave 1 task 1. Re-enables this workflow on every run (scheduled or
+  # manual) so the 60-day inactivity rule never disables the nightly schedule.
+  # Separate from the ingest job so a failed ingest still keeps the schedule.
+  keepalive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Keep the nightly schedule enabled
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api -X PUT "repos/${{ github.repository }}/actions/workflows/ingest.yml/enable"
+          echo "nightly-ingest workflow is enabled"
+
   ingest:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      # v5 of both actions runs on Node 24 (clears GitHub's Node 20 deprecation
+      # warning). The app itself runs on Node 22, which supabase-js needs for
+      # its native WebSocket.
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
-          # Node 22+ — supabase-js's realtime client needs native WebSocket
-          # (added in Node 22; Node 20 is also now deprecated by setup-node).
           node-version: '22'
       - run: npm ci
       # The drafter schedule replaces the regular ingest run that night (both would
-      # be redundant hours apart) — every other trigger (nightly schedule, manual
+      # be redundant hours apart). Every other trigger (nightly schedule, manual
       # dispatch) still runs the full ingest as before.
       - name: Publish waiting green-chip items now
         if: inputs.publish_gate_now == true
@@ -101,11 +111,8 @@ jobs:
           IMAGE_FORCE: ${{ inputs.image_force == true && '1' || '' }}
           IMAGE_BACKFILL_PUBLISHED: ${{ inputs.image_backfill_published == true && '1' || '' }}
           IMAGE_BACKFILL_FOOD: ${{ inputs.image_backfill_food == true && '1' || '' }}
-          WEIGHT_BACKFILL: ${{ inputs.weight_backfill == true && '1' || '' }}
           REPEAT_BACKFILL: ${{ inputs.repeat_backfill == true && '1' || '' }}
           REPEAT_THRESHOLD: ${{ inputs.repeat_threshold }}
-          VOICE_BACKFILL: ${{ inputs.voice_backfill == true && '1' || '' }}
-          VENUE_SEED: ${{ inputs.venue_seed == true && '1' || '' }}
           # Restock Run-now (C2b): when set, run.ts finalizes only this directive.
           DIRECTIVE_ID: ${{ inputs.directive_id }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -113,19 +120,21 @@ jobs:
           TICKETMASTER_API_KEY: ${{ secrets.TICKETMASTER_API_KEY }}
           # Phase 11: batch enrichment. If unset, the run still lands rows with plain titles.
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          # Phase 13: images + digest. Each is optional — missing keys degrade gracefully
+          # Phase 13: images + digest. Each is optional: missing keys degrade gracefully
           # (free image sources only / placeholders / digest skipped), never a hard failure.
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           GOOGLE_PLACES_KEY: ${{ secrets.GOOGLE_PLACES_KEY }}
           # Card Imagery Phase 2 §7: runaway-guard cap, shared with the closure checker.
-          # ingest/images.ts falls back to 500 if this is unset — set explicitly per spec.
-          # A repo VARIABLE, not a secret (Jim's choice, confirmed 2026-07-09) — vars.*,
+          # ingest/images.ts falls back to 500 if this is unset, so set it explicitly per spec.
+          # A repo VARIABLE, not a secret (Jim's choice, confirmed 2026-07-09): vars.*,
           # not secrets.* (a cap number isn't sensitive; every other line here is a real
           # credential, hence secrets.*).
           IMAGE_MONTHLY_CALL_CAP: ${{ vars.IMAGE_MONTHLY_CALL_CAP }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           DIGEST_TO: ${{ secrets.DIGEST_TO }}
           NEXT_PUBLIC_SITE_URL: ${{ secrets.NEXT_PUBLIC_SITE_URL }}
+          # Lets the run refresh the cached public pages once it has published.
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
           # Phase 14: managed-scrape reserve (OFF by default). To route a blocked
           # source through Scrapfly, set MANAGED_SCRAPE to its key (e.g. "soho") and
           # add SCRAPFLY_KEY. Empty = every source uses plain HTTP.

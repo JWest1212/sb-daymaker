@@ -85,6 +85,20 @@ describe("placeTiles", () => {
   });
 });
 
+describe("evergreen places (Rebuild Wave 1 task 10)", () => {
+  it("are left out of every tile count, which reads as 'N today'", () => {
+    const things = [
+      thing({ id: "e", neighborhood: "funk_zone", happening_tier: 1, tags: ["solo"] }),
+      thing({ id: "r", neighborhood: "funk_zone", happening_tier: 2, tags: ["solo"] }),
+      thing({ id: "p", neighborhood: "funk_zone", happening_tier: 3, tags: ["solo"] }),
+      thing({ id: "q", neighborhood: "goleta", happening_tier: 3 }),
+    ];
+    expect(placeTiles(things).find((t) => t.key === "funk_zone")?.count).toBe(2);
+    expect(placeTiles(things).find((t) => t.key === "goleta_isla_vista")?.count).toBe(0);
+    expect(vibeTiles(things).find((t) => t.key === "solo")?.count).toBe(2);
+  });
+});
+
 describe("vibeTiles", () => {
   it("counts things carrying that occasion tag", () => {
     const things = [thing({ id: "a", tags: ["solo"] }), thing({ id: "b", tags: ["solo", "free_sb"] })];

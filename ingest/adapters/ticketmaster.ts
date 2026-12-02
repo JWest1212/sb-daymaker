@@ -10,8 +10,39 @@ import type { RawCandidate, HappeningCategory } from '../../packages/shared/type
 const BASE = 'https://app.ticketmaster.com/discovery/v2/events.json';
 const SB_LATLONG = '34.4208,-119.6982';
 
+// Loose views of the Discovery API JSON this file reads. Every field is optional
+// because the payload is untrusted; only the fields read below are described.
+interface TmNamed {
+  name?: string;
+}
+
+interface TmVenue {
+  name?: string;
+  address?: { line1?: string };
+  city?: { name?: string };
+  state?: { stateCode?: string };
+  postalCode?: string;
+  location?: { latitude?: string; longitude?: string };
+}
+
+interface TmEvent {
+  name?: string;
+  url?: string;
+  classifications?: { segment?: TmNamed; genre?: TmNamed }[];
+  dates?: {
+    start?: { dateTime?: string; dateTBA?: boolean; timeTBA?: boolean; noSpecificTime?: boolean };
+  };
+  priceRanges?: { min?: unknown }[];
+  _embedded?: { venues?: TmVenue[] };
+}
+
+interface TmResponse {
+  _embedded?: { events?: TmEvent[] };
+  page?: { totalPages?: number };
+}
+
 /** TM `classifications[0].segment.name` -> our happening_category (Tier-1 values). */
-export function classifyTM(e: any): HappeningCategory {
+export function classifyTM(e: TmEvent | undefined): HappeningCategory {
   const seg = (e?.classifications?.[0]?.segment?.name ?? '').toLowerCase();
   const genre = (e?.classifications?.[0]?.genre?.name ?? '').toLowerCase();
   if (seg.includes('music')) return 'live_music';
@@ -24,14 +55,14 @@ export function classifyTM(e: any): HappeningCategory {
 
 /** TM date is either a precise dateTime (UTC 'Z') or date-only when TBA. We only
  *  trust the precise instant; date-only -> startStrategy:'none' so the gate drops it. */
-function tmStart(e: any): { startISO?: string; strategy: 'structured' | 'none' } {
+function tmStart(e: TmEvent | undefined): { startISO?: string; strategy: 'structured' | 'none' } {
   const dt = e?.dates?.start?.dateTime;            // e.g. '2026-07-09T02:00:00Z'
   const timeTba = e?.dates?.start?.dateTBA || e?.dates?.start?.timeTBA || e?.dates?.start?.noSpecificTime;
   if (dt && !timeTba) return { startISO: dt, strategy: 'structured' };
   return { strategy: 'none' };
 }
 
-function venueAddress(venue: any): string | undefined {
+function venueAddress(venue: TmVenue | undefined): string | undefined {
   if (!venue) return undefined;
   const parts = [
     venue?.address?.line1,
@@ -64,8 +95,8 @@ export const ticketmaster: SourceAdapter = {
         `&size=${size}&page=${page}&sort=date,asc`;
       const res = await fetch(url);
       if (!res.ok) throw new Error(`Ticketmaster ${res.status}: ${await res.text().catch(() => '')}`);
-      const json: any = await res.json();
-      const events: any[] = json?._embedded?.events ?? [];
+      const json: TmResponse | null = await res.json();
+      const events: TmEvent[] = json?._embedded?.events ?? [];
       for (const e of events) {
         const venue = e?._embedded?.venues?.[0];
         const { startISO, strategy } = tmStart(e);

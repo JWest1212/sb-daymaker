@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getAdminUser } from "@/lib/reviewServer";
 import { getAdminSupabase } from "@/lib/supabaseAdmin";
 import { fetchCandidatesForVenue } from "@/lib/venueFetch";
-import { createVenue } from "@/lib/venuesServer";
+import { createVenue, isPlaceRow } from "@/lib/venuesServer";
 import type { PhotoOption } from "@/lib/review";
 
 export const dynamic = "force-dynamic";
@@ -35,7 +35,7 @@ export async function POST(req: Request) {
   if (!thing_id) return NextResponse.json({ error: "thing_id required" }, { status: 400 });
 
   const { data: thing, error: tErr } = await sb
-    .from("things").select("id, title, place_id, lat, lng, venue_id").eq("id", thing_id).maybeSingle();
+    .from("things").select("id, title, type, happening_tier, place_id, lat, lng, venue_id").eq("id", thing_id).maybeSingle();
   if (tErr || !thing) return NextResponse.json({ error: tErr?.message ?? "thing not found" }, { status: 404 });
 
   type VenueRow = { id: string; display_name: string; place_id: string | null; lat: number | null; lng: number | null };
@@ -58,6 +58,15 @@ export async function POST(req: Request) {
         payload: { venue_id: venue.id, reason: "exact place_id match" },
       });
     }
+  }
+
+  if (!venue && !isPlaceRow({ type: (thing.type as string) ?? null, happening_tier: (thing.happening_tier as number) ?? 1 })) {
+    // Rebuild Wave 1 task 11 (N13). An event's title names the event, not the
+    // place it is at, so no venue is auto-created from it.
+    return NextResponse.json(
+      { error: "This is an event with no venue. Attach it to its venue in Venues first, then fetch photos." },
+      { status: 409 },
+    );
   }
 
   if (!venue) {

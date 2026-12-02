@@ -47,12 +47,18 @@ export function SearchPanel({
     onClose();
   };
 
+  // Clear results the moment the search goes idle (closed or blank query), during
+  // render (React's "adjust state when a prop changes"), not in the fetch effect.
+  const searching = open && query.trim() !== "";
+  const [wasSearching, setWasSearching] = useState(searching);
+  if (searching !== wasSearching) {
+    setWasSearching(searching);
+    if (!searching) setResults(EMPTY);
+  }
+
   // Debounced deterministic search, no Claude call, ever (constraint C3).
   useEffect(() => {
-    if (!open || !query.trim()) {
-      setResults(EMPTY);
-      return;
-    }
+    if (!open || !query.trim()) return;
     const controller = new AbortController();
     const t = setTimeout(() => {
       fetch(`/api/search?q=${encodeURIComponent(query)}`, { signal: controller.signal })

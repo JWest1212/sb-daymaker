@@ -9,6 +9,17 @@ import { AREAS, areaForThing } from "./areas";
 import { DOOR_OCCASIONS, OCCASION_BY_KEY } from "./occasions";
 import { ACTIVITIES } from "./activities";
 
+/**
+ * Rebuild Wave 1 task 10 (N06). A tile's number is read as "N today" (or "this
+ * weekend"), so it counts only things that HAPPEN in the horizon: dated events
+ * and recurring things on their day. Evergreen places (happening tier 3) are
+ * always open and used to inflate every tile, so "12 today" could mean twelve
+ * cafes and no events. They still show when the tile is picked.
+ */
+export function isHappening(t: Thing): boolean {
+  return t.happening_tier !== 3;
+}
+
 export interface Tile {
   key: string;
   label: string;
@@ -28,7 +39,7 @@ export function placeTiles(inHorizon: Thing[]): Tile[] {
     key: a.key,
     label: a.label,
     image: `/tiles/place/${a.key}.svg`, // scripts/gen-tile-art.mjs
-    count: inHorizon.filter((t) => areaForThing(t) === a.key).length,
+    count: inHorizon.filter((t) => isHappening(t) && areaForThing(t) === a.key).length,
   }));
 }
 
@@ -49,7 +60,7 @@ export function vibeTiles(inHorizon: Thing[]): Tile[] {
     key: o.key,
     label: o.label,
     image: `/tiles/vibe/${o.key}.svg`, // scripts/gen-tile-art.mjs
-    count: inHorizon.filter((t) => t.tags.includes(o.key)).length,
+    count: inHorizon.filter((t) => isHappening(t) && t.tags.includes(o.key)).length,
   }));
 }
 
@@ -58,7 +69,7 @@ export function activityTiles(inHorizon: Thing[]): Tile[] {
     key: a.key,
     label: a.label,
     image: a.tile,
-    count: inHorizon.filter((t) => t.activities.includes(a.key)).length,
+    count: inHorizon.filter((t) => isHappening(t) && t.activities.includes(a.key)).length,
   }));
 }
 

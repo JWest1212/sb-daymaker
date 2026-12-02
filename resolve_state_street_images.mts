@@ -10,6 +10,7 @@
 // Apply: `npx tsx resolve_state_street_images.mts`
 
 import { readFileSync } from "node:fs";
+import type { Candidate } from "./packages/shared/types";
 
 const env = Object.fromEntries(
   readFileSync("./.env.local", "utf8")
@@ -67,7 +68,7 @@ const cands = rows.map((r) => ({
   start_strategy: "none" as const,
 }));
 
-const { cands: resolved, stats } = await resolveImages(cands as any, sb, {});
+const { cands: resolved, stats } = await resolveImages(cands as Candidate[], sb, {});
 let updated = 0;
 for (const c of resolved) {
   if (!c.photo_url && c.photo_source === "placeholder") {

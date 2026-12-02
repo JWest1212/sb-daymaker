@@ -179,7 +179,7 @@ export function SourcesView({ initialSources }: { initialSources: SourceRow[] })
         }
       >
         {sheetTarget === "new" ? (
-          <label className="editlabel">Key (stable machine id, matches a future adapter's key)
+          <label className="editlabel">Key (stable machine id, matches a future adapter&apos;s key)
             <input className="edit-input" type="text" value={form.key} onChange={(e) => setForm({ ...form, key: e.target.value })} placeholder="e.g. sbNewVenue" />
           </label>
         ) : null}

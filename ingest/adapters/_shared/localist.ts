@@ -13,8 +13,56 @@ import { seedOccasionTags } from './occasionTags';
 
 const UA = 'SBDaymaker-ingest/1.0 (+https://www.sbdaymaker.com)';
 
-function classifyLocalist(ev: any): HappeningCategory {
-  const types: string[] = (ev?.event_types ?? []).map((t: any) => String(t?.name ?? '').toLowerCase());
+// Loose views of the Localist API JSON this file reads. Every field is optional
+// because the payload is untrusted; only the fields read below are described.
+interface LocalistNamed {
+  name?: unknown;
+}
+
+interface LocalistInstance {
+  id?: number | string;
+  start?: unknown;
+  end?: unknown;
+  event_instance?: { start?: unknown; end?: unknown };
+}
+
+interface LocalistEvent {
+  id?: number | string;
+  title?: string;
+  url?: string;
+  event_types?: (LocalistNamed | null)[];
+  /** Entries are `{ name }` objects or bare strings. */
+  filters?: { departments?: unknown[] };
+  /** Entries are `{ name }` objects or bare strings. */
+  groups?: unknown[];
+  event_instances?: LocalistInstance[];
+  starts_at?: unknown;
+  ends_at?: unknown;
+  ticket_cost?: string;
+  ticket_url?: string;
+  location_name?: string;
+  location?: string;
+  geo?: { latitude?: string | number; longitude?: string | number };
+  free?: boolean;
+}
+
+/** List items arrive either bare or wrapped as `{ event }`. */
+interface LocalistWrapper extends LocalistEvent {
+  event?: LocalistEvent;
+}
+
+interface LocalistMeta {
+  total?: number;
+  count?: number;
+}
+
+interface LocalistBody extends LocalistMeta {
+  events?: LocalistWrapper[];
+  meta?: LocalistMeta;
+}
+
+function classifyLocalist(ev: LocalistEvent | undefined): HappeningCategory {
+  const types: string[] = (ev?.event_types ?? []).map((t) => String(t?.name ?? '').toLowerCase());
   const title = String(ev?.title ?? '').toLowerCase();
   const hay = [...types, title].join(' ');
   if (/music|concert|band|jazz|recital/.test(hay)) return 'live_music';
@@ -34,7 +82,7 @@ function parseLocalistDate(raw: unknown): string | null {
   }
   if (typeof raw === 'object' && raw !== null) {
     // Some Localist instances return { datetime, timezone }
-    const obj = raw as any;
+    const obj = raw as { datetime?: unknown; start_date?: unknown };
     const dt = obj?.datetime ?? obj?.start_date;
     return dt ? parseLocalistDate(dt) : null;
   }
@@ -66,7 +114,7 @@ export async function fetchLocalist(
 
   for (let page = 1; page <= 20; page++) {
     const url = `${root}/api/2/events?start=${from}&end=${to}&pp=100&page=${page}`;
-    let body: any;
+    let body: LocalistBody | undefined;
     try {
       const res = await fetch(url, { headers: { 'user-agent': UA } });
       if (!res.ok) throw new Error(`Localist ${res.status}`);
@@ -76,7 +124,7 @@ export async function fetchLocalist(
       break;
     }
 
-    const events: any[] = body?.events ?? [];
+    const events: LocalistWrapper[] = body?.events ?? [];
     if (!events.length) break;
 
     for (const wrapper of events) {
@@ -87,7 +135,7 @@ export async function fetchLocalist(
       // Group filter
       if (opts.allowGroups?.length) {
         const groups: string[] = (ev?.filters?.departments ?? ev?.groups ?? [])
-          .map((g: any) => String(g?.name ?? g ?? '').toLowerCase());
+          .map((g) => String((g as LocalistNamed | null | undefined)?.name ?? g ?? '').toLowerCase());
         const allowed = opts.allowGroups.some((ag) =>
           groups.some((g) => g.includes(ag.toLowerCase())),
         );
@@ -98,7 +146,7 @@ export async function fetchLocalist(
       if (opts.denyKeywords?.some((rx) => rx.test(title))) continue;
 
       // Expand all instances within the window
-      const instances: any[] = ev?.event_instances ?? [{ start: ev?.starts_at, end: ev?.ends_at }];
+      const instances: LocalistInstance[] = ev?.event_instances ?? [{ start: ev?.starts_at, end: ev?.ends_at }];
       for (const inst of instances) {
         const startISO = parseLocalistDate(inst?.start ?? inst?.event_instance?.start);
         if (!startISO) continue;

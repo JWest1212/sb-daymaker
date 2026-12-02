@@ -4,7 +4,7 @@
 // §2.5/§3.8). Pure, no I/O: takes a data_confidence score + the resolved
 // source's authority/lane and returns which of three bands it falls in.
 // Phase 2 used this in shadow mode only (label, don't act). Phase 3
-// (ingest/run.ts applyPublishGate()) is the only place this band drives a
+// (applyPublishGate() in ingest/steps/publish.ts) is the only place this band drives a
 // real status write.
 //
 // TRUST RULE: nothing here reads sponsor_id / is_featured / hero_eligible.

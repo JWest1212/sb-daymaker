@@ -26,9 +26,14 @@
 //   • Per-run page cap protects the 20-minute nightly wall as more sources
 //     are onboarded (Phase 4).
 //   • AI spend (from real token usage) + runtime are logged per run via
-//     getLastGenericRunStats(), which ingest/run.ts folds into this run's
-//     source_runs row (ai_cost_usd), runtime is already free from that row's
-//     existing started_at/finished_at.
+//     getLastGenericRunStats().
+//
+// Rebuild Wave 1 (R10): every site this lane reads gets its OWN source_runs
+// row under its own sources.key (fetched, qualified, dropped, landed and its
+// own ai_cost_usd), instead of one 'generic' row lumping all of them together.
+// The per-site results ride getLastGenericRunStats().sites, and
+// ingest/steps/fetch.ts writes the rows. That is what lets the nightly report
+// and the heartbeat alarm see one silent site among twenty working ones.
 
 import { createHash } from 'crypto';
 import type { DateWindow, SourceAdapter } from './types';
@@ -171,6 +176,25 @@ export function selectSourcesForRun<T extends Pick<SourceScheduleRow, 'last_ok_a
 const HAIKU_INPUT_PER_M_USD = 1.0;
 const HAIKU_OUTPUT_PER_M_USD = 5.0;
 
+/** One AI-read site's outcome this run: becomes that site's source_runs row.
+ *  A site whose page was unchanged (no AI read) has no entry, the same as a
+ *  night the site was not due. */
+export interface GenericSiteResult {
+  /** sources.key, the same value its candidates carry as `source`. */
+  key: string;
+  startedAt: string;
+  finishedAt: string;
+  ok: boolean;
+  error?: string;
+  /** Events the AI reader returned for the page, before the gate. */
+  extracted: number;
+  aiCostUsd: number;
+  /** Model calls the page took (more than 1 when a long answer was split). */
+  calls: number;
+  /** Even the smallest part of the page hit the output cap. */
+  truncated: boolean;
+}
+
 export interface GenericLaneRunStats {
   sourcesDue: number;
   sourcesExtracted: number;
@@ -179,21 +203,28 @@ export interface GenericLaneRunStats {
   aiCostUsd: number;
   inputTokens: number;
   outputTokens: number;
+  sites: GenericSiteResult[];
 }
 
 function emptyStats(): GenericLaneRunStats {
   return {
     sourcesDue: 0, sourcesExtracted: 0, sourcesSkippedUnchanged: 0, sourcesDeferred: 0,
-    aiCostUsd: 0, inputTokens: 0, outputTokens: 0,
+    aiCostUsd: 0, inputTokens: 0, outputTokens: 0, sites: [],
   };
+}
+
+/** Haiku spend for a token count, at the published rate. */
+export function aiCostUsd(usage: { inputTokens: number; outputTokens: number }): number {
+  return (usage.inputTokens / 1_000_000) * HAIKU_INPUT_PER_M_USD
+    + (usage.outputTokens / 1_000_000) * HAIKU_OUTPUT_PER_M_USD;
 }
 
 let lastRunStats: GenericLaneRunStats = emptyStats();
 
-/** ingest/run.ts reads this right after adapter.fetch() to fold ai_cost_usd
- *  into this run's source_runs row, the SourceAdapter interface returns only
- *  RawCandidate[], so spend/skip bookkeeping rides this side-channel instead
- *  of widening that shared interface for one adapter. */
+/** ingest/steps/fetch.ts reads this right after adapter.fetch() to write one
+ *  source_runs row per AI-read site. The SourceAdapter interface returns only
+ *  RawCandidate[], so per-site bookkeeping rides this side-channel instead of
+ *  widening that shared interface for one adapter. */
 export function getLastGenericRunStats(): GenericLaneRunStats {
   return lastRunStats;
 }
@@ -228,6 +259,16 @@ export const generic: SourceAdapter = {
     const apiKey = process.env.ANTHROPIC_API_KEY;
     if (!apiKey) {
       console.log('[generic] ANTHROPIC_API_KEY not set, skipping generic-lane extraction this run');
+      // Recorded as errored runs, not as nothing, so a missing key shows up as
+      // silent sites in the report and the alarm instead of passing unseen.
+      const at = new Date().toISOString();
+      for (const row of selected) {
+        if (!row.url) continue;
+        stats.sites.push({
+          key: row.key, startedAt: at, finishedAt: at, ok: false, error: 'ANTHROPIC_API_KEY not set',
+          extracted: 0, aiCostUsd: 0, calls: 0, truncated: false,
+        });
+      }
       lastRunStats = stats;
       return [];
     }
@@ -237,6 +278,10 @@ export const generic: SourceAdapter = {
     for (const row of selected) {
       if (!row.url) continue;
       const nowIso = new Date().toISOString();
+      const site: GenericSiteResult = {
+        key: row.key, startedAt: nowIso, finishedAt: nowIso, ok: false,
+        extracted: 0, aiCostUsd: 0, calls: 0, truncated: false,
+      };
       try {
         const html = await fetchHtmlPolite(row.url, row.key);
         const text = reduceToText(html);
@@ -249,23 +294,30 @@ export const generic: SourceAdapter = {
           continue;
         }
 
-        const { events, usage } = await extractEvents(row.url, text, client);
+        const { events, usage, calls, truncated } = await extractEvents(row.url, text, client);
         stats.sourcesExtracted++;
         stats.inputTokens += usage.inputTokens;
         stats.outputTokens += usage.outputTokens;
-        const cost = (usage.inputTokens / 1_000_000) * HAIKU_INPUT_PER_M_USD
-          + (usage.outputTokens / 1_000_000) * HAIKU_OUTPUT_PER_M_USD;
+        const cost = aiCostUsd(usage);
         stats.aiCostUsd += cost;
+        Object.assign(site, { ok: true, extracted: events.length, aiCostUsd: cost, calls, truncated });
 
         const mapped = events.map((e) => toRawCandidate(e, row, row.url!, now));
         const withStart = mapped.filter((c) => c.startStrategy === 'ai_extracted').length;
-        console.log(`[generic] ${row.key}: ${events.length} extracted, ${withStart} with a deterministic date+time ($${cost.toFixed(4)})`);
+        console.log(
+          `[generic] ${row.key}: ${events.length} extracted, ${withStart} with a deterministic date+time ($${cost.toFixed(4)})`
+          + (calls > 1 ? `, read in ${calls} calls` : '')
+          + (truncated ? ', STILL CUT OFF at the output cap (some events may be missing)' : ''),
+        );
         out.push(...mapped);
 
         await sb.from('sources').update({ content_hash: hash, last_ok_at: nowIso }).eq('key', row.key);
       } catch (err) {
-        console.log(`[generic] ${row.key} failed: ${err instanceof Error ? err.message : String(err)}`);
+        site.error = err instanceof Error ? err.message : String(err);
+        console.log(`[generic] ${row.key} failed: ${site.error}`);
       }
+      site.finishedAt = new Date().toISOString();
+      stats.sites.push(site);
     }
 
     lastRunStats = stats;

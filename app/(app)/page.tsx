@@ -66,6 +66,7 @@ export default async function ExplorePage({
       tod={getTimeOfDay()}
       dateLabel={getDateLabel()}
       weather={weather}
+      // eslint-disable-next-line react-hooks/purity -- async server component, renders once per request, so reading the request's clock here is correct
       nowMs={Date.now()}
       pinnedHeroId={pinnedHeroId}
       venuePools={venuePools}

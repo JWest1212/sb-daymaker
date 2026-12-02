@@ -15,6 +15,7 @@ export function OpenNow({ hours }: { hours: HourSpec[] | null }) {
   // nothing to avoid a hydration mismatch.
   const [state, setState] = useState<OpenNowResult | null>(null);
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reads the viewer's clock after mount; the page is ISR-cached, so a render-time value would be stale and mismatch hydration
     setState(openStateAt(hours, sbNowParts(Date.now())));
   }, [hours]);
 

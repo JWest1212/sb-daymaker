@@ -125,6 +125,7 @@ export function ImagesView({ initial }: { initial: ImagesDeskData }) {
   // S7/D5, an interrupted bulk run found on mount (<7 days old); null once
   // resumed or dismissed. Read once on mount, this tab only, no polling.
   const [runManifest, setRunManifest] = useState<ImageRunManifest | null>(null);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- reads localStorage, which exists only after mount; reading it during render would mismatch the server HTML
   useEffect(() => { setRunManifest(readImageRunManifest()); }, []);
 
   const showToast = useCallback((msg: string, undo?: () => void) => {

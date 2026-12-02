@@ -884,6 +884,7 @@
 .sbd-cockpit .today-foot span { font-family: var(--font-mono); }
 .sbd-cockpit .today-foot a { color: var(--pacific); text-decoration: none; }
 .sbd-cockpit .today-foot a:hover { text-decoration: underline; }
+.sbd-cockpit .today-foot .is-stale { color: var(--sev-blocker); font-weight: 600; }
 
 /* S4, aligned 900->1024 (stacked ledger-row areas kick in at a wider viewport). */
 @media (max-width: 1024px) {
@@ -918,3 +919,11 @@
 .sbd-cockpit .logincard .btn:hover:not(:disabled) { background: var(--pacific-dark); }
 .sbd-cockpit .logincard .login-error { font-size: var(--text-dense-15); color: var(--sev-blocker); margin: -6px 0 12px; }
 .sbd-cockpit .logincard .foot { font-size: var(--text-dense-10); color: var(--ink-2); margin-top: 18px; text-align: center; }
+
+/* Rebuild Wave 1 task 5 (R05): the two-step sign-in screen, inside .logincard. */
+.sbd-cockpit .logincard .mfa-qr { display: block; width: 200px; height: 200px; margin: 0 auto 12px; background: var(--paper); }
+.sbd-cockpit .logincard .mfa-secret { font-size: var(--text-sm); color: var(--ink-2); margin-bottom: 20px; overflow-wrap: anywhere; }
+.sbd-cockpit .logincard .mfa-secret code { font-family: var(--font-mono); color: var(--ink); }
+.sbd-cockpit .logincard .foot a { color: var(--pacific); }
+.sbd-cockpit .mfa-nudge { margin: 0; padding: 10px 16px; background: var(--tint-pacific-06); color: var(--ink); font-size: var(--text-sm); border-bottom: 1px solid var(--line); }
+.sbd-cockpit .mfa-nudge a { color: var(--pacific); font-weight: 600; }

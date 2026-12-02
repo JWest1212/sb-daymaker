@@ -61,6 +61,7 @@ export function SavesProvider({ children }: { children: ReactNode }) {
       if (raw) {
         const parsed = JSON.parse(raw) as unknown;
         if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+          // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrates from localStorage, which exists only after mount; reading it during render would mismatch the server HTML
           setSaves(parsed as SavesMap);
         } else {
           loadFailed.current = true;

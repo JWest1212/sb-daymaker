@@ -121,6 +121,24 @@ describe("withinHorizon, W1.3a day-aware Tier-2 on Today", () => {
   });
 });
 
+describe("withinHorizon, ended events (Rebuild Wave 1 task 10)", () => {
+  // 8 PM in Santa Barbara on Mon Jul 20 2026 (PDT, UTC-7).
+  const EVE = new Date("2026-07-21T03:00:00Z").getTime();
+  it("drops an event from earlier today that has ended", () => {
+    const morning = thing({ id: "am", type: "event", happening_tier: 1, starts_at: "2026-07-20T16:00:00Z" }); // 9 AM, no end
+    const lunch = thing({ id: "noon", type: "event", happening_tier: 1, starts_at: "2026-07-20T19:00:00Z", ends_at: "2026-07-20T20:00:00Z" });
+    expect(withinHorizon(morning, "today", EVE)).toBe(false);
+    expect(withinHorizon(lunch, "today", EVE)).toBe(false);
+    expect(withinHorizon(morning, "week", EVE)).toBe(false);
+  });
+  it("keeps an event that is still on or still to come today", () => {
+    const show = thing({ id: "show", type: "event", happening_tier: 1, starts_at: "2026-07-21T01:30:00Z" }); // 6:30 PM, assumed 4h
+    const late = thing({ id: "late", type: "event", happening_tier: 1, starts_at: "2026-07-21T04:00:00Z" }); // 9 PM
+    expect(withinHorizon(show, "today", EVE)).toBe(true);
+    expect(withinHorizon(late, "today", EVE)).toBe(true);
+  });
+});
+
 describe("withinHorizon, G3.3 weekend", () => {
   const MON = new Date("2026-07-20T19:00:00Z").getTime(); // Mon noon SB; weekend = Fri 24..Sun 26
   it("includes a Saturday dated event, excludes a Tuesday one", () => {

@@ -11,6 +11,7 @@ import { planZoneLabel, BLOCK_LABEL } from "@/lib/plan/labels";
 import { buildConciergeDay, nextBestAlternate } from "@/lib/plan/buildConciergeDay";
 import { annotateTransitions } from "@/lib/plan/transitions";
 import { isFood } from "@/lib/plan/meals";
+import { hasEnded } from "@/lib/poolFilter";
 import {
   resolveParams,
   whoLabel,
@@ -48,7 +49,15 @@ interface PlanResultsProps {
   onBack: () => void;
 }
 
-export function PlanResults({ answers, things, blank = false, onBack }: PlanResultsProps) {
+export function PlanResults({ answers, things: allThings, blank = false, onBack }: PlanResultsProps) {
+  // Rebuild Wave 1 task 10 (R14). My day never slots an event that has already
+  // ended (its stated end, or its start plus the assumed four hours), so a plan
+  // made at 8 PM cannot offer the morning's class as a stop.
+  const [nowMs] = useState(() => Date.now());
+  const things = useMemo(
+    () => allThings.filter((t) => !hasEnded({ starts_at: t.starts_at, ends_at: t.ends_at ?? null }, nowMs)),
+    [allThings, nowMs],
+  );
   const { state } = useSaves();
   const savedStateFor = useMemo(
     () => (id: string) => (state(id) as "want" | "been" | null) ?? null,

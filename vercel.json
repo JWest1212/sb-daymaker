@@ -13,7 +13,15 @@
     },
     {
       "path": "/api/cron/heartbeat",
-      "schedule": "0 12 * * *"
+      "schedule": "0 20 * * *"
+    },
+    {
+      "path": "/api/cron/daily",
+      "schedule": "0 16 * * *"
+    },
+    {
+      "path": "/api/cron/monday-note",
+      "schedule": "0 15 * * 1"
     }
   ]
 }

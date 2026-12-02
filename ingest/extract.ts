@@ -114,26 +114,124 @@ export interface ExtractUsage {
 export interface ExtractResult {
   events: ExtractedEvent[];
   usage: ExtractUsage;
+  /** How many model calls the page took (1 unless an answer was cut off). */
+  calls: number;
+  /** True when even the smallest part still hit the output cap, so some
+   *  events on the page may be missing. Logged by the caller. */
+  truncated: boolean;
 }
 
-/** One Claude call over one page's reduced text. Pure I/O wrapper: caller owns the client.
- *  Returns token usage alongside the events so callers can track AI spend (spec 25 §3). */
-export async function extractEvents(
-  url: string,
-  text: string,
-  client: Anthropic,
-): Promise<ExtractResult> {
+/** Output cap per call. Haiku 4.5 allows far more; 8,192 leaves room for a
+ *  long listings page while keeping a runaway answer cheap (Rebuild Wave 1, R08). */
+export const MAX_OUTPUT_TOKENS = 8_192;
+/** How many times a cut-off page may be halved: at most 2^3 = 8 parts. */
+export const MAX_SPLIT_DEPTH = 3;
+
+/** Split page text roughly in half at a line break (or a space), never inside
+ *  a word, so an event listing is not cut through its middle when avoidable. */
+export function splitText(text: string): [string, string] {
+  const mid = Math.floor(text.length / 2);
+  const window = Math.floor(text.length / 4);
+  const nearest = (ch: string): number => {
+    const after = text.indexOf(ch, mid);
+    const before = text.lastIndexOf(ch, mid);
+    const candidates = [after, before].filter((i) => i > 0 && i < text.length - 1 && Math.abs(i - mid) <= window);
+    if (!candidates.length) return -1;
+    return candidates.sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid))[0];
+  };
+  let cut = nearest('\n');
+  if (cut < 0) cut = nearest(' ');
+  if (cut < 0) cut = mid;
+  return [text.slice(0, cut).trim(), text.slice(cut).trim()];
+}
+
+function dedupeKeyPart(s: string | undefined): string {
+  return (s ?? '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+/** Merge events read from several parts of one page, keeping the first of any
+ *  that share a title and a start (date and time). */
+export function mergeExtractedEvents(lists: ExtractedEvent[][]): ExtractedEvent[] {
+  const seen = new Set<string>();
+  const out: ExtractedEvent[] = [];
+  for (const list of lists) {
+    for (const e of list) {
+      const key = `${dedupeKeyPart(e.title)}|${dedupeKeyPart(e.start_date)}|${dedupeKeyPart(e.start_time)}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push(e);
+    }
+  }
+  return out;
+}
+
+/** The one piece of the SDK this module touches, so tests can pass a fake. */
+export interface MessagesClient {
+  messages: { create: (body: Anthropic.MessageCreateParamsNonStreaming) => Promise<Anthropic.Message> };
+}
+
+interface OneCall {
+  events: ExtractedEvent[];
+  usage: ExtractUsage;
+  truncated: boolean;
+}
+
+async function extractOnce(url: string, text: string, client: MessagesClient): Promise<OneCall> {
   const res = await client.messages.create({
     model: MODEL,
-    max_tokens: 2_048,
+    max_tokens: MAX_OUTPUT_TOKENS,
     system: EXTRACT_SYSTEM,
     tools: [extractTool],
     tool_choice: { type: 'tool', name: 'extract_events' },
     messages: [{ role: 'user', content: buildExtractUserMessage(url, text) }],
   });
   const usage: ExtractUsage = { inputTokens: res.usage.input_tokens, outputTokens: res.usage.output_tokens };
+  const truncated = res.stop_reason === 'max_tokens';
   const block = res.content.find((b) => b.type === 'tool_use');
-  if (!block || block.type !== 'tool_use') return { events: [], usage };
-  const events = (block.input as { events?: ExtractedEvent[] }).events ?? [];
-  return { events: events.map((e) => ({ ...e, url: e.url || url })), usage };
+  const raw = block && block.type === 'tool_use' ? (block.input as { events?: unknown }).events : undefined;
+  const events = Array.isArray(raw) ? (raw as ExtractedEvent[]).filter((e) => e && typeof e.title === 'string') : [];
+  return { events, usage, truncated };
+}
+
+/** One page's reduced text in, its events out. Pure I/O wrapper: the caller
+ *  owns the client. Returns token usage summed over every call so callers can
+ *  track AI spend (spec 25 §3).
+ *
+ *  Rebuild Wave 1 (R08): a long page used to hit the old 2,048-token cap and
+ *  silently lose its later events. Now an answer cut off by the cap
+ *  (stop_reason 'max_tokens') is thrown away and the page text is halved and
+ *  read in parts, recursively up to MAX_SPLIT_DEPTH, and the parts' events
+ *  merged by title and start. If the smallest part is still cut off, its
+ *  events are kept except the last (likely half-written) one, and the result
+ *  says truncated so the run log shows it. */
+export async function extractEvents(
+  url: string,
+  text: string,
+  client: MessagesClient,
+  depth = 0,
+): Promise<ExtractResult> {
+  const once = await extractOnce(url, text, client);
+  if (!once.truncated) {
+    return { events: once.events.map((e) => ({ ...e, url: e.url || url })), usage: once.usage, calls: 1, truncated: false };
+  }
+
+  const [a, b] = splitText(text);
+  if (depth >= MAX_SPLIT_DEPTH || !a || !b) {
+    const kept = once.events.slice(0, -1);
+    return { events: kept.map((e) => ({ ...e, url: e.url || url })), usage: once.usage, calls: 1, truncated: true };
+  }
+
+  const parts = [
+    await extractEvents(url, a, client, depth + 1),
+    await extractEvents(url, b, client, depth + 1),
+  ];
+  return {
+    events: mergeExtractedEvents(parts.map((p) => p.events)),
+    usage: {
+      inputTokens: once.usage.inputTokens + parts[0].usage.inputTokens + parts[1].usage.inputTokens,
+      outputTokens: once.usage.outputTokens + parts[0].usage.outputTokens + parts[1].usage.outputTokens,
+    },
+    calls: 1 + parts[0].calls + parts[1].calls,
+    truncated: parts[0].truncated || parts[1].truncated,
+  };
 }

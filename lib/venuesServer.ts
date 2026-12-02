@@ -7,7 +7,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getAdminSupabase } from "./supabaseAdmin";
-import { bestVenueMatch, slugifyVenueKey, type MatchableThing, type MatchableVenue } from "./venuePool";
+import { bestVenueMatch, extractVenueNameFromAddress, slugifyVenueKey, type MatchableThing, type MatchableVenue } from "./venuePool";
 
 export interface ApprovedPhoto {
   id: string;
@@ -87,6 +87,76 @@ export interface NoMatchThing {
   lat: number | null;
   lng: number | null;
   weakGuess?: WeakGuess;
+  /** Rebuild Wave 1 (N13): the NEW venue this row could become, or null. Only
+   *  a place or an address several unmatched events share is ever proposed;
+   *  a lone event is not, since its title names the event, not the place. */
+  venueProposal: VenueProposal | null;
+}
+
+/** Rebuild Wave 1 (N13), what the no-match catcher may offer as a new venue. */
+export interface VenueProposal {
+  /** "place": the thing is itself a business or spot, so its title is the
+   *  venue's name. "address": several unmatched events share this address. */
+  kind: "place" | "address";
+  /** The suggested venue name: the place's own title, or the venue name read
+   *  from the shared address (else its street line), for the founder to edit. */
+  name: string;
+  /** Unmatched things behind the proposal (1 for a place). */
+  count: number;
+}
+
+/** The fields proposeNewVenues reads from each unmatched thing. */
+export interface ProposalInput {
+  id: string;
+  title: string;
+  address: string | null;
+  type: string | null;
+  happening_tier: number;
+}
+
+/** Events at one address before that address is proposed as a venue. */
+export const MIN_ADDRESS_CLUSTER = 2;
+
+/** A thing that is itself a place: the `place` type, or (type unknown) an
+ *  evergreen Tier 3 row. Events, happy hours and first looks are not. */
+export function isPlaceRow(r: Pick<ProposalInput, "type" | "happening_tier">): boolean {
+  return r.type === "place" || (r.type == null && r.happening_tier === 3);
+}
+
+function addressKey(address: string): string {
+  return address.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+}
+
+/** Rebuild Wave 1 (N13). The matcher used to offer every unmatched row as a new
+ *  venue named after its own title, so events ("Jazz Night", "Library on the
+ *  Go") were proposed as venues. Now a place proposes itself, events propose
+ *  only an address shared by at least MIN_ADDRESS_CLUSTER of them, and a lone
+ *  event proposes nothing (it can still be attached to an existing venue).
+ *  Pure, so it is unit-tested without a database. */
+export function proposeNewVenues(rows: ProposalInput[]): Map<string, VenueProposal | null> {
+  const clusterSize = new Map<string, number>();
+  for (const r of rows) {
+    if (isPlaceRow(r) || !r.address?.trim()) continue;
+    const key = addressKey(r.address);
+    if (key) clusterSize.set(key, (clusterSize.get(key) ?? 0) + 1);
+  }
+
+  const out = new Map<string, VenueProposal | null>();
+  for (const r of rows) {
+    if (isPlaceRow(r)) {
+      out.set(r.id, r.title.trim() ? { kind: "place", name: r.title.trim(), count: 1 } : null);
+      continue;
+    }
+    const address = r.address?.trim() ?? "";
+    const count = address ? clusterSize.get(addressKey(address)) ?? 0 : 0;
+    if (count < MIN_ADDRESS_CLUSTER) {
+      out.set(r.id, null);
+      continue;
+    }
+    const name = extractVenueNameFromAddress(address) ?? address.split(",")[0].trim();
+    out.set(r.id, { kind: "address", name, count });
+  }
+  return out;
 }
 
 export interface VenuesData {
@@ -129,7 +199,7 @@ export async function loadVenuesData(): Promise<VenuesData> {
       .not("venue_id", "is", null)
       .in("status", ["published", "needs_review"]),
     sb.from("things")
-      .select("id, title, address, lat, lng, place_id, happening_tier, starts_at")
+      .select("id, title, address, lat, lng, place_id, happening_tier, starts_at, type")
       .is("venue_id", null)
       .in("status", ["published", "needs_review"])
       .eq("no_venue_ack", false)
@@ -209,6 +279,7 @@ export async function loadVenuesData(): Promise<VenuesData> {
   // (only possible for the no-address case, a zero score IS "nothing at all").
   const matches: MatchProposal[] = [];
   const noMatchCatcher: NoMatchThing[] = [];
+  const catcherRows: ProposalInput[] = [];
   for (const t of unmatchedRes.data ?? []) {
     const address = (t.address as string) ?? null;
     const thing: MatchableThing = {
@@ -234,9 +305,17 @@ export async function loadVenuesData(): Promise<VenuesData> {
         happening_tier: Number(t.happening_tier), starts_at: (t.starts_at as string) ?? null,
         place_id: (t.place_id as string) ?? null, lat: (t.lat as number) ?? null, lng: (t.lng as number) ?? null,
         ...(best && venue ? { weakGuess: { venue_id: best.venue.id, venue_display_name: venue.display_name as string, score: best.score } } : {}),
+        venueProposal: null,
+      });
+      catcherRows.push({
+        id: t.id as string, title: t.title as string, address,
+        type: (t.type as string) ?? null, happening_tier: Number(t.happening_tier),
       });
     }
   }
+  // N13: new-venue proposals come only from places and shared addresses.
+  const proposals = proposeNewVenues(catcherRows);
+  for (const t of noMatchCatcher) t.venueProposal = proposals.get(t.id) ?? null;
   matches.sort((a, b) => b.score - a.score);
   const matchesCapped = matches.slice(0, MAX_MATCH_PROPOSALS);
 

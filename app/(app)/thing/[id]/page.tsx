@@ -132,6 +132,7 @@ export default async function ThingPage({
 
   // R1 W7.3. When this render happened, for "already happened". A server
   // component, so there is no client render to disagree with it.
+  // eslint-disable-next-line react-hooks/purity -- async server component, renders once per request, so reading the request's clock here is correct
   const renderedAt = Date.now();
 
   // G3.5, cross-link data: guides this thing stars in, and nearby same-zone things.

@@ -16,6 +16,35 @@ export type WpRoute = 'tribe' | 'cpt' | 'ical' | 'scrape';
 
 const UA = 'SBDaymaker-ingest/1.0 (+https://www.sbdaymaker.com)';
 
+// Loose views of the WordPress JSON this file reads. Every field is optional
+// because the payload is untrusted; only the fields read below are described.
+interface WpRoot {
+  namespaces?: string[];
+}
+
+interface TribeEvent {
+  id?: number;
+  slug?: string;
+  url?: string;
+  cost?: string;
+  utc_start_date?: string;
+  utc_end_date?: string;
+  categories?: ({ name?: unknown } | null)[];
+  /** Tribe REST sends a plain string; WP-core-shaped payloads nest it as `{ rendered }`. */
+  title?: string | { rendered?: string } | null;
+}
+
+interface TribeResponse {
+  events?: TribeEvent[];
+  total?: number;
+}
+
+/** `title.rendered` when the title arrives in the WP-core object shape, else undefined. */
+function renderedTitle(ev: TribeEvent | undefined): string | undefined {
+  const t = ev?.title;
+  return t !== null && typeof t === 'object' ? t.rendered : undefined;
+}
+
 async function fetchJson(url: string): Promise<unknown> {
   const res = await fetch(url, { headers: { 'user-agent': UA } });
   if (!res.ok) throw new Error(`fetchJson ${res.status}: ${url}`);
@@ -26,7 +55,7 @@ async function fetchJson(url: string): Promise<unknown> {
 export async function discoverWpEventsRoute(base: string): Promise<WpRoute> {
   const rootUrl = `${base.replace(/\/$/, '')}/wp-json/`;
   try {
-    const root = await fetchJson(rootUrl) as any;
+    const root = await fetchJson(rootUrl) as WpRoot | null;
     const namespaces: string[] = root?.namespaces ?? [];
     if (namespaces.some((n) => n.startsWith('tribe/events'))) return 'tribe';
     // Look for a custom post type with 'events' or 'event' in the namespace
@@ -37,11 +66,11 @@ export async function discoverWpEventsRoute(base: string): Promise<WpRoute> {
   }
 }
 
-function classifyTribeEvent(ev: any): HappeningCategory {
-  const cats = ((ev?.categories ?? []) as any[]).map((c: any) =>
+function classifyTribeEvent(ev: TribeEvent | undefined): HappeningCategory {
+  const cats = (ev?.categories ?? []).map((c) =>
     String(c?.name ?? '').toLowerCase(),
   ).join(' ');
-  const title = String(ev?.title?.rendered ?? '').toLowerCase();
+  const title = String(renderedTitle(ev) ?? '').toLowerCase();
   const hay = `${cats} ${title}`;
   if (/music|concert|band|jazz|symphony|recital/.test(hay)) return 'live_music';
   if (/theat|dance|film|gallery|art|comedy/.test(hay)) return 'arts_theater';
@@ -76,13 +105,13 @@ export async function fetchTribeEvents(
     const url =
       `${root}/wp-json/tribe/events/v1/events` +
       `?start_date=${from}&end_date=${to}&per_page=50&page=${page}`;
-    let body: any;
+    let body: TribeResponse | null | undefined;
     try {
-      body = await fetchJson(url);
+      body = await fetchJson(url) as TribeResponse | null;
     } catch {
       break;
     }
-    const events: any[] = body?.events ?? [];
+    const events: TribeEvent[] = body?.events ?? [];
     if (!events.length) break;
 
     for (const ev of events) {
@@ -92,7 +121,8 @@ export async function fetchTribeEvents(
       const endISO: string | undefined = ev?.utc_end_date
         ? ev.utc_end_date.replace(' ', 'T') + 'Z'
         : undefined;
-      const title: string = ev?.title?.rendered ?? ev?.title ?? '';
+      // Assumed a string once `rendered` is absent, as Tribe REST sends it.
+      const title: string = renderedTitle(ev) ?? (ev?.title as string | null | undefined) ?? '';
       const sourceUrl: string = ev?.url ?? `${root}/events/${ev?.slug ?? ''}`;
       const price = parseFloat(ev?.cost ?? '');
       const category = classifyTribeEvent(ev);

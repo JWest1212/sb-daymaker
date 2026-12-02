@@ -202,8 +202,8 @@ export function dedupe(
 // Data Arch Redesign 26 Phase 2, venue-aware matching (LIVE as of Phase 2's
 // go-live; ingest/run.ts's main() calls dedupeVenueAware(), not dedupe()).
 // `dedupe()` above is kept byte-for-byte unchanged as the plain deterministic
-// core, still exported and unit-tested on its own, and reused as the "OLD"
-// baseline by the DEDUPE_VENUE_SHADOW audit report in run.ts. `evaluateMatch()`
+// core, still exported and unit-tested on its own (it was also the "OLD"
+// baseline of the one-off venue-shadow audit, retired in Rebuild Wave 1). `evaluateMatch()`
 // and `dedupeVenueAware()` below are the improved matcher from Doc 16 §3.6:
 // the venue signal, the recurring/time-TBD path, and the ambiguous band that
 // Phase 3 will hand to AI. Shadow-tested against the live catalog (0 new
