@@ -23,6 +23,25 @@ import { isInScope } from './_shared/geoFilter';
 const BASE = 'https://events.ucsb.edu';
 const UA = 'SBDaymaker-ingest/1.0 (+https://www.sbdaymaker.com)';
 
+/** Loose view of one Calendarize it! event. Every field is optional because the
+ *  payload is untrusted; only the fields read below are described. */
+interface RhcEvent {
+  ID?: number | string;
+  title?: unknown;
+  start?: string;
+  end?: string;
+  /** Taxonomy slug to its terms: an array of terms or a single term. */
+  taxonomy?: Record<string, RhcTerm | RhcTerm[]>;
+  lat?: string | number;
+  lng?: string | number;
+  url?: string;
+  location?: string;
+}
+
+interface RhcTerm {
+  name?: unknown;
+}
+
 // Academic/administrative noise, drop events matching these patterns.
 const DENY: RegExp[] = [
   /\bexam\b/i,
@@ -65,7 +84,7 @@ export const ucsb: SourceAdapter = {
     const to = w.toISO.slice(0, 10);
     const url = `${BASE}/?rhc_action=get_calendar_events&post_type[]=events&start=${from}&end=${to}`;
 
-    let body: { R?: string; EVENTS?: unknown[] };
+    let body: { R?: string; EVENTS?: RhcEvent[] };
     try {
       const res = await fetch(url, {
         headers: { 'user-agent': UA, 'accept': 'application/json' },
@@ -77,7 +96,7 @@ export const ucsb: SourceAdapter = {
       throw new Error(`ucsb: fetch failed, ${(err as Error).message}`);
     }
 
-    const events: any[] = Array.isArray(body?.EVENTS) ? body.EVENTS : [];
+    const events: RhcEvent[] = Array.isArray(body?.EVENTS) ? body.EVENTS : [];
     const out: RawCandidate[] = [];
 
     for (const ev of events) {
@@ -91,8 +110,8 @@ export const ucsb: SourceAdapter = {
       const endISO = parseRhcDateTime(ev?.end ?? undefined) ?? undefined;
 
       // Pull taxonomy names for category classification
-      const taxEntries: any[] = Object.values(ev?.taxonomy ?? {}).flat();
-      const taxonomyNames: string[] = taxEntries.map((t: any) => String(t?.name ?? ''));
+      const taxEntries: (RhcTerm | null)[] = Object.values(ev?.taxonomy ?? {}).flat();
+      const taxonomyNames: string[] = taxEntries.map((t) => String(t?.name ?? ''));
 
       const category = classifyUcsb(title, taxonomyNames);
 

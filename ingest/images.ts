@@ -292,8 +292,72 @@ function toWikimediaOption(c: WikimediaCandidate): ImageOption {
 // Pexels retired here Phase 3 §6.2 (pexelsMany, the rate-limit flag, and the
 // PEXELS_API_KEY read all removed), Wikimedia/Google/motif cover every case it
 // used to fill.
+//
+// Loose views of the outside API JSON read below. Every field is optional
+// because the payloads are untrusted; only the fields actually read are described.
 
-function parseWikimediaPage(pg: any): Omit<WikimediaCandidate, 'distanceM'> | null {
+interface WikiMetaField {
+  value?: string;
+}
+
+interface WikiImageInfo {
+  thumburl?: string;
+  url?: string;
+  width?: number;
+  height?: number;
+  mime?: string;
+  extmetadata?: {
+    Artist?: WikiMetaField;
+    LicenseShortName?: WikiMetaField;
+    ImageDescription?: WikiMetaField;
+    ObjectName?: WikiMetaField;
+  };
+}
+
+interface WikiPage {
+  title?: string;
+  imageinfo?: WikiImageInfo[];
+  coordinates?: { lat: number; lon: number }[];
+}
+
+interface WikiQueryResponse {
+  query?: { pages?: Record<string, WikiPage> };
+}
+
+interface GooglePlacePhoto {
+  name?: string;
+  widthPx?: number;
+  heightPx?: number;
+  authorAttributions?: { displayName?: string }[];
+}
+
+interface GooglePlaceDetails {
+  photos?: GooglePlacePhoto[];
+}
+
+interface GooglePhotoMedia {
+  photoUri?: string;
+}
+
+interface GooglePlace {
+  id?: string;
+  location?: { latitude?: number; longitude?: number };
+  displayName?: { text?: string };
+  formattedAddress?: string;
+}
+
+interface GooglePlacesResponse {
+  places?: GooglePlace[];
+}
+
+/** A place that passed the id + location + displayName.text presence check. */
+type NamedGooglePlace = GooglePlace & {
+  id: string;
+  location: NonNullable<GooglePlace['location']>;
+  displayName: { text: string };
+};
+
+function parseWikimediaPage(pg: WikiPage | null | undefined): Omit<WikimediaCandidate, 'distanceM'> | null {
   const info = pg?.imageinfo?.[0];
   const u = info?.thumburl || info?.url;
   if (!u) return null;
@@ -328,10 +392,10 @@ export async function wikimediaGeosearch(lat: number, lng: number): Promise<Wiki
       + `&prop=imageinfo|coordinates&iiprop=url|extmetadata|size|mime&iiurlwidth=1200&origin=*`;
     const res = await fetch(url, { headers: { 'user-agent': 'SBDaymaker-ingest/1.0' } });
     if (!res.ok) return [];
-    const json: any = await res.json();
-    const pages = json?.query?.pages ? Object.values(json.query.pages) : [];
+    const json: WikiQueryResponse | null = await res.json();
+    const pages: WikiPage[] = json?.query?.pages ? Object.values(json.query.pages) : [];
     const out: WikimediaCandidate[] = [];
-    for (const pg of pages as any[]) {
+    for (const pg of pages) {
       const parsed = parseWikimediaPage(pg);
       if (!parsed) continue;
       const coord = pg?.coordinates?.[0];
@@ -350,9 +414,9 @@ async function wikimediaTitleSearch(query: string): Promise<WikimediaCandidate[]
       + `&prop=imageinfo&iiprop=url|extmetadata|size|mime&iiurlwidth=1200&origin=*`;
     const res = await fetch(url, { headers: { 'user-agent': 'SBDaymaker-ingest/1.0' } });
     if (!res.ok) return [];
-    const json: any = await res.json();
-    const pages = json?.query?.pages ? Object.values(json.query.pages) : [];
-    return (pages as any[])
+    const json: WikiQueryResponse | null = await res.json();
+    const pages: WikiPage[] = json?.query?.pages ? Object.values(json.query.pages) : [];
+    return pages
       .map(parseWikimediaPage)
       .filter((c): c is Omit<WikimediaCandidate, 'distanceM'> => c != null);
   } catch { return []; }
@@ -390,7 +454,7 @@ async function googlePhoto(placeId: string, onCall: () => void): Promise<ImageOp
       console.log(`  [images] googlePhoto details ${detRes.status} for ${placeId}: ${(await detRes.text()).slice(0, 600)}`);
       return null;
     }
-    const det: any = await detRes.json();
+    const det: GooglePlaceDetails | null = await detRes.json();
     const photo = det?.photos?.[0];
     if (!photo?.name) {
       console.log(`  [images] googlePhoto: no photos[] for ${placeId}`);
@@ -405,7 +469,7 @@ async function googlePhoto(placeId: string, onCall: () => void): Promise<ImageOp
       console.log(`  [images] googlePhoto media ${medRes.status} for ${placeId}: ${(await medRes.text()).slice(0, 600)}`);
       return null;
     }
-    const med: any = await medRes.json();
+    const med: GooglePhotoMedia | null = await medRes.json();
     if (!med?.photoUri) return null;
     const attr = photo?.authorAttributions?.[0]?.displayName;
     return {
@@ -443,7 +507,7 @@ export async function refreshGoogleMediaUri(photoResourceName: string): Promise<
     );
     if (res.status === 404) return { status: 'not_found' };
     if (!res.ok) return { status: 'error' };
-    const json: any = await res.json();
+    const json: GooglePhotoMedia | null = await res.json();
     return json?.photoUri ? { status: 'ok', url: json.photoUri } : { status: 'error' };
   } catch { return { status: 'error' }; }
 }
@@ -480,7 +544,7 @@ export async function searchPlaceByText(query: string): Promise<PlaceSearchResul
       body: JSON.stringify({ textQuery: query }),
     });
     if (!res.ok) return null;
-    const json: any = await res.json();
+    const json: GooglePlacesResponse | null = await res.json();
     const place = json?.places?.[0];
     if (!place?.id || !place?.location) return null;
     return {
@@ -519,10 +583,11 @@ export async function searchNearbyNamedPlaces(lat: number, lng: number, radiusMe
       }),
     });
     if (!res.ok) return [];
-    const json: any = await res.json();
-    const places = (json?.places ?? []) as any[];
+    const json: GooglePlacesResponse | null = await res.json();
+    const places: GooglePlace[] = json?.places ?? [];
     return places
-      .filter((p) => p?.id && p?.location && p?.displayName?.text)
+      // Boolean() keeps the same truthiness test and lets the predicate narrow.
+      .filter((p): p is NamedGooglePlace => Boolean(p?.id && p?.location && p?.displayName?.text))
       .map((p) => ({
         placeId: p.id as string, lat: p.location.latitude as number, lng: p.location.longitude as number,
         name: p.displayName.text as string, formattedAddress: (p.formattedAddress as string) ?? '',
@@ -559,7 +624,7 @@ export async function fetchGooglePhotoCandidates(
       headers: { 'X-Goog-Api-Key': GOOGLE_KEY, 'X-Goog-FieldMask': 'photos' },
     });
     if (!detRes.ok) return [];
-    const det: any = await detRes.json();
+    const det: GooglePlaceDetails | null = await detRes.json();
     const photos = (det?.photos ?? []).slice(0, max);
     const out: GooglePhotoCandidate[] = [];
     for (const photo of photos) {
@@ -571,7 +636,7 @@ export async function fetchGooglePhotoCandidates(
         { headers: { 'X-Goog-Api-Key': GOOGLE_KEY } },
       );
       if (!medRes.ok) continue;
-      const med: any = await medRes.json();
+      const med: GooglePhotoMedia | null = await medRes.json();
       if (!med?.photoUri) continue;
       const attr = photo?.authorAttributions?.[0]?.displayName;
       out.push({

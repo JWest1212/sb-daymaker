@@ -21,7 +21,7 @@ async function businessStatus(placeId: string): Promise<string | null> {
       headers: { 'X-Goog-Api-Key': GOOGLE_KEY!, 'X-Goog-FieldMask': 'businessStatus' },
     });
     if (!res.ok) return null;
-    const json: any = await res.json();
+    const json: { businessStatus?: string } | null = await res.json();
     return json?.businessStatus ?? null;
   } catch { return null; }
 }

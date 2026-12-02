@@ -1,7 +1,7 @@
 name: ci
 
 # Rebuild Wave 1, task 15 (T4). Every pull request runs the tests, the type
-# check and the linter. Any failure turns the check red, and with the branch
+# check, the linter and the production build. Any failure turns the check red, and with the branch
 # rule on `main` (set once by Jim at Gate A) a red check blocks the merge.
 
 on:
@@ -36,3 +36,7 @@ jobs:
         run: npx tsc --noEmit -p .
       - name: Lint (includes the no-dash check)
         run: npm run lint
+      - name: Build
+        # Vercel runs this same build on deploy; catching a break here keeps a
+        # bad merge from ever reaching it.
+        run: npx next build

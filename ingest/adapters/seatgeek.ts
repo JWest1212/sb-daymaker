@@ -19,6 +19,34 @@ const SB_LAT = 34.4208;
 const SB_LON = -119.6982;
 const RANGE_MI = 15;
 
+// Loose views of the SeatGeek API JSON this file reads. Every field is optional
+// because the payload is untrusted; only the fields read below are described.
+interface SgVenue {
+  name?: string;
+  address?: string;
+  city?: string;
+  state?: string;
+  postal_code?: string;
+  lat?: unknown;
+  lon?: unknown;
+}
+
+interface SgEvent {
+  id?: number;
+  title?: string;
+  short_title?: string;
+  url?: string;
+  datetime_utc?: string;
+  venue?: SgVenue;
+  taxonomies?: { name: string }[];
+  stats?: { lowest_price?: unknown };
+}
+
+interface SgResponse {
+  events?: SgEvent[];
+  meta?: { total?: number };
+}
+
 function classifySG(taxonomies: { name: string }[]): HappeningCategory {
   const names = taxonomies.map((t) => t.name.toLowerCase()).join(' ');
   if (names.includes('concert') || names.includes('music')) return 'live_music';
@@ -29,7 +57,7 @@ function classifySG(taxonomies: { name: string }[]): HappeningCategory {
   return 'community_gathering';
 }
 
-function venueAddress(v: any): string | undefined {
+function venueAddress(v: SgVenue | undefined): string | undefined {
   const parts = [v?.address, v?.city, v?.state, v?.postal_code].filter(Boolean);
   return parts.length ? parts.join(', ') : undefined;
 }
@@ -65,8 +93,8 @@ export const seatgeek: SourceAdapter = {
       });
       if (!res.ok) throw new Error(`SeatGeek ${res.status}: ${await res.text().catch(() => '')}`);
 
-      const json: any = await res.json();
-      const events: any[] = json?.events ?? [];
+      const json: SgResponse | null = await res.json();
+      const events: SgEvent[] = json?.events ?? [];
 
       for (const e of events) {
         const venue = e?.venue;

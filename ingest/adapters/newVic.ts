@@ -32,6 +32,23 @@ const NEIGHBORHOOD = 'downtown' as const;
 
 const UA = 'SBDaymaker-ingest/1.0 (+https://www.sbdaymaker.com)';
 
+/** Loose view of one MEC REST event. Every field is optional because the
+ *  payload is untrusted; only the fields read below are described. */
+interface MecEvent {
+  id?: number | string;
+  date?: string;
+  start_date?: string;
+  time?: string;
+  start_time?: string;
+  title?: string;
+  name?: string;
+  price?: unknown;
+  url?: string;
+}
+
+/** MEC answers with a bare array or an envelope keyed `data` or `events`. */
+type MecBody = MecEvent[] | { data?: MecEvent[]; events?: MecEvent[] } | null;
+
 /** Try MEC REST, returns [] if empty or absent (currently always []). */
 async function tryMecApi(w: DateWindow): Promise<RawCandidate[]> {
   const from = w.fromISO.slice(0, 10);
@@ -42,8 +59,8 @@ async function tryMecApi(w: DateWindow): Promise<RawCandidate[]> {
       { headers: { 'user-agent': UA, accept: 'application/json' }, signal: AbortSignal.timeout(10_000) },
     );
     if (!res.ok) return [];
-    const body: any = await res.json();
-    const events: any[] = Array.isArray(body) ? body : (body?.data ?? body?.events ?? []);
+    const body: MecBody = await res.json();
+    const events: MecEvent[] = Array.isArray(body) ? body : (body?.data ?? body?.events ?? []);
     if (!events.length) return [];
     // MEC populated: build candidates (same structure as JSON-LD path below)
     const out: RawCandidate[] = [];

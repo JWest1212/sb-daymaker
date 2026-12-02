@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
-import { Fraunces, Inter, JetBrains_Mono } from "next/font/google";
-// This screen replaces the root layout, so it loads the same styles and fonts
-// itself, in the same cascade order as app/layout.tsx.
+// This screen replaces the root layout, so it loads the same styles itself, in
+// the same cascade order as app/layout.tsx. Fonts: next/font cannot be loaded
+// from this client component (it fails `next build` under Turbopack), so the
+// token font variables point at the brand's own fallback stacks instead.
 import "./sbdaymaker_tokens.css";
 import "./globals.css";
 import "./components.css";
@@ -18,28 +19,15 @@ import "@/components/brand-header.css";
  * reported once to /api/client-error.
  */
 
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
-  subsets: ["latin"],
-  weight: ["400", "600", "700", "900"],
-  display: "swap",
-});
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-jetbrains",
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  display: "swap",
-});
 
 type PageError = Error & { digest?: string };
+
+// Georgia, system-ui and monospace are the fallbacks the tokens already name.
+const FALLBACK_FONTS = {
+  "--font-fraunces": "Georgia",
+  "--font-inter": "system-ui",
+  "--font-jetbrains": "monospace",
+} as React.CSSProperties;
 
 const reported = new WeakSet<object>();
 let reportsThisPage = 0;
@@ -90,7 +78,8 @@ export default function GlobalError({
   return (
     <html
       lang="en"
-      className={`${fraunces.variable} ${inter.variable} ${jetbrainsMono.variable} h-full`}
+      className="h-full"
+      style={FALLBACK_FONTS}
     >
       <body className="min-h-full">
         <title>Something went wrong · SB Daymaker</title>
