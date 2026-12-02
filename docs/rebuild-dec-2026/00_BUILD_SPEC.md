@@ -1,0 +1,538 @@
+# SB Daymaker Rebuild: Build Spec for Claude Code
+
+Version 1.0 · December 2, 2026 · Owner: Jim · Repo path for this file: `docs/rebuild-dec-2026/00_BUILD_SPEC.md`
+
+This is the single build spec that comes out of the December 2026 assessment and its three decision boards (Platform, Look and feel, Digest/Planner/Guides/Cockpit). Every decision below was made by Jim. Where his answers collided, section 3 records how the collision was resolved.
+
+---
+
+## 1. How to use this spec
+
+**Read first, in this order:** `Core Project Files/CLAUDE.md` (canon v11), this file, then the live code. Live code is the source of truth for how things work today. Where this spec conflicts with canon v11 or any older doc, this spec wins, and the last task of each wave is to update `CLAUDE.md` so the canon matches what shipped (target: canon v12 when Wave 9 closes).
+
+**Standing rules for every wave**
+
+1. Never use an em dash or an en dash anywhere: code, comments, copy, commit messages, docs. Use a comma, a period, or the middle dot (·).
+2. Jim never runs terminal commands. Anything he must do is listed as an Owner action in plain words with the exact screen to open.
+3. Database changes are additive only. Write each wave's SQL to `docs/rebuild-dec-2026/ddl/wave-N.sql`, show it to Jim once per wave, and he pastes it into the Supabase SQL editor. No drops, no renames, no destructive changes to existing columns. Deleting rows of derived or test data is allowed where a task says so, as a separate reviewed statement.
+4. Run the acceptance checks yourself and report results. Stop for Jim only at the gates named in section 5. Everything else proceeds without asking.
+5. The live app stays deterministic. AI runs only in nightly or scheduled batch jobs (Haiku for volume, Sonnet for the weekly editor), never per visitor request.
+6. The Trust Rule holds: ranking and the email never read sponsor fields. No revenue features are in scope.
+7. Running cost stays near $45 to $75 a month in total. Any task that would add a recurring cost not listed in section 8 stops and asks.
+8. Phone first, light only. Test every public screen and the cockpit at 375px wide. No sideways scrolling anywhere.
+9. Keep docs lean. Do not write new long specs. Record what changed in `docs/rebuild-dec-2026/CHANGELOG.md`, one short entry per wave.
+10. Work on a branch per wave and open a pull request. Each wave must leave the site working.
+
+---
+
+## 2. Decisions register
+
+### 2.1 Board 1: Platform (answers of Dec 2)
+
+| ID | Decision |
+|---|---|
+| R01 to R15 | All restore items included. R04 is already done. |
+| X3 | One row of about eight category chips, with Area as one button at the start. One tap filters. No sheet. |
+| X5 | Filter bar hides on scroll down and returns on scroll up. |
+| X7 | Saving is one heart. "Been", the recap and passport promises are hidden. Existing saves are kept. |
+| X8 | Facts first on cards. A code check drops any description that repeats the title or venue and shows price, age limit or "Free" instead. Full descriptions stay on the event page. |
+| X9 | Bottom tabs are named **Happening · Saved · Guides**. |
+| X11 | Build now: a "New" tag on events added since this visitor's last visit, and a "New since your last visit" group at the top when there are any. Stored on the device only. |
+| X12 | Build now: one page per venue with its upcoming events, address and a link out. Venue names on cards and event pages link to it. |
+| X13 | Build now: after mid-afternoon the Today tab is titled "Tonight" and starts with events that have not begun. Earlier ones fold into a small "Earlier today" row. |
+| X14 | Build now: an "Add to calendar" button on the event page only. No feeds, no accounts. |
+| D1 | Add all four source groups: grow the AI reader to 60 to 80 venue sites; community calendars (Edhat, Noozhawk, the Independent past its first page); Visit Santa Barbara and Downtown SB calendars; Ticketmaster back on and Eventbrite rebuilt from its public listing pages. |
+| D2 | Events with a stated date and no clock time are accepted and shown as "All day" or a date range. Never guess a time. |
+| D3 | AI-read dates are verified in plain code: the date and time must literally appear on the source page. See section 3, item 1, for what happens on a fail. |
+| D4 | Rank everything with a quality score. Library and class programs collapse into one row per day that opens on tap. |
+| D5 | For venues that block the intake, use the free route first: resident companies' sites and the community calendars. |
+| D6 | One alert email only when something is off, plus a red, amber or green health status in the cockpit. |
+| D7 | Move the hand-built source readers to the AI reader now. See section 3, item 4, for the safety rule. |
+| D8 | Funnel target: 150 to 250 distinct events a week, at least 30% outside Downtown, library and city programs under 25% of the feed. |
+| I3 | 40 art subjects plus 8 area fallbacks. Busy subjects get 3 to 6 variants. Subject list is in Appendix A. |
+| I4 | Art is lit by start time. With generated art this means a day version and a night version of each image. |
+| I5 | Google photos stop for events. For places they are loaded live from Google on the place's own page only, never stored, with a $15 monthly cap. See 6.4. |
+| T1 | Vercel starts the nightly job and GitHub runs it. Remove GitHub's own schedule. |
+| T2 | Error tracking plus an uptime check, both on free tiers. |
+| T3 | Measure return visits with an anonymous counter on the device: visit number and days since last visit, sent with analytics events. No cookies, nothing identifying. |
+| T4 | Tests and a type check run before every deploy and block a bad one. Clear the 74 lint errors once. |
+| T5 | Protect the public email forms with a limit kept in the database: a few emails per address and per visitor each hour, then a polite "try again later". |
+| T6 | Home page sends the first view only (today and the weekend), loads the rest on demand, and is cached and rebuilt every few minutes and after each nightly run. |
+| T7 | Build the full set of search pages: tonight, this weekend, live music, free, family, each of the 8 areas, and every venue. |
+| T9 | Split the nightly job into named steps while it is open for repairs. Delete one-off modes that have done their job. |
+| T10 | Delete everything listed as dead code. |
+| S1 | Order: restore, then funnel, then experience. Images and search pages follow. |
+| S3 | The product promise: **"What's happening in Santa Barbara today, this weekend, and this month."** |
+
+Owner checks K1 to K5 were not answered. They are Owner actions in Wave 0.
+
+### 2.2 Board 2: Look and feel (answers of Dec 2)
+
+| ID | Decision |
+|---|---|
+| V1 | Direction: **Pacific light**. Ground `#F4F7FA`, ink `#0E2238`, muted `#5B6B7C`, rule `#E1E7EE`, accent `#0B6BCB`, warm (anything live) `#F2A33A`, card surface white. |
+| V2 | Typeface: **Figtree** throughout (400, 500, 600, 700, 800). The serif and the coding typeface are retired on every public surface. |
+| V3 | Card shape: **picture on the side, every card**. Square picture about 100px, then when, title, venue. No large top-picture cards in lists. |
+| V4 | Card pictures: **an illustrated set in one locked style**, generated from one fixed style instruction, no visible watermark, reviewed by Jim before use. A six-sample test comes first (Gate B). |
+| V5 | Cards are white with soft depth on the tinted ground. No outline. Shadow: `0 1px 2px rgba(14,34,56,.06), 0 8px 22px rgba(14,34,56,.08)`. |
+| V6 | Corner rounding: 18px on cards and pictures, 12px on buttons and chips. One radius system. Fully round pills only for the live tag. |
+| V7 | Breadth is shown as numbers on the time tabs: **Today · This weekend · This month**, each with its live count. "This month" means the next 30 days. |
+| V8 | "Happening now" is a group at the top with a live marker. Each event in it shows a live tag and when it ends. The group disappears when nothing is on. It uses the same side-picture cards. |
+| V9 | Voice: plain, specific and numeric in the product; local voice in guides and the email. Use "happening", not "on": **"Tonight · 14 things happening"**. |
+| V10 | Mark: an arch with the sun in it, beside a sans "Daymaker" wordmark. App icon is the arch on ink. One mark on every page, including where Plan used its own logo. |
+| V11 | Local signature: **color and light only**. No arched pictures, no tile strip, no skyline band. The arch lives in the mark alone. |
+| V12 | Top of screen: compact brand bar (mark, wordmark, search) then the three counted tabs. No hero. |
+| V13 | Bottom navigation: light bar, fine line above, accent marks the active tab. |
+| V14 | Category is carried by the picture, with one accent color. No colored category pills. |
+| V15 | Motion: small purposeful touches only (press feedback, sheet slide, heart fill, slow live dot). Everything stops under reduced-motion. |
+| V16 | Real photographs: natural color, one crop shape, photographer credited in small type. |
+| V17 | The hand-drawn guide maps stay hand-drawn and are recolored to the new ink and accent. |
+| V18 | The new look applies to everything public in one pass: site, email, share pages, link preview cards, app icon, error and offline screens. |
+| V19 | Claude Code draws the mark, wordmark, icons and any code-drawn art from this spec. Jim approves samples. |
+
+### 2.3 Board 3: Digest, planner, guides, cockpit (answers of Dec 2)
+
+| ID | Decision |
+|---|---|
+| N01 to N15 | All repairs included. |
+| E1 | The email is **the weekend list**: one count, the best four with pictures, then everything else by day in one line each, every line linking to the site. |
+| E2 | Thursday only. The Sunday edition is retired. |
+| E3 | Rules make a shortlist and an AI editor makes the final pick, against one test: would a local text this to a friend? |
+| E4 | Checks before every send, with an honest short edition in a quiet week. If the intake is down or the lead fails, do not send, and alert. |
+| E5 | Words are facts first, generated from the data. Subject is the lead plus the count. No greeting. |
+| E6 | The email matches the new site's look. |
+| E7 | Pictures: the same event art as the site, on the best four only. |
+| E8 | Signup lives in the feed after the first few events, and at the end of every event and guide page. |
+| E9 | Growth: a public "This weekend in Santa Barbara" page that mirrors the email; an ask at the moment someone first saves; a share link in every email to that edition's public page. |
+| E10 | A new subscriber confirms, then receives the current edition straight away. |
+| E11 | Four numbers (readers, opened, clicked, most-clicked event) as one line in a weekly all-clear note. |
+| E12 | Keep the current mailing address in the footer. |
+| P1 | The planner shrinks to **"My day"**: what a visitor saved for a date, in time order, with travel between stops. No questions, no generator. |
+| P2 | My day is reached from Saved only, once two or more things are saved for the same day. |
+| P3 | A finished day can open its route in Maps and be shared as a link. |
+| G1 | Six new guides, in this order: When family visits; The Waterfront and Harbor; With little kids; The Mission and the Riviera; Free Santa Barbara; Date night. That makes eight. |
+| G2 | Each guide is one Claude Code session from a short brief, with one review by Jim. |
+| G3 | Area guides get a hand-drawn map. Situation guides do not. |
+| G4 | Guides stay true by automatic weekly checks plus a re-read every six months. |
+| G5 | Each area guide shows a live "Happening this week" strip near the top. |
+| G6 | A guide card appears in the home feed **only when it matches the active filter**. |
+| G7 | Standing collections are built with the search pages (T7). |
+| G8 | Remove the passport and stamps. |
+| C1 | The cockpit becomes one screen: status, "Needs you", and search. |
+| C2 | What may reach Jim: intake missed a night or volume collapsed; site down or erroring; an edition held back or sent short; a visitor flag; a guide stop that looks closed; a new subscriber joined. |
+| C3 | Items the checks cannot decide get a second AI check, then publish or drop. Nothing waits. |
+| C4 | Rebuild the remaining cockpit screens for one thumb, in the new look. |
+| C5 | Health view: one status and six plain lines. |
+| C6 | Manual controls that stay: hide or unpublish any event; edit a title, time or venue; hold the next email; pause or resume a source; pin the lead for a day; choose pictures by hand. |
+| C7 | Edition desk becomes a preview and a Hold button. |
+| C8 | Automate venue matching and recurring events. |
+| C9 | Keep the public "Suggest an event" form and run suggestions through the same automatic checks. |
+
+---
+
+## 3. Where answers collided, and how each is resolved
+
+1. **D3 says a failed date check "waits for you". C3 says nothing waits.** C3 wins because Jim wants near-zero cockpit time. A failed code check goes to one second AI check. Pass publishes, anything else is dropped and counted. There is no review queue.
+2. **D6 is an alert email only when something is off. E11 puts four numbers in a weekly all-clear note.** Both exist: alerts are immediate and only for the C2 list; one short all-clear note goes out every Monday morning so silence is trustworthy.
+3. **C2 adds "a new subscriber joined" as an alert.** Send it immediately while there are fewer than five a day. Above that, roll them into one daily line.
+4. **D7 moves all hand-built readers at once.** Read as: every reader that scrapes a web page moves to the AI reader. Readers of true structured feeds or APIs (Ticketmaster's API, any iCal or RSS feed) stay as they are, because a feed is more reliable than reading a page. Safety rule: each source runs both ways for three nights and the old reader is deleted only when the AI reader finds at least 90% of what it found.
+5. **V3 side-picture cards and V4 rich illustrated art.** The art will mostly be seen at about 100px square. Every image must be composed with the subject centered and readable at that size. The same files are used larger on the event page and on the email's best four.
+6. **V8's mock showed a large featured card. V3 says side pictures on every card.** The "Happening now" group uses side-picture cards with the live tag.
+7. **V11 removes arched pictures but V10 keeps the arch mark.** Correct as answered: the arch appears in the mark and app icon only.
+8. **R09 says restart the email. E3 and E4 say it must choose and check itself first.** The old digest is not restarted. Sending stays off until the rebuilt digest passes Gate D in Wave 5. Restarting the old one would resume sending library programs as the lead.
+9. **X7 hides "Been" and G8 removes the passport.** This retires the older principle that been-marking is the keystone of a memory loop. Remove the principle from the canon.
+10. **C6 keeps "pin the lead for a day" though the home page no longer has a hero.** A pin now means: that event sits first in its day's list on the site and is the email lead if it falls in the edition window.
+11. **C6 keeps "choose pictures by hand".** For an event: pick a different art subject or variant. For a place: upload a photo Jim owns, which replaces the live Google photo for that place.
+12. **I5 and Jim's note on Google photos.** Resolved in 6.4: live loads on place pages only, nothing stored, capped.
+
+---
+
+## 4. Waves at a glance
+
+| Wave | Name | Outcome | Gate |
+|---|---|---|---|
+| 0 | Owner setup | Accounts, keys and checks only Jim can do | none |
+| 1 | Restore and trust | Nightly intake runs, alarms reach Jim, admin locked, nothing lies about health | **Gate A** |
+| 2 | Funnel | 150 to 250 events a week with no review queue | funnel report after 7 nights |
+| 3 | Look and experience | New look on every public screen, My day, venue pages | **Gate C** |
+| 4 | Images | Illustrated set live, photo machinery retired, Google photos compliant | **Gate B** (starts during Wave 1) |
+| 5 | Digest | Self-running Thursday email with checks, signup and growth hooks | **Gate D** |
+| 6 | Search pages | Full set of lasting pages and collections | none |
+| 7 | Cockpit | One honest screen that fits a phone | **Gate E** |
+| 8 | Guides | Guide platform changes, then six guides | **Gate F**, once per guide |
+| 9 | Close out | Dead code gone, canon v12 | none |
+
+Gate B (art samples) runs in parallel from Wave 1 because it needs Jim's eye and nothing else depends on its timing until Wave 4.
+
+---
+
+## 5. Gates (the only places to stop for Jim)
+
+- **Gate A, end of Wave 1.** Jim confirms: he received a test alert email; he can sign in to the cockpit with two-factor and a second account cannot; the cockpit shows today's date on the last run.
+- **Gate B, art samples.** Six images from the locked style (Appendix B), shown side by side at 100px and at 600px, each in day and night lighting. Jim approves the style, asks for a change, or switches to the fallback. No batch generation before approval.
+- **Gate C, new look preview.** A preview deployment with the new home, one event page, one venue page and Saved, with real data. Jim approves before the look is rolled across every other surface.
+- **Gate D, first new edition.** The first rebuilt edition is sent to Jim only, with the check results listed. He approves, and the next Thursday goes to the list.
+- **Gate E, cockpit deletion.** After the one-screen cockpit has run for seven days beside the old tabs, Jim approves deleting the old screens.
+- **Gate F, each guide.** One preview link per guide. Jim approves or sends notes once.
+
+---
+
+## 6. The waves
+
+### Wave 0 · Owner setup (Jim, about 45 minutes, no code)
+
+Claude Code prepares a one-page checklist with screenshots or exact menu paths for each item and waits for nothing: Wave 1 work starts in parallel.
+
+- **K1.** In GitHub, Actions, nightly-ingest: cancel runs #131 and #132, then press Run workflow. Report whether it turned green.
+- **K2.** Vercel, project, Analytics: confirm Web Analytics is on.
+- **K3.** Set up Google Search Console for sbdaymaker.com (and Bing Webmaster Tools). Add the verification record Claude Code names.
+- **K4.** Resend: confirm the sending domain shows as verified.
+- **K5.** Supabase, Authentication, Sign In / Providers: turn public sign-ups off.
+- Supabase, Authentication: enroll two-factor (an authenticator app) on Jim's own account. Turn on leaked-password protection.
+- Vercel environment variables to add: `ALERT_TO` (where alerts go), `ADMIN_EMAILS` (Jim's sign-in email), plus the keys below as they come up.
+- Create free accounts when Wave 1 asks: an error tracker (Sentry free tier or equivalent) and an uptime checker (UptimeRobot or Better Stack free tier).
+- Decide the image generator for Gate B (see 6.4, "Who generates").
+
+### Wave 1 · Restore and trust
+
+**Scope:** R01, R02, R03, R05, R07, R08, R10, R11, R12, R13, R14, R15, T1, T2, T3, T4, T5, T9 (start), D6, N01, N03, N06, N07, N12, N13, N14, N15.
+
+**Tasks**
+
+1. **One scheduler (R01, T1).** Add a Vercel cron route that calls GitHub's `workflow_dispatch` for the nightly job at 01:30 Pacific using the existing `GITHUB_DISPATCH_TOKEN` and `lib/githubActions.ts`. Remove the `schedule:` block for the nightly from `.github/workflows/ingest.yml`. The deprecated no-op at `app/api/cron/nightly/route.ts` may be reused for this. The 60-day inactivity rule no longer applies because GitHub no longer owns the schedule.
+2. **Alarms that cannot be silent (R02, D6).** `app/api/cron/heartbeat/route.ts` currently returns ok when its address variable is unset. Make it fail loudly when `ALERT_TO` is missing. Alert when: no successful nightly run in 36 hours; a source that normally yields returned nothing three nights running; total new-plus-seen volume fell by more than half against its 14-night median. One alert per condition per day.
+3. **Monday all-clear note.** One short email every Monday 07:00 Pacific: last run time, events live in the next 7 days against the D8 target, sources working out of total, site errors in the week, and (after Wave 5) the four email numbers.
+4. **Fix the pause rule (R03).** `updateSourceBaselines` in `ingest/run.ts` pauses a source after five runs with nothing new. Change it to react only when a source returns nothing at all or errors, count nights not runs, and alert instead of pausing. Provide SQL to set the 26 paused sources back to active, except those retired in task 9.
+5. **Lock the admin (R05).** `getAdminUser` in `lib/reviewServer.ts` treats any signed-in user as admin. Require the user's email to be in `ADMIN_EMAILS` and require a verified second factor. Apply the same check to every `/api/admin/*` and `/api/review/*` route.
+6. **Truthful health (N01).** On the existing cockpit home, show the full date and time of the last successful run, and show red when it is older than 36 hours. Replace "every source reported healthy" with counts of active, paused and silent sources from the database. This is a stopgap until Wave 7.
+7. **Venue lookup (R07).** `resolveVenue` in `ingest/gate.ts` uses an 11-entry list in code. Resolve against the `venues` table instead.
+8. **AI reader limits (R08, R10).** `ingest/extract.ts` caps output at 2,048 tokens with no check. Raise the cap, detect a truncated answer by its stop reason, and when truncated split the page and read it in parts. Log one run row per AI-read site, not one lump.
+9. **Retire dead sources (R13).** Mark as retired any reader that has never returned a listing and will not be rebuilt (AllEvents and similar). Keep Granada, Eventbrite and UCSB for Wave 2.
+10. **Counts and leftovers (R11, R14, N06, N15).** One count on the home page, computed once. Filter counts exclude evergreen places when they say "today". Run title cleaning at landing. Send events with an address but no area through the area rule. Confirm the weekly clean-up archives ended events; 429 of 434 published dated events are in the past. No public surface, the email, or My day may read a past event as current. Hide filter labels that have zero events.
+11. **Small repairs (N03, N07, N12, N13, N14).** Expire any edition draft whose date has passed. Send one reminder to subscribers pending more than 7 days, then expire unconfirmed signups at 14 days. Move the farmers markets waiting in the queue into the recurring schedule. Stop the venue matcher from proposing events as venues. After Jim confirms, clear the test flag of September 21 and the 31 share links of September 21 and 22.
+12. **Public safety net (R12, T2).** Add an error screen for public routes in the current look (it is restyled in Wave 3). Add error tracking and an uptime check that emails `ALERT_TO`.
+13. **Email form limits (T5).** `app/api/subscribe/route.ts` and `app/api/restore-link/route.ts`: at most 3 emails per address per hour and 5 per visitor per hour, counted in a small table. Over the limit returns the same friendly message as success so nothing is revealed.
+14. **Return visits (T3).** On each visit, keep on the device a visit number and the date of the last visit. Send only "visit number" and "days since last visit" as properties on existing analytics events. This also powers X11 later.
+15. **Deploy checks (T4).** Run the existing tests (79 files) and a type check in CI on every pull request and block merge on failure. Clear the 74 lint errors.
+16. **Security housekeeping (R15).** Add a content security policy header, fix the three database functions flagged for a mutable search path, confirm leaked-password protection is on.
+17. **Nightly job structure (T9).** While `ingest/run.ts` (2,485 lines, about 40 modes) is open, split it into named steps in separate files: fetch, check, de-duplicate, describe, publish, report. Delete one-off backfill modes that have done their job. Finish in Wave 2.
+
+**DDL intent:** a rate-limit table (address hash, visitor hash, hour, count); alert log table (condition, day, sent); per-site run rows if the current table cannot hold them.
+
+**Acceptance checks**
+
+- A manual dispatch from the Vercel route starts the GitHub job and it completes.
+- With `ALERT_TO` unset in a test environment the heartbeat returns an error, not ok.
+- A second Supabase user who is not in `ADMIN_EMAILS` gets 401 from `/admin/today` and from one admin API route.
+- The cockpit home shows a dated last run and is red when the last run is older than 36 hours.
+- The fourth subscribe request for one address within an hour sends no email.
+- CI fails on a deliberately broken test.
+- After the first full night: at least 17 sources report, none is auto-paused, and the home count matches the list.
+
+**Gate A.**
+
+### Wave 2 · Funnel
+
+**Scope:** D1, D2, D3, D4, D5, D7, D8, C3, C8, C9, T9 (finish), R06.
+
+**Tasks**
+
+1. **No queue (C3, D3).** The publish path becomes: gate, de-duplicate, describe, verify, publish or drop. Verification in code: the date and the time string read by AI must literally appear in the fetched page text. A fail goes to one second AI check that answers three questions (is the date real, is the venue real, is this a duplicate). Pass publishes. Anything else is dropped with a reason and counted. Nothing waits for a person. The green-chip rule from November becomes this single path.
+2. **Date-only events (D2).** Accept a stated date with no clock time. Store it as all-day or as a range. Cards and pages say "All day" or "Sat to Sun". The rule against guessing a time stays.
+3. **Grow the AI reader (D1 A).** From 10 to 60 to 80 venue sites: theaters, tasting rooms, bars with music, galleries, museums, bookstores, UCSB Arts and Lectures, the film festival. A site is one table row. Claude Code proposes the list as a table (name, URL, area) and adds it without waiting, since any site can be paused later from the cockpit.
+4. **Community and district calendars (D1 B, C).** Edhat, Noozhawk, the Independent past its first page, Visit Santa Barbara, Downtown SB. Every listing links back to its source. Never copy a description: write our own from the facts.
+5. **Ticketmaster and Eventbrite (D1 D).** Turn Ticketmaster back on (it was paused by the faulty rule). Rebuild Eventbrite from its public listing pages through the AI reader.
+6. **Blocked venues (D5).** For the Granada and any venue that blocks cloud runners, read the resident companies' sites (symphony, opera, ballet) and rely on the community calendars. No paid relay.
+7. **Move hand-built readers (D7).** Apply the rule in section 3, item 4: page scrapers move to the AI reader after a three-night side-by-side with at least 90% match; structured feeds and APIs stay.
+8. **Ranking and grouping (D4).** One quality score orders every list: venue weight, ticketed or not, rarity (one-off beats weekly), number of sources that list it, and source trust. Library and class programs collapse into one row per day ("12 library and class programs") that opens on tap. The same score feeds the email shortlist in Wave 5. Remove reliance on hand-set editorial weights; keep the column as an optional override.
+9. **Automate the chores (C8).** Recurring events from trusted sources go straight into the recurring schedule. Venue matches above a confidence line attach automatically; below it the event stays unmatched, which only costs a missing venue link.
+10. **Suggestions (C9).** Items from the public "Suggest an event" form go through the same path as any source. They never publish without passing verification.
+11. **Event data for search (R06).** Event structured data uses the venue name (not a street address) as the location name, includes end time and price when known, and includes an image only when it is our own art. Page titles carry the date and the venue.
+12. **Funnel report.** The nightly report records, per night and per source: fetched, new, duplicate, verified, second-check passed, dropped with reason, published.
+
+**DDL intent:** all-day and end-date fields on things if not present; quality score column; drop-reason enum values; `sources` rows for new sites.
+
+**Acceptance checks**
+
+- An event whose page says "Saturday, December 12" with no time publishes as "All day".
+- An AI-read event whose time string is not on the page is not published by the code check alone.
+- No item has the status "needs review" after a nightly run.
+- After 7 nights, the report shows weekly distinct events, share outside Downtown, and library plus city share, each against the D8 target (150 to 250, at least 30%, under 25%). If a target is missed, list the three sources that would close the gap and add them.
+
+### Wave 3 · Look and experience
+
+**Scope:** V1 to V3, V5 to V15, V18, V19, X3, X5, X7, X8, X9, X11, X12, X13, X14, T6, S3, P1, P2, P3, E8 (placements only), G6, N08 to N10 (moot once the generator is removed).
+
+Build order: tokens, mark, card, home, event page, venue page, Saved and My day. Stop at **Gate C**. Then everything else in V18.
+
+**Tasks**
+
+1. **Design tokens.** Replace the palette, type, radius and shadow tokens in `app/sbdaymaker_tokens.css` with the V1, V2, V5 and V6 values. Target a small system: at most 8 type sizes, 10 colors, 2 shadows, no gradients except where art needs one. The current stylesheet holds about 40 type sizes, 41 colors, 21 shadows and 47 gradients; delete what is no longer referenced.
+2. **Mark (V10, V19).** Draw the arch with the sun as SVG, the "Daymaker" wordmark in Figtree 700, and the app icon set. Replace every logo instance, including the planner's separate one.
+3. **The card (V3, V5, V6, V14, X8).** One card component used everywhere: square picture on the left, then the when line in the accent color, the title, the venue and area. A heart at the lower right. No category pills. Description appears only when the X8 check says it adds something; otherwise price, age limit or "Free". "When" is never cut off.
+4. **Home (V7, V8, V12, V13, X3, X5, X13, X11, S3).** Compact brand bar; three counted tabs Today · This weekend · This month; one row of about eight category chips with Area first; then lists. "Happening now" group first when anything is on. After 3 PM the Today tab reads "Tonight" with "Earlier today" folded. "New since your last visit" group and "New" tags from the on-device last-visit date. Section headings follow V9: "Tonight · 14 things happening". The promise line from S3 is the page's title tag and meta description, and appears once in the footer, not as a hero.
+5. **Delivery (T6).** Home is cached and rebuilt every few minutes and after each nightly run. It carries Today and This weekend in the first response and loads This month on demand. Stop serializing the whole catalog into the page (today about 230 KB of HTML per request).
+6. **Event page (X14, X12).** When and where lead. Venue name links to the venue page. "Add to calendar" downloads a standard calendar file for that one event. Signup block at the end (E8).
+7. **Venue pages (X12).** One per venue: upcoming events as cards, address, link out, and the live Google photo block from Wave 4 for venues that are places.
+8. **Saved and My day (X7, P1, P2, P3).** Saved is one heart list. When two or more saved things share a date, Saved offers "See it as a day". My day lists them in time order with travel time between stops from a simple distance estimate between venue coordinates (label it "about"). "Open route in Maps" builds a standard maps directions link with the stops in order (no paid API). "Share this day" reuses the existing share link path; `/p/[token]` pages stay readable.
+9. **Remove the planner generator (P1).** Delete the seven-question flow, the concierge builder and their tests (`components/plan/*`, `lib/plan/*` except what My day reuses). `/plan` redirects to Saved. Remove the "Build your day" block from the home feed.
+10. **Navigation names (X9).** Happening · Saved · Guides.
+11. **Guide card in feed (G6).** A guide card appears in a list only when the active area or category filter matches that guide.
+12. **Motion and voice (V15, V9).** Apply the motion rule and remove decorative animation. Rewrite product strings to the plain numeric voice. Remove wide-tracked uppercase labels.
+13. **Everything else public (V18).** After Gate C: guides pages, share pages, link preview images, offline and error screens, the confirm and unsubscribe pages, transactional emails. The digest template is rebuilt in Wave 5 on the same tokens.
+
+Until Wave 4 lands, cards use the existing code-drawn motifs recolored to the new palette as a temporary picture.
+
+**Acceptance checks**
+
+- At 375px: no sideways scroll on home, event, venue, Saved, My day, a guide.
+- First response for home is under 80 KB of HTML and contains crawlable links to every event in Today and This weekend.
+- Every card shows a day or time and a venue or area. No card shows a description equal to its title.
+- Tab counts equal the number of items in each list.
+- `/plan` redirects; no link to the old planner remains.
+- A text search of the public bundle finds no serif or coding typeface and none of the retired hex colors.
+- Lighthouse on a phone profile: performance 90 or better, accessibility 95 or better on home and an event page.
+
+**Gate C.**
+
+### Wave 4 · Images
+
+**Scope:** V4, V16, V17, I3, I4, I5, C6 (choose pictures by hand), retire the photo waterfall.
+
+**Who generates.** Default: Claude Code runs a scripted batch against the image model already in Jim's stack (Gemini image generation, batch pricing), using the locked style prompt in Appendix B. Jim supplies the key as an environment variable. Fallback if the samples drift or carry any visible mark: Jim generates in ChatGPT from the same prompt sheet and uploads the files. Either way, no image with a visible watermark, face, lettering or logo is accepted.
+
+**Tasks**
+
+1. **Gate B first.** Six subjects (live music, farmers market, on the water, wine tasting, theater, hike), each in day and night lighting, shown at 100px and 600px. Approval locks the style prompt.
+2. **The set (I3, I4).** 40 subjects plus 8 area fallbacks (Appendix A). Busy subjects get 3 to 6 variants. Each image in day and night lighting. Expect roughly 300 to 400 files. Square-safe composition per section 3, item 5. Deliver as optimized WebP at two sizes in the repo or Supabase storage as owned assets.
+3. **Review sheet.** One contact-sheet page of every image at 100px for Jim to scan and reject outliers. Rejected ones regenerate.
+4. **Assignment.** In the nightly describe step, each event gets a subject (rules first from category and keywords, Haiku for the rest), a variant chosen by a stable hash of the event id so repeats are spread, and day or night by start time (night from one hour before sunset). Unknown subject falls back to the area image.
+5. **Manual override (C6).** In the cockpit event editor: change subject or variant. For a place: upload an owned photo.
+6. **Retire the photo machinery.** Remove the photo waterfall in `ingest/images.ts` (965 lines), the relevance check, venue photo pools, the Images desk and its API routes, and the image backfill modes. Events no longer use photographs from any service.
+7. **Google photos, compliant (I5).** See 6.4 below.
+8. **Owned photographs (V16).** Photos Jim owns or has permission for: one crop ratio, natural color, credit line.
+9. **Guide maps (V17).** Recolor the two hand-drawn map components to the new ink and accent. Do not redraw them.
+
+**Acceptance checks**
+
+- Every published event resolves to an image file that exists. Zero external image hosts on event cards.
+- No two adjacent cards in a list show the same file when a variant exists.
+- An event starting at 8 PM shows the night version.
+- Storage contains no file derived from Google, and no database column holds a Google photo URL or photo name.
+
+### 6.4 Google place photos: the technical resolution
+
+**What Google's published terms say (read December 2, 2026).** Places content must not be pre-fetched, cached or stored, with the place ID as the stated exception. The photo address Google returns is short-lived. Photo metadata comes from the Place Details fields that are billed at the free "IDs only" level. Each photo itself is billed under the Place Photos line: the first 1,000 a month are free, then $7 per 1,000. When a photo carries an author attribution it must be shown each time. Sources are listed in section 9. This is a reading of Google's documentation, not legal advice.
+
+**Jim's decision.** Live Google photos appear on a place's own page only (and on a venue page when the venue is a place). Cards, feeds, guides and the email use brand art or owned photos. A $15 monthly cap applies.
+
+**Build**
+
+1. Keep only `place_id` per place. Delete every stored copy: files in storage that came from Google (including `edition-media/things-1200` copies), `image_cache` rows with a Google source, `venue_photos` rows with a Google source, and any `photo_url`, `photo_options` or attribution value that came from Google. Provide the delete statements for Jim to review as a separate step.
+2. Add a server route, for example `/api/place-photo?place=<place_id>`. On each call it: checks the month's counter against the cap; asks Place Details for the `photos` field only (free level); takes the first photo; asks Place Photos for that photo with `skipHttpRedirect=true` and a width of about 800; returns the short-lived photo address and the author attribution as JSON with `Cache-Control: no-store`. It stores nothing but the counter.
+3. On the place page, a small client component calls the route after the page loads and renders the image with the attribution beside it and the required Google attribution. The page itself stays cached; the photo is not part of the cached HTML.
+4. Counter: reuse the `image_spend` table. The cap is 3,100 loads a month (1,000 free plus about 2,100 paid, which is about $15). At the cap, or on any error, the component shows the place's brand art instead. Alert once when 80% of the cap is used.
+5. Restrict the API key to the Places API and to server use. It never reaches the browser.
+6. Bots: do not call the route for known crawlers; they get the art.
+
+**Acceptance checks:** two views of the same place page produce two counter increments; setting the counter to the cap shows art and makes no Google call; a search of storage and database for Google photo hosts returns nothing.
+
+### Wave 5 · Digest
+
+**Scope:** E1 to E11, R09, N02, N04, N05, E12 (no change).
+
+**Tasks**
+
+1. **Schedule (E2).** One edition, Thursday 07:00 Pacific, covering Friday through Sunday. Draft Wednesday 17:00 Pacific. Remove the Sunday edition, its copy pools and the week-ahead type from the send path. Drafting and sending both run from Vercel cron (drafting may dispatch the GitHub job as in Wave 1).
+2. **Selection (E3, N02).** Rules build a shortlist of twenty from the Wave 2 quality score, after removing: classes, meetings, weekly programs, holiday notices, anything without a venue, anything without art, anything already led in the last 12 editions. A Sonnet editor call picks the lead and three more from the twenty against the written test "would a local text this to a friend?" and returns ids only. If the call fails, use the top four by score. A pin (C6) overrides the lead.
+3. **Layout (E1, E6, E7).** Subject and preheader, a small brand header, the count ("86 things happening this weekend"), the best four as cards with art, then Friday, Saturday and Sunday each with its count and up to six one-line rows and "See all N on Saturday", linking to the weekend page. Built on the Wave 3 tokens with email-safe fallbacks. Must render without sideways scroll at 375px.
+4. **Words (E5).** Subject: lead title at venue, "and N more this weekend". Preheader: the three day counts. No greeting, no rotating phrases. Each pick: when, where, price, and one sentence only if it passes the X8 check.
+5. **Checks before sending (E4).** All must pass: intake ran successfully in the last 36 hours; every pick starts in the future, has a working link (checked by request) and art; the lead passes the E3 rules; at least 15 events in the window. If only the count fails, send a shorter edition whose first line says it is a quiet weekend. If the intake check or the lead check fails, do not send, mark the edition held, and alert.
+6. **Footer (E12).** Unchanged address. One-tap unsubscribe stays.
+7. **Weekend page (E9 A, T7).** `/weekend` becomes "This weekend in Santa Barbara": the same list as the email, refreshed with it and nightly, with the signup block. Every email line links here or to the event.
+8. **Ask on first save (E9 B).** After a visitor's first save, show one dismissible line: "Want the weekend sent to you on Thursdays?" Never show it twice on a device.
+9. **Share link (E9 C).** Each edition has a public page at `/edition/[date]` with a subscribe button, linked from the email as "Share this".
+10. **First email (E10).** On confirmation, send the current edition immediately if one was sent in the last 6 days; otherwise the confirmation says when the next one arrives.
+11. **Signup placements (E8).** Confirm the Wave 3 placements are live: in the feed after the first few events, and at the end of every event and guide page.
+12. **Measure (E11, N05).** Find why opens and clicks read zero on all 22 past editions (tracking setting at Resend or the webhook at `app/api/webhooks/resend/route.ts`). Then add readers, opened, clicked and most-clicked event to the Monday note.
+13. **Sample page (N04, R09).** `/digest/sample` shows the latest sent edition's public page, future events only, and fits a phone.
+14. **Remove what is no longer needed.** The per-pick editor, swap picker, image editor and their API routes go in Wave 7. The image re-hosting step for Google photos goes now.
+
+**Acceptance checks**
+
+- A dry run with the intake marked stale does not send and raises an alert.
+- A dry run with 9 events sends the short edition wording.
+- No pick in a test edition is a class, meeting or weekly program.
+- The HTML passes at 375px in a mail preview and in the public edition page.
+- A new confirmed subscriber receives the current edition within a minute.
+
+**Gate D.**
+
+### Wave 6 · Search pages and collections
+
+**Scope:** T7, G7, and the search side of R06.
+
+**Tasks**
+
+1. Lasting pages built from the same feed, each with its own title, description, structured data and crawlable list: `/tonight`, `/weekend`, `/live-music`, `/free`, `/family`, one per area (8), one per venue (from Wave 3). Collections "Free this week", "Family this weekend" and "Live music tonight" are these pages with their headings.
+2. Each page states its count and date range in plain text near the top, in the V9 voice.
+3. Add all of them to the sitemap with sensible change frequency. Past events leave the sitemap; their pages stay and say the event has passed, with a link to the venue page.
+4. Item-list structured data on list pages. Verify event structured data with Google's testing tool for five events.
+5. Owner action: submit the sitemap in Search Console.
+
+**Acceptance checks:** every new page returns 200, has a unique title, and lists at least the events its filter implies; the sitemap count rises from 86 to the new total; no page targets the same phrase as another.
+
+### Wave 7 · Cockpit
+
+**Scope:** C1, C2, C4, C5, C6, C7, N11 (moot after rebuild).
+
+**Tasks**
+
+1. **One screen (C1, C5).** `/admin` opens on a single status block: green "All clear", amber "N things need you", or red. Under it: the "Needs you" items, each with one or two buttons; a search box; then six health lines: nightly intake (date, time, sources), what is live (next 7 days against target), sources (working, paused, silent), the Thursday email (last sent, opened), the site (errors, uptime), guides (stops checked). Each line has a colored dot, a number and one sentence. It must never show green when the last run is older than 36 hours.
+2. **Needs you (C2).** Only these create an item or an alert: intake missed a night or volume collapsed; site down or erroring; an edition held or sent short; a visitor flag; a guide stop that looks closed; a new subscriber (alert only, no item). Each item's buttons act in one tap (for example "Fix the time" opens the editor on that event, "Dismiss" closes it).
+3. **Search and edit (C6).** Search finds any event, place or venue. The editor allows: hide or unpublish; edit title, time or venue; change art subject or variant; pin as the lead for its day. Every change has an Undo for 10 seconds and is written to the audit log.
+4. **Sources (C6).** A simple list reachable from the sources health line: name, last result, pause or resume.
+5. **Edition (C7).** A preview of the next edition, when it sends, which checks it passed, and one Hold button. Holding raises nothing; releasing after the send time sends immediately after re-running the checks.
+6. **Phone first (C4).** One column, large targets, no keyboard shortcuts, new look.
+7. **Run both for seven days**, old tabs still reachable by address. Then **Gate E**, then delete: Queue, Coverage and its three sub-screens, Hero plan, Images, Venues, Flags (folded into Needs you), the full edition editor, and their API routes and styles. This removes most of the roughly 12,800 lines of cockpit code.
+
+**Acceptance checks**
+
+- At 375px nothing scrolls sideways and every button is at least 44px tall.
+- With the intake stopped for 36 hours in a test environment, the status is red.
+- Hiding an event removes it from the public site within the cache window and Undo restores it.
+- A visitor flag appears as an item within a minute and resolves in one tap.
+
+### Wave 8 · Guides
+
+**Scope:** G1 to G5, G8, E8 on guide pages.
+
+**Platform tasks (once)**
+
+1. **Live strip (G5).** Near the top of each area guide: "Happening this week in the Funk Zone", three upcoming events in that area, a link to the area page. Hidden when empty. Replaces the small toggle.
+2. **Stay true (G4).** Weekly job: for every guide stop, confirm the linked place still exists and is published and that its website answers. On failure, mark the stop "check before you go" on the page and raise the C2 alert. Show the refreshed date. A re-read is due six months after each guide's refreshed date; the Monday note says when one is due.
+3. **Remove the passport (G8).** Delete the stamp slot, passport bar and related code and content fields from pages. Leave database columns in place.
+4. **Guide template.** Turn the two existing guides into a reusable structure so a new guide is content plus, for area guides, one map component: title, kicker, intro, chapters, stops, "the take", asides, "know before you go". Situation guides use the same structure without a map (G3).
+5. **Index.** The Guides tab lists area guides and situation guides as cards in the new look, each with its picture (owned photo or brand art).
+
+**Per guide (six times, in the G1 order), per G2**
+
+1. Claude Code sends Jim a brief of about ten short questions (who it is for, the three things he would insist on, places to leave out, parking and budget truths, one local habit).
+2. Claude Code researches, drafts in the existing voice (study the Funk Zone guide: specific, opinionated, short), links every stop to a published place (adding places through the normal intake where missing), draws the map for area guides in the existing hand-drawn style, and builds the page.
+3. **Gate F:** one preview link. Jim approves or sends notes once. Publish.
+
+Rules for guide writing: no em dashes; every factual claim (hours, prices, closures) checked against the place's own site on the day of writing; no invented details; date the "know before you go" notes.
+
+**Acceptance checks:** each guide has every stop linked to a live place; the weekly check runs and reports; area guides show the live strip when events exist.
+
+### Wave 9 · Close out
+
+1. **Dead code (T10).** Remove everything listed as dead: old pipeline duplicates (`lib/pipeline.ts`, `lib/enrich.ts`), retired planner pieces, unused saved-plan screens, the duplicate login page, and any file left unreferenced by Waves 3, 4, 5 and 7.
+2. **Canon.** Update `Core Project Files/CLAUDE.md` to v12: new look tokens, one publish path, no review queue, the digest rules, the Google photo rule, the cockpit's single screen, and the removal of been-marking and the passport. Mark superseded docs as stale in one index file rather than editing each.
+3. **Environment variables.** Remove variables no longer read (photo services, retired modes). List what remains with one line each.
+4. **Final report.** One page: lines of code before and after, monthly cost, weekly events against target, subscribers, return-visit rate, and anything deferred.
+
+---
+
+## 7. Owner actions in one list
+
+| When | Action |
+|---|---|
+| Wave 0 | K1 to K5, two-factor on your account, add `ALERT_TO` and `ADMIN_EMAILS`, create the error tracker and uptime accounts, choose the image generator |
+| Each wave | Paste that wave's SQL into the Supabase SQL editor (one paste per wave) |
+| Gate A | Confirm the alert email arrived and the cockpit is locked to you |
+| Gate B | Approve six art samples |
+| Wave 4 | Scan the contact sheet and reject outliers; review the Google photo delete statements |
+| Gate C | Approve the new look on a preview link |
+| Gate D | Approve the first rebuilt edition, sent to you only |
+| Wave 6 | Submit the sitemap in Search Console |
+| Gate E | Approve deleting the old cockpit screens |
+| Gate F, six times | Answer a ten-question brief and review one preview per guide |
+
+---
+
+## 8. Cost
+
+| Item | Monthly | Note |
+|---|---|---|
+| Vercel Pro, Supabase Pro | existing | unchanged |
+| AI in the nightly job and weekly editor | a few dollars at most | was about $0.10 a week; wider funnel and second checks raise it |
+| Google place photos | $0 to $15 | hard cap in code |
+| Error tracking, uptime | $0 | free tiers |
+| Resend | existing | unchanged at this list size |
+| Illustrated art | one time, estimated $20 to $60 | depends on rejects and variants; stop and ask above $75 |
+
+Removed costs: photo service calls for events, Google photo calls from the nightly job.
+
+---
+
+## 9. Sources for the Google photo rule
+
+- Places API policies: https://developers.google.com/maps/documentation/places/web-service/policies
+- Place Photos (New): https://developers.google.com/maps/documentation/places/web-service/place-photos
+- Place Details (New), field levels: https://developers.google.com/maps/documentation/places/web-service/place-details
+- Google Maps Platform pricing list: https://developers.google.com/maps/billing-and-pricing/pricing
+
+Re-read these before building 6.4. If any has changed, stop and tell Jim.
+
+---
+
+## 10. Kickoff prompts for Claude Code
+
+Paste one at the start of each session.
+
+**Wave 1**
+> Read `Core Project Files/CLAUDE.md` and `docs/rebuild-dec-2026/00_BUILD_SPEC.md`. Build Wave 1, Restore and trust, exactly as specified. Follow the standing rules in section 1. Write the wave's SQL to `docs/rebuild-dec-2026/ddl/wave-1.sql` and show it to me once. Run every acceptance check yourself and report pass or fail for each. Stop only at Gate A. Also start Gate B in parallel: produce the six art samples from Appendix B and show them to me.
+
+**Waves 2 to 9**
+> Read `Core Project Files/CLAUDE.md`, `docs/rebuild-dec-2026/00_BUILD_SPEC.md` and `docs/rebuild-dec-2026/CHANGELOG.md`. Build Wave N as specified. Follow the standing rules in section 1. Show me the wave's SQL once. Run every acceptance check yourself and report pass or fail for each. Stop only at the gate named for this wave.
+
+**Each guide (Wave 8)**
+> Read the spec's Wave 8. Start the next guide in the G1 order. Send me the ten-question brief first, then build to a preview link and stop at Gate F.
+
+---
+
+## 11. Out of scope
+
+- Revenue of any kind: sponsor slots, featured placements, billing.
+- Accounts or sign-in for visitors.
+- A planner that generates days.
+- Dark mode and a desktop-specific layout.
+- A paid relay for blocked sites, and paid event search services.
+- A Sunday or daily email.
+- Personalised emails by interest.
+- New native apps.
+
+---
+
+## Appendix A · Art subjects (I3)
+
+**Music (7):** band or rock; jazz or blues; classical; acoustic or folk; DJ or dance; Latin or world; open mic or karaoke.
+**Stage and screen (5):** theater; comedy; dance; film; talk or author.
+**Art (4):** gallery opening; art walk or studio; workshop or class; museum.
+**Food and drink (6):** wine; beer; cocktails; dinner or chef; farmers market; food festival.
+**Outdoors (7):** hike; beach; on the water; run or ride; garden or nature walk; wildlife or whales; sunset or stargazing.
+**Family and learning (4):** storytime or kids; family festival; library or class; science.
+**Community (5):** festival or parade; makers market; holiday or seasonal; benefit or gala; volunteer.
+**Wellness (2):** yoga or fitness; sound bath or meditation.
+**Sports and games (3):** spectator sports; rec sports; trivia or game night.
+**Area fallbacks (8):** one per public area.
+
+Three to six variants for the busiest subjects (band, wine, beer, farmers market, theater, gallery, hike, beach, storytime, library or class).
+
+## Appendix B · Locked art style (V4), to be confirmed at Gate B
+
+**Style lock (prepend to every request):**
+> Flat-shaded editorial illustration with a light gouache texture. Limited palette: deep Pacific blue, navy, warm white, sun gold and roof-tile red. Santa Barbara coastal setting. Simple shapes and generous empty space. Subject centered and readable at thumbnail size. Square image. No faces, no text, no lettering, no logos, no borders, no watermark.
+
+**Lighting suffix:** day version adds "late-afternoon light"; night version adds "after dark, deep navy sky, warm lamplight, a few stars".
+
+**The six test subjects**
+1. Live music: an electric guitar leaning on a stool on a small stage, string lights above, a palm visible through a window.
+2. Farmers market: a striped awning over crates of citrus and avocados on a sunlit street with white walls and red tile roofs.
+3. On the water: a small sailboat leaving the harbor with the mountains behind and one pelican in the sky.
+4. Wine tasting: two glasses and a bottle on a patio table with bougainvillea on a white wall.
+5. Theater: a red curtain parting on an empty stage with one spotlight.
+6. Hike: a dirt trail through chaparral toward a ridge with the ocean beyond.
+
+Reject any image with a face, lettering, a logo, a visible mark in a corner, or a palette outside the five colors.
