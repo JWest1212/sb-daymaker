@@ -348,7 +348,7 @@
    "id": "storytime-1",
    "subject": "storytime",
    "name": "Storytime",
-   "prompt": "Storytime: a reading rug with floor cushions, a stack of picture books with plain covers and a stuffed bear,"
+   "prompt": "Storytime: a reading rug with floor cushions, a stack of picture books with plain covers and a small wooden toy sailboat,"
   },
   {
    "id": "storytime-2",
@@ -378,7 +378,7 @@
    "id": "family-festival-1",
    "subject": "family-festival",
    "name": "Family festival",
-   "prompt": "Family festival: a carousel horse, a bunch of balloons and a cotton candy cart in a park,"
+   "prompt": "Family festival: a striped festival tent, a bunch of balloons and a cotton candy cart in a park,"
   },
   {
    "id": "library-class-1",
