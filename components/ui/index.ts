@@ -4,7 +4,6 @@ export { SegmentedControl } from "./SegmentedControl";
 export { SaveHeart } from "./SaveHeart";
 export { PickCard, ListCard } from "./Card";
 export { BottomSheet } from "./BottomSheet";
-export { Skeleton, SkeletonCard } from "./Skeleton";
 export { EmptyState } from "./EmptyState";
 export { SBIcon, type IconName } from "./SBIcon";
 export { CardActions } from "./CardActions";

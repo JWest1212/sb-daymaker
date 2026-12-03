@@ -11,7 +11,7 @@
 -- Draughtsmen Aleworks, Carr Winery and so on): the ones with a stated venue
 -- address. The public key cannot read `sources` (no public policy, on
 -- purpose), so this function hands out only those three facts, for active
--- sources that state a venue address: the site's host, the venue's name and
+-- sources that state a venue address: the calendar page's address, the venue's name and
 -- its address. No notes, keys, counts or status.
 create or replace function public.public_venue_sources()
 returns table (url text, label text, venue_address text)

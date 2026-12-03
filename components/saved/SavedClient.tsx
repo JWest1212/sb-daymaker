@@ -106,7 +106,7 @@ export function SavedClient() {
 
   if (hydrated && counts.total === 0) {
     return (
-      <div className="sbd-page">
+      <div className="sbd-page sbd-fill">
         <h1 className="sbd-page__h1">Saved</h1>
         <div className="sbd-empty2 sbd-section">
           <p>Nothing saved yet. Tap the heart on anything you want to do and it lives here, on this phone. No account.</p>
@@ -130,7 +130,7 @@ export function SavedClient() {
   const shown = upcomingCount + view.regulars.length + view.places.length;
 
   return (
-    <div className="sbd-page sbd-saved2">
+    <div className="sbd-page sbd-saved2 sbd-fill">
       <h1 className="sbd-page__h1">Saved</h1>
       <p className="sbd-page__sub" aria-live="polite">
         {hydrated ? `${counts.total} saved · on this phone, no account` : " "}

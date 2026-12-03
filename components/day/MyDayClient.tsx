@@ -36,7 +36,7 @@ export function MyDayClient({ date, heading }: { date: string; heading: string }
   };
 
   return (
-    <div className="sbd-page sbd-myday">
+    <div className="sbd-page sbd-myday sbd-fill">
       <p className="sbd-myday__back">
         <Link href="/saved" className="sbd-linkbtn">
           ‹ Saved

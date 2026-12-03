@@ -1054,3 +1054,9 @@ body {
   font-size: var(--text-xs);
   text-align: center;
 }
+
+/* Saved and My day fill in from this phone after load. Holding a screen's
+   height keeps the footer below the fold meanwhile, so nothing jumps. */
+.sbd-fill {
+  min-height: calc(100svh - var(--sbd-header-h));
+}
