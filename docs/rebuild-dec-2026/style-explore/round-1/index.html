@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SB Daymaker art styles, round 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root { --page: #FFF8EC; --card: #FFFFFF; --ink: #33261D; --soft: #6B5D52; --line: #EADFCF; --accent: #1A73AD; color-scheme: light; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font-family: Figtree, system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.45; }
+main { max-width: 520px; margin: 0 auto; padding: 16px 16px 48px; }
+h1 { font-size: 26px; line-height: 1.2; margin: 8px 0; text-wrap: balance; }
+.intro p { color: var(--soft); margin: 0 0 12px; font-size: 15px; }
+.styles { display: grid; gap: 20px; margin-top: 20px; }
+.st { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px; }
+.st header { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.st h2 { margin: 0; font-size: 20px; line-height: 1.25; }
+.sid { font-weight: 800; margin-right: 4px; color: var(--accent); }
+.pick { font-size: 12px; font-weight: 700; white-space: nowrap; border: 1.5px solid var(--ink); border-radius: 999px; padding: 2px 8px; }
+.how { color: var(--soft); font-size: 14px; margin: 6px 0 12px; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+figure { margin: 0; }
+.grid img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; }
+figcaption { font-size: 12px; font-weight: 600; color: var(--soft); margin-top: 3px; }
+footer { color: var(--soft); font-size: 13px; margin-top: 32px; }
+body.sheet main { max-width: none; width: 1240px; padding: 28px; }
+body.sheet .intro p, body.sheet footer, body.sheet .st:not(.on) { display: none; }
+body.sheet h1 { font-size: 30px; margin: 0 0 4px; }
+body.sheet .styles { grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 16px; }
+body.sheet .how { display: none; }
+body.sheet .grid { grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+body.sheet figcaption { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <div class="intro">
+    <h1>SB Daymaker art styles, round 1</h1>
+    <p>Sixteen different ways to draw Santa Barbara, each shown on four card subjects: a farmers market, the coast, wine at dusk and live music at dusk. Design exploration only; nothing on the site has changed.</p>
+    <p>Every style keeps the colors from the color round: Colors taken from Santa Barbara itself: bright ocean blue, very light sage green hills, white stucco walls, terracotta red tile roofs and a small touch of warm sun gold. Light, sunny, rich and vibrant but tasteful. No navy, no black or dark sky, nothing dark or moody.</p>
+  </div>
+  <div class="styles">
+    <article class="st" id="S01" data-sheet="1">
+      <header><h2><span class="sid">S01</span> Plein air watercolor</h2></header>
+      <p class="how">Loose plein air watercolor on white cold-press paper: luminous transparent washes, soft wet edges, small pigment blooms and plenty of untouched white paper, painted fast and confidently in the California plein air tradition.</p>
+      <div class="grid">
+        <figure><img src="art/web/S01-market.jpg" alt="Plein air watercolor: Farmers market (day)" loading="lazy"><figcaption>Farmers market (day)</figcaption></figure>
+        <figure><img src="art/web/S01-coast.jpg" alt="Plein air watercolor: Coast (day)" loading="lazy"><figcaption>Coast (day)</figcaption></figure>
+        <figure><img src="art/web/S01-wine.jpg" alt="Plein air watercolor: Wine (evening)" loading="lazy"><figcaption>Wine (evening)</figcaption></figure>
+        <figure><img src="art/web/S01-stage.jpg" alt="Plein air watercolor: Live music (evening)" loading="lazy"><figcaption>Live music (evening)</figcaption></figure>
+      </div>
+    </article>
+    <article class="st" id="S02" data-sheet="1">
+      <header><h2><span class="sid">S02</span> Sketchbook ink and wash</h2></header>
+      <p class="how">An architect's travel sketchbook drawing: a confident, slightly loose fine-pen ink line with crisp perspective, finished with light, selective watercolor washes that leave much of the paper white.</p>
+      <div class="grid">
+        <figure><img src="art/web/S02-market.jpg" alt="Sketchbook ink and wash: Farmers market (day)" loading="lazy"><figcaption>Farmers market (day)</figcaption></figure>
+        <figure><img src="art/web/S02-coast.jpg" alt="Sketchbook ink and wash: Coast (day)" loading="lazy"><figcaption>Coast (day)</figcaption></figure>
+        <figure><img src="art/web/S02-wine.jpg" alt="Sketchbook ink and wash: Wine (evening)" loading="lazy"><figcaption>Wine (evening)</figcaption></figure>
+        <figure><img src="art/web/S02-stage.jpg" alt="Sketchbook ink and wash: Live music (evening)" loading="lazy"><figcaption>Live music (evening)</figcaption></figure>
+      </div>
+    </article>
+    <article class="st" id="S03" data-sheet="1">
+      <header><h2><span class="sid">S03</span> Linocut print</h2><span class="pick">Claude’s pick 2</span></header>
+      <p class="how">A hand-carved linocut relief print in four inks on warm off-white paper: bold carved shapes, visible gouge marks and carved line textures, slightly uneven ink coverage, crisp and graphic.</p>
+      <div class="grid">
+        <figure><img src="art/web/S03-market.jpg" alt="Linocut print: Farmers market (day)" loading="lazy"><figcaption>Farmers market (day)</figcaption></figure>
+        <figure><img src="art/web/S03-coast.jpg" alt="Linocut print: Coast (day)" loading="lazy"><figcaption>Coast (day)</figcaption></figure>
+        <figure><img src="art/web/S03-wine.jpg" alt="Linocut print: Wine (evening)" loading="lazy"><figcaption>Wine (evening)</figcaption></figure>
+        <figure><img src="art/web/S03-stage.jpg" alt="Linocut print: Live music (evening)" loading="lazy"><figcaption>Live music (evening)</figcaption></figure>
+      </div>
+    </article>
+    <article class="st" id="S04" data-sheet="1">
+      <header><h2><span class="sid">S04</span> Risograph</h2></header>
+      <p class="how">A risograph print in spot inks of ocean blue, coral red, sunflower yellow and mint green on white paper: soft grain, halftone gradients, overprinted inks that mix where they overlap, and slight misregistration, like a print from an independent studio.</p>
+      <div class="grid">
+        <figure><img src="art/web/S04-market.jpg" alt="Risograph: Farmers market (day)" loading="lazy"><figcaption>Farmers market (day)</figcaption></figure>
+        <figure><img src="art/web/S04-coast.jpg" alt="Risograph: Coast (day)" loading="lazy"><figcaption>Coast (day)</figcaption></figure>
+        <figure><img src="art/web/S04-wine.jpg" alt="Risograph: Wine (evening)" loading="lazy"><figcaption>Wine (evening)</figcaption></figure>
+        <figure><img src="art/web/S04-stage.jpg" alt="Risograph: Live music (evening)" loading="lazy"><figcaption>Live music (evening)</figcaption></figure>
+      </div>
+    </article>
+    <article class="st" id="S05" data-sheet="1">
+      <header><h2><span class="sid">S05</span> Courthouse tile</h2><span class="pick">Claude’s pick 1</span></header>
+      <p class="how">Hand-painted glazed ceramic art in the style of Santa Barbara's Spanish Colonial Revival tiles: one large painted tile with a glossy glaze and subtle crackle, brushed outlines, flat glazed color fields and a soft sheen of light on the surface. No grout lines and no decorative border.</p>
+      <div class="grid">
+        <figure><img src="art/web/S05-market.jpg" alt="Courthouse tile: Farmers market (day)" loading="lazy"><figcaption>Farmers market (day)</figcaption></figure>
+        <figure><img src="art/web/S05-coast.jpg" alt="Courthouse tile: Coast (day)" loading="lazy"><figcaption>Coast (day)</figcaption></figure>
+        <figure><img src="art/web/S05-wine.jpg" alt="Courthouse tile: Wine (evening)" loading="lazy"><figcaption>Wine (evening)</figcaption></figure>
+        <figure><img src="art/web/S05-stage.jpg" alt="Courthouse tile: Live music (evening)" loading="lazy"><figcaption>Live music (evening)</figcaption></figure>
+      </div>
+    </article>
+    <article class="st" id="S06" data-sheet="1">
+      <header><h2><span class="sid">S06</span> Mission fresco</h2></header>
+      <p class="how">A fresco mural painted on lime plaster: chalky, matte, sun-softened pigments, soft brushed forms and a gentle plaster texture, like a mural in a Spanish Colonial courtyard.</p>
+      <div class="grid">
+        <figure><img src="art/web/S06-market.jpg" alt="Mission fresco: Farmers market (day)" loading="lazy"><figcaption>Farmers market (day)</figcaption></figure>
+        <figure><img src="art/web/S06-coast.jpg" alt="Mission fresco: Coast (day)" loading="lazy"><figcaption>Coast (day)</figcaption></figure>
+        <figure><img src="art/web/S06-wine.jpg" alt="Mission fresco: Wine (evening)" loading="lazy"><figcaption>Wine (evening)</figcaption></figure>
+        <figure><img src="art/web/S06-stage.jpg" alt="Mission fresco: Live music (evening)" loading="lazy"><figcaption>Live music (evening)</figcaption></figure>
+      </div>
+    </article>
+    <article class="st" id="S07" data-sheet="1">
+      <header><h2><span class="sid">S07</span> Layered cut paper</h2></header>
+      <p class="how">Layered cut-paper art photographed straight on as a close-up crop from inside a larger piece, so the paper layers run off every edge of the square with no box, frame or outer edge: crisp cut edges, several stacked layers of colored paper with soft natural shadows between them and subtle paper fibers. Tactile and precise.</p>
+      <div class="grid">
+        <figure><img src="art/web/S07-market.jpg" alt="Layered cut paper: Farmers market (day)" loading="lazy"><figcaption>Farmers market (day)</figcaption></figure>
+        <figure><img src="art/web/S07-coast.jpg" alt="Layered cut paper: Coast (day)" loading="lazy"><figcaption>Coast (day)</figcaption></figure>
+        <figure><img src="art/web/S07-wine.jpg" alt="Layered cut paper: Wine (evening)" loading="lazy"><figcaption>Wine (evening)</figcaption></figure>
+        <figure><img src="art/web/S07-stage.jpg" alt="Layered cut paper: Live music (evening)" loading="lazy"><figcaption>Live music (evening)</figcaption></figure>
+      </div>
+    </article>
+    <article class="st" id="S08" data-sheet="1">
+      <header><h2><span class="sid">S08</span> Clay miniature</h2></header>
+      <p class="how">A handmade clay miniature diorama photographed with a soft tilt-shift focus: matte plasticine surfaces with tiny fingerprints and tool marks, rounded simplified forms and soft studio daylight.</p>
+      <div class="grid">
+        <figure><img src="art/web/S08-market.jpg" alt="Clay miniature: Farmers market (day)" loading="lazy"><figcaption>Farmers market (day)</figcaption></figure>
+        <figure><img src="art/web/S08-coast.jpg" alt="Clay miniature: Coast (day)" loading="lazy"><figcaption>Coast (day)</figcaption></figure>
+        <figure><img src="art/web/S08-wine.jpg" alt="Clay miniature: Wine (evening)" loading="lazy"><figcaption>Wine (evening)</figcaption></figure>
+        <figure><img src="art/web/S08-stage.jpg" alt="Clay miniature: Live music (evening)" loading="lazy"><figcaption>Live music (evening)</figcaption></figure>
+      </div>
+    </article>
+    <article class="st" id="S09" data-sheet="2">
+      <header><h2><span class="sid">S09</span> Citrus crate label</h2></header>
+      <p class="how">Art in the manner of a 1930s California citrus crate label, without any words: lithographic printing with smooth color blends, crisp outlines, an idealized sunny landscape and rich, clean color.</p>
+      <div class="grid">
+        <figure><img src="art/web/S09-market.jpg" alt="Citrus crate label: Farmers market (day)" loading="lazy"><figcaption>Farmers market (day)</figcaption></figure>
+        <figure><img src="art/web/S09-coast.jpg" alt="Citrus crate label: Coast (day)" loading="lazy"><figcaption>Coast (day)</figcaption></figure>
+        <figure><img src="art/web/S09-wine.jpg" alt="Citrus crate label: Wine (evening)" loading="lazy"><figcaption>Wine (evening)</figcaption></figure>
+        <figure><img src="art/web/S09-stage.jpg" alt="Citrus crate label: Live music (evening)" loading="lazy"><figcaption>Live music (evening)</figcaption></figure>
+      </div>
+    </article>
+    <article class="st" id="S10" data-sheet="2">
+      <header><h2><span class="sid">S10</span> Modernist shapes</h2><span class="pick">Claude’s pick 3</span></header>
+      <p class="how">Mid-century modernist graphic art built from bold geometric shapes: arches, circles, half-circles and stripes, flat color with a fine print texture, precise and minimal, in the spirit of Swiss and Bauhaus posters.</p>
+      <div class="grid">
+        <figure><img src="art/web/S10-market.jpg" alt="Modernist shapes: Farmers market (day)" loading="lazy"><figcaption>Farmers market (day)</figcaption></figure>
+        <figure><img src="art/web/S10-coast.jpg" alt="Modernist shapes: Coast (day)" loading="lazy"><figcaption>Coast (day)</figcaption></figure>
+        <figure><img src="art/web/S10-wine.jpg" alt="Modernist shapes: Wine (evening)" loading="lazy"><figcaption>Wine (evening)</figcaption></figure>
+        <figure><img src="art/web/S10-stage.jpg" alt="Modernist shapes: Live music (evening)" loading="lazy"><figcaption>Live music (evening)</figcaption></figure>
+      </div>
+    </article>
+    <article class="st" id="S11" data-sheet="2">
+      <header><h2><span class="sid">S11</span> Needlepoint</h2></header>
+      <p class="how">Hand-stitched needlepoint in wool, seen as a close-up crop from inside a larger finished piece, so stitches fill the entire square and no bare canvas or edge shows: visible diagonal stitches forming every shape, soft fuzzy wool texture and slightly stepped stitched edges, cheerful and coastal.</p>
+      <div class="grid">
+        <figure><img src="art/web/S11-market.jpg" alt="Needlepoint: Farmers market (day)" loading="lazy"><figcaption>Farmers market (day)</figcaption></figure>
+        <figure><img src="art/web/S11-coast.jpg" alt="Needlepoint: Coast (day)" loading="lazy"><figcaption>Coast (day)</figcaption></figure>
+        <figure><img src="art/web/S11-wine.jpg" alt="Needlepoint: Wine (evening)" loading="lazy"><figcaption>Wine (evening)</figcaption></figure>
+        <figure><img src="art/web/S11-stage.jpg" alt="Needlepoint: Live music (evening)" loading="lazy"><figcaption>Live music (evening)</figcaption></figure>
+      </div>
+    </article>
+    <article class="st" id="S12" data-sheet="2">
+      <header><h2><span class="sid">S12</span> Oil pastel</h2></header>
+      <p class="how">A bold oil pastel drawing on textured paper: thick waxy strokes, blended color, visible paper tooth, and joyful, slightly naive shapes.</p>
+      <div class="grid">
+        <figure><img src="art/web/S12-market.jpg" alt="Oil pastel: Farmers market (day)" loading="lazy"><figcaption>Farmers market (day)</figcaption></figure>
+        <figure><img src="art/web/S12-coast.jpg" alt="Oil pastel: Coast (day)" loading="lazy"><figcaption>Coast (day)</figcaption></figure>
+        <figure><img src="art/web/S12-wine.jpg" alt="Oil pastel: Wine (evening)" loading="lazy"><figcaption>Wine (evening)</figcaption></figure>
+        <figure><img src="art/web/S12-stage.jpg" alt="Oil pastel: Live music (evening)" loading="lazy"><figcaption>Live music (evening)</figcaption></figure>
+      </div>
+    </article>
+    <article class="st" id="S13" data-sheet="2">
+      <header><h2><span class="sid">S13</span> 35mm film photo</h2></header>
+      <p class="how">A sun-washed 35mm film photograph: warm natural light, gentle film grain, soft contrast and true colors, shallow depth of field, an editorial travel-magazine composition. No people.</p>
+      <div class="grid">
+        <figure><img src="art/web/S13-market.jpg" alt="35mm film photo: Farmers market (day)" loading="lazy"><figcaption>Farmers market (day)</figcaption></figure>
+        <figure><img src="art/web/S13-coast.jpg" alt="35mm film photo: Coast (day)" loading="lazy"><figcaption>Coast (day)</figcaption></figure>
+        <figure><img src="art/web/S13-wine.jpg" alt="35mm film photo: Wine (evening)" loading="lazy"><figcaption>Wine (evening)</figcaption></figure>
+        <figure><img src="art/web/S13-stage.jpg" alt="35mm film photo: Live music (evening)" loading="lazy"><figcaption>Live music (evening)</figcaption></figure>
+      </div>
+    </article>
+    <article class="st" id="S14" data-sheet="2">
+      <header><h2><span class="sid">S14</span> Clean line comic</h2></header>
+      <p class="how">Ligne claire comic illustration: one even, clean ink line around every shape, flat bright color with no shading, crisp precise detail and a calm, orderly composition.</p>
+      <div class="grid">
+        <figure><img src="art/web/S14-market.jpg" alt="Clean line comic: Farmers market (day)" loading="lazy"><figcaption>Farmers market (day)</figcaption></figure>
+        <figure><img src="art/web/S14-coast.jpg" alt="Clean line comic: Coast (day)" loading="lazy"><figcaption>Coast (day)</figcaption></figure>
+        <figure><img src="art/web/S14-wine.jpg" alt="Clean line comic: Wine (evening)" loading="lazy"><figcaption>Wine (evening)</figcaption></figure>
+        <figure><img src="art/web/S14-stage.jpg" alt="Clean line comic: Live music (evening)" loading="lazy"><figcaption>Live music (evening)</figcaption></figure>
+      </div>
+    </article>
+    <article class="st" id="S15" data-sheet="2">
+      <header><h2><span class="sid">S15</span> Hand-tinted etching</h2></header>
+      <p class="how">An antique copperplate etching with delicate hand-tinted watercolor: fine engraved hatching and cross-hatching in warm sepia ink, soft transparent color laid over the lines, on cream paper.</p>
+      <div class="grid">
+        <figure><img src="art/web/S15-market.jpg" alt="Hand-tinted etching: Farmers market (day)" loading="lazy"><figcaption>Farmers market (day)</figcaption></figure>
+        <figure><img src="art/web/S15-coast.jpg" alt="Hand-tinted etching: Coast (day)" loading="lazy"><figcaption>Coast (day)</figcaption></figure>
+        <figure><img src="art/web/S15-wine.jpg" alt="Hand-tinted etching: Wine (evening)" loading="lazy"><figcaption>Wine (evening)</figcaption></figure>
+        <figure><img src="art/web/S15-stage.jpg" alt="Hand-tinted etching: Live music (evening)" loading="lazy"><figcaption>Live music (evening)</figcaption></figure>
+      </div>
+    </article>
+    <article class="st" id="S16" data-sheet="2">
+      <header><h2><span class="sid">S16</span> Airbrush surf art</h2></header>
+      <p class="how">1970s airbrushed California surf art: silky smooth gradients, a soft glowing sun, clean airbrushed shapes, dreamy, bright and sunny.</p>
+      <div class="grid">
+        <figure><img src="art/web/S16-market.jpg" alt="Airbrush surf art: Farmers market (day)" loading="lazy"><figcaption>Farmers market (day)</figcaption></figure>
+        <figure><img src="art/web/S16-coast.jpg" alt="Airbrush surf art: Coast (day)" loading="lazy"><figcaption>Coast (day)</figcaption></figure>
+        <figure><img src="art/web/S16-wine.jpg" alt="Airbrush surf art: Wine (evening)" loading="lazy"><figcaption>Wine (evening)</figcaption></figure>
+        <figure><img src="art/web/S16-stage.jpg" alt="Airbrush surf art: Live music (evening)" loading="lazy"><figcaption>Live music (evening)</figcaption></figure>
+      </div>
+    </article>
+  </div>
+  <footer>Made December 3, 2026. Full-size pictures: art/. Every try: art/attempts/. Prompts: ledger.jsonl.</footer>
+</main>
+<script>
+  (function () {
+    var s = new URLSearchParams(location.search).get("sheet");
+    if (!s) return;
+    document.body.classList.add("sheet");
+    document.querySelectorAll('.st[data-sheet="' + s + '"]').forEach(function (e) { e.classList.add("on"); });
+    document.querySelectorAll("img").forEach(function (i) { i.loading = "eager"; });
+  })();
+</script>
+</body>
+</html>
