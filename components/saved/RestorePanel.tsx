@@ -4,10 +4,11 @@ import { useState } from "react";
 import { Button } from "@/components/ui";
 import { useSaves } from "@/components/saves/SavesProvider";
 
-/** Magic-link save-restore: POSTs a snapshot keyed by the user's own email; the
- *  server stores it (SECURITY DEFINER RPC) and emails back the restore link,
- *  keeping the on-screen link as a copy/paste fallback. Degrades gracefully when
- *  Resend isn't domain-verified yet (sent:false → copy-the-link experience). */
+/** Magic-link save-restore: POSTs a snapshot with the visitor's email; the
+ *  server stores it as a new snapshot (SECURITY DEFINER RPC) and emails the
+ *  restore link. The link is shown on screen only when no email could be sent
+ *  (sent:false, the copy-the-link fallback); otherwise it lives in the inbox
+ *  (Rebuild Wave 2, task A). */
 /** R1 W1.4. `compact` is the 1-to-4-saves form: one line of copy, the field, and
  *  Send. The full panel returns at 5 or more. The backup offer used to be hidden
  *  below 5 saves entirely (TP-A4-05), which hid it from exactly the people most
@@ -17,6 +18,7 @@ export function RestorePanel({ compact = false }: { compact?: boolean }) {
   const [email, setEmail] = useState("");
   const [link, setLink] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
+  const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -31,12 +33,13 @@ export function RestorePanel({ compact = false }: { compact?: boolean }) {
         body: JSON.stringify({ email: email.trim(), saves: asMap() }),
       });
       const data = await res.json();
-      if (!res.ok || !data.token) {
+      if (!res.ok || !data.ok || (!data.sent && !data.token)) {
         setError("Couldn't create your link. Please try again.");
         return;
       }
-      setLink(`${window.location.origin}/r/${data.token}`);
+      setLink(data.token ? `${window.location.origin}/r/${data.token}` : null);
       setSent(Boolean(data.sent));
+      setDone(true);
     } catch {
       setError("Couldn't reach the server. Please try again.");
     } finally {
@@ -60,20 +63,24 @@ export function RestorePanel({ compact = false }: { compact?: boolean }) {
         </>
       )}
 
-      {link ? (
+      {done ? (
         <div className="sbd-restore__result" aria-live="polite">
           <p className="sbd-restore__note">
             {sent
-              ? "Check your inbox, we sent your restore link. Open it on any device to bring your saves back, or copy it now."
+              ? "Check your inbox, we sent your restore link. Open it on any device to bring your saves back."
               : "Email isn't set up yet, copy your link instead. Open it on another device to bring your saves over."}
           </p>
-          <code className="sbd-restore__link">{link}</code>
-          <Button
-            variant="secondary"
-            onClick={() => navigator.clipboard?.writeText(link)}
-          >
-            Copy link
-          </Button>
+          {link ? (
+            <>
+              <code className="sbd-restore__link">{link}</code>
+              <Button
+                variant="secondary"
+                onClick={() => navigator.clipboard?.writeText(link)}
+              >
+                Copy link
+              </Button>
+            </>
+          ) : null}
         </div>
       ) : (
         <div className="sbd-restore__form">

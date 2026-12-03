@@ -18,6 +18,8 @@ import { DOOR_OCCASIONS, OCCASION_BY_KEY, type OccasionKey } from "./occasions";
 import { DOOR_ZONES, DOOR_ZONE_BY_KEY, doorZoneForNeighborhood, type DoorZoneKey } from "./doorZones";
 import { ACTIVITIES, type ActivityKey } from "./activities";
 import { ZONE_LABEL } from "./zones";
+import { sbDay } from "./explore";
+import { rankScore } from "./quality/rank";
 
 export type SearchHitKind = "event" | "venue" | "tag";
 
@@ -129,7 +131,8 @@ function splitCap<T>(items: T[]): { hits: T[]; overflow: number } {
 
 /** Events: published thing titles + neighborhood/zone. Ordering: rank (prefix <
  *  substring < fuzzy), then title-field before zone-field at the same rank, then
- *  soonest starts_at (undated last). Field 0 = title, 1 = zone. */
+ *  soonest SB day (undated last), then (Rebuild Wave 2, D4) the quality score
+ *  inside a day, then soonest starts_at. Field 0 = title, 1 = zone. */
 function searchEvents(things: Thing[], q: string): { hits: SearchHit[]; overflow: number } {
   const ranked = things
     .map((t) => {
@@ -149,6 +152,12 @@ function searchEvents(things: Thing[], q: string): { hits: SearchHit[]; overflow
       if (!a.t.starts_at && !b.t.starts_at) return 0;
       if (!a.t.starts_at) return 1;
       if (!b.t.starts_at) return -1;
+      const ad = sbDay(new Date(a.t.starts_at).getTime());
+      const bd = sbDay(new Date(b.t.starts_at).getTime());
+      if (ad !== bd) return ad.localeCompare(bd);
+      const as = rankScore(a.t);
+      const bs = rankScore(b.t);
+      if (as !== bs) return bs - as;
       return a.t.starts_at.localeCompare(b.t.starts_at);
     })
     .map((r) => ({

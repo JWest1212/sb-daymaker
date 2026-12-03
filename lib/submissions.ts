@@ -5,6 +5,8 @@ export interface SubmitPayload {
   name: string;
   where: string;
   when: string;
+  /** Rebuild Wave 2 (C9): the event's own page, where the date is checked. */
+  link?: string;
   price: string;
   caption: string;
   submitterName: string;
@@ -22,6 +24,7 @@ export async function submitThing(p: SubmitPayload): Promise<boolean> {
       name: p.name,
       where: p.where,
       when: p.when,
+      link: p.link ?? "",
       price: p.price,
       caption: p.caption,
     },

@@ -20,6 +20,7 @@
 import { v5 as uuidv5 } from 'uuid';
 import type { RawCandidate, Candidate, GateResult, Tod, PriceBand } from '../packages/shared/types';
 import { classifyWeight } from './weight';
+import { sbISO, sbDateKey } from './tz';
 
 const NS = '6ba7b811-9dad-11d1-80b4-00c04fd430c8'; // same namespace as the seed
 
@@ -40,6 +41,38 @@ function hasDeterministicStart(c: RawCandidate): boolean {
   // ISO date-only is length 10 ('2026-07-04'); require a 'T' (or space) and a clock.
   if (!/\d[T ]\d{2}:\d{2}/.test(c.startISO)) return false;
   return true; // strategy is 'structured' | 'server_detail' AND value is a real instant
+}
+
+/** Rebuild Wave 2 (D2). A range longer than this is an exhibition or a
+ *  season, not an event a visitor plans a day around; it drops as 'long_run'. */
+export const MAX_ALL_DAY_SPAN_DAYS = 14;
+
+const DATE_ONLY = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/** Rebuild Wave 2 (D2). The stated dates of a date-only event: the candidate
+ *  says allDay with a startDate (and maybe an endDate), or carries a
+ *  date-only startISO. Null when it is not a date-only event or the source
+ *  never stated a date ('none'). Never invents a time. */
+export function allDayDates(c: RawCandidate): { start: string; end: string } | null {
+  if (c.startStrategy === 'none') return null;
+  const start = c.allDay ? c.startDate : (c.startISO && DATE_ONLY.test(c.startISO) ? c.startISO : undefined);
+  if (!start || !DATE_ONLY.test(start)) return null;
+  const endRaw = c.endDate ?? (c.endISO && DATE_ONLY.test(c.endISO) ? c.endISO : undefined);
+  const end = endRaw && DATE_ONLY.test(endRaw) && endRaw >= start ? endRaw : start;
+  return { start, end };
+}
+
+function daysBetween(a: string, b: string): number {
+  const [ay, am, ad] = a.split('-').map(Number);
+  const [by, bm, bd] = b.split('-').map(Number);
+  return Math.round((Date.UTC(by, bm - 1, bd) - Date.UTC(ay, am - 1, ad)) / 86_400_000);
+}
+
+/** SB-local midnight of the first day and 23:59 of the last. */
+export function allDayInstants(d: { start: string; end: string }): { startsAt: string; endsAt: string } {
+  const [sy, sm, sd] = d.start.split('-').map(Number);
+  const [ey, em, ed] = d.end.split('-').map(Number);
+  return { startsAt: sbISO(sy, sm, sd, 0, 0), endsAt: sbISO(ey, em, ed, 23, 59) };
 }
 
 function bucketTod(startISO: string): Tod[] {
@@ -98,7 +131,7 @@ function idFor(c: RawCandidate): string {
 /** `venues` is the venue list the nightly run loads once from the `venues`
  *  table (loadGateVenues in ingest/steps/check.ts). It defaults to
  *  the fallback list so the gate stays callable, and pure, without a database. */
-export function gate(c: RawCandidate, venues: VenueRecord[] = FALLBACK_VENUES): GateResult {
+export function gate(c: RawCandidate, venues: VenueRecord[] = FALLBACK_VENUES, now: Date = new Date()): GateResult {
   // --- hard rejects ---
   if (!c.title?.trim()) return { ok: false, reason: 'no_title' };
   const venue = !c.address && c.venueName ? findVenue(c.venueName, venues) : undefined;
@@ -107,9 +140,19 @@ export function gate(c: RawCandidate, venues: VenueRecord[] = FALLBACK_VENUES): 
   if (!c.sourceUrl) return { ok: false, reason: 'no_source' };
 
   // --- THE START-TIME GATE (dated Tier-1 only) ---
+  // Rebuild Wave 2 (D2): a stated date with no clock time passes as all-day.
+  // The rule against guessing a time stays: no time is ever filled in.
+  let allDay: { start: string; end: string } | null = null;
   if (requiresStart(c.tier)) {
     if (!hasDeterministicStart(c)) {
-      return { ok: false, reason: 'no_start', detail: describeStart(c) };
+      allDay = allDayDates(c);
+      if (!allDay) return { ok: false, reason: 'no_start', detail: describeStart(c) };
+      if (daysBetween(allDay.start, allDay.end) > MAX_ALL_DAY_SPAN_DAYS) {
+        return { ok: false, reason: 'long_run', detail: `${allDay.start} to ${allDay.end}` };
+      }
+      if (allDay.end < sbDateKey(now.toISOString())) {
+        return { ok: false, reason: 'past_date', detail: `ended ${allDay.end}` };
+      }
     }
   }
 
@@ -139,11 +182,14 @@ export function gate(c: RawCandidate, venues: VenueRecord[] = FALLBACK_VENUES): 
   }
 
   const startISO = hasDeterministicStart(c) ? c.startISO! : null;
+  const allDayAt = allDay ? allDayInstants(allDay) : null;
 
   const candidate: Candidate = {
     id: idFor(c),
     type: c.type,
-    status: 'needs_review',
+    // Rebuild Wave 2 (C3): no review queue. The check step drops what no
+    // publish rule covers; everything else lands live.
+    status: 'published',
     title: c.title.trim(),
     tier: c.tier,
     happening_category: c.category,
@@ -154,8 +200,10 @@ export function gate(c: RawCandidate, venues: VenueRecord[] = FALLBACK_VENUES): 
     lat: c.lat ?? venue?.lat ?? undefined, lng: c.lng ?? venue?.lng ?? undefined,
     price_band: mapPrice(c),
     time_of_day_fit: startISO ? bucketTod(startISO) : (recurringTod(c) ?? tod3Default(c)),
-    starts_at: startISO,
-    ends_at: c.endISO ?? null,
+    starts_at: startISO ?? allDayAt?.startsAt ?? null,
+    ends_at: allDayAt ? allDayAt.endsAt : (c.endISO ?? null),
+    all_day: !!allDayAt,
+    verify_method: c.verification?.method === 'code' || c.verification?.method === 'second_check' ? c.verification.method : 'source',
     buy_url: c.buyUrl,
     source_url: c.sourceUrl,
     place_id: c.placeId,

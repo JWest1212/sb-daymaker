@@ -1,6 +1,8 @@
 import { ListCard } from "@/components/ui";
 import { thingPath } from "@/lib/seo/site";
-import { collapseSeries, groupByDay } from "@/lib/explore";
+import { collapseSeries, feedDayOf, groupByDay } from "@/lib/explore";
+import { collapsePrograms } from "@/lib/programs";
+import { ProgramsRow } from "./ProgramsRow";
 import { cardBlurb, cardMeta, cardVisual, imageAlt, seriesMeta } from "./derive";
 import type { Thing } from "@/lib/things";
 
@@ -44,7 +46,22 @@ export function LeadDayRail({ items }: { items: Thing[] }) {
               <div className="sbd-dayhead__rule" aria-hidden="true" />
             </div>
             <div className="sbd-daygroup__list">
-              {dayItems.map((t, i) => (
+              {/* Rebuild Wave 2 (D4): the day's library and class programs fold
+                  into one row that opens on tap. */}
+              {collapsePrograms(dayItems, feedDayOf).map((row, i) => {
+                if (row.kind === "programs") {
+                  return (
+                    <div
+                      key={`programs-${row.dayKey}`}
+                      className="sbd-reveal"
+                      style={{ transitionDelay: `${Math.min(i, 5) * 60}ms` }}
+                    >
+                      <ProgramsRow items={row.items} groupOf={(id) => byLeadId.get(id)} />
+                    </div>
+                  );
+                }
+                const t = row.thing;
+                return (
                 <div
                   key={t.id}
                   className="sbd-reveal"
@@ -67,7 +84,8 @@ export function LeadDayRail({ items }: { items: Thing[] }) {
                     visual={cardVisual(t)}
                   />
                 </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         );

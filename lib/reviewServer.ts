@@ -79,7 +79,7 @@ export interface CockpitData {
 // thing_edits overlay embed so both build identical QueueRows.
 export const THINGS_SELECT =
   `id, type, title, blurb, blurb_long, happening_category, happening_tier, neighborhood,
-   nearby_zone, address, price_band, free, is_21_plus, hero_eligible, editorial_weight, starts_at, source,
+   nearby_zone, address, price_band, free, is_21_plus, hero_eligible, editorial_weight, starts_at, all_day, ends_at, source,
    photo_url, photo_source, photo_options, last_confirmed, data_confidence, source_count, activities,
    thing_tags ( tag ),
    recurring_schedules ( day_of_week, start_time, end_time, frequency, label )`;
@@ -154,7 +154,7 @@ function mapThingRow(t: ThingRaw, sourceByKey: Map<string, SourceMeta> = new Map
     photo_source: (t.photo_source as string) ?? "placeholder",
     photo_options: dropRetiredPhotoOptions((t.photo_options as PhotoOption[]) ?? []),
     tags,
-    when: whenString(tier, (t.starts_at as string) ?? null, scheds),
+    when: whenString(tier, (t.starts_at as string) ?? null, scheds, { all_day: t.all_day as boolean | null, ends_at: (t.ends_at as string) ?? null }),
     chip: chipFor(tier, (t.starts_at as string) ?? null),
     data_confidence: dataConfidence,
     confidence_reasons: reasons,

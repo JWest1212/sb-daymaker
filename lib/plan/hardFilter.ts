@@ -67,7 +67,8 @@ export function violationReason(t: Thing, ctx: HardFilterContext): string | null
 
   // --- Open-hours validity (only when we KNOW the hours). ---
   //     Dated event: its start must land in the block window and on the date.
-  if (t.starts_at) {
+  //     Rebuild Wave 2 (D2): an all-day row has no clock time, so no block rule.
+  if (t.starts_at && !t.all_day) {
     const [lo, hi] = blockHourRange(block);
     const h = Number(
       new Intl.DateTimeFormat("en-US", {
@@ -79,7 +80,7 @@ export function violationReason(t: Thing, ctx: HardFilterContext): string | null
     // Event on a different calendar day than the plan is out (dated events are
     // date-specific); rankCandidates already enforces same-day, we re-guard block.
     if (!(h >= lo && h < hi)) return "event_outside_block";
-  } else {
+  } else if (!t.starts_at) {
     // Recurring event with a known start time: its schedule places it in a block
     // (a 9pm karaoke night is night-only), independent of a mis-enriched
     // time_of_day_fit. No recurring time -> no signal -> not a violation.

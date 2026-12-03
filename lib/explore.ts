@@ -5,6 +5,8 @@ import type { Zone } from "./zones";
 import type { ActivityKey } from "./activities";
 import { sbHour } from "./format/daypart";
 import { hasEnded } from "./poolFilter";
+import { coversSbDay } from "./format/eventTime";
+import { rankScore } from "./quality/rank";
 
 // Elevation v1 · Gate 3 · G3.3, "This weekend" is a first-class horizon alongside
 // Today / Week / Month. Fri 5pm to Sun 11:59pm SB (or from now, if it's already
@@ -61,51 +63,99 @@ function tier2OccursToday(thing: Thing, now: number): boolean {
 
 /** Happenings-first order: Tier 1 (dated) → 2 (recurring/HH) → 3 (evergreen).
  *
- *  W2.1a, the ranker now consumes `editorial_weight` (founder curation), the FIRST
- *  time cascade() reads a curation field. TRUST RULE (schema §A7, wave §0.3): this is
- *  explicitly-permitted founder curation. The sort key must NEVER read `is_featured`
- *  or `sponsor_id`, paid placement can never buy rank here. (A regression test in
- *  explore.test.ts sorts a fixture with those fields set adversarially and asserts the
- *  order is unchanged; keep it green.)
+ *  Rebuild Wave 2, task 8 (D4): one quality score orders every list. The score is
+ *  lib/quality/rank.ts rankScore(): the nightly things.quality_score plus the
+ *  founder's editorial_weight as a small override on top (a row with no stored
+ *  score sits at the middle, 0.5, so an unscored pool orders exactly as before).
+ *
+ *  TRUST RULE (schema §A7, wave §0.3): this reads tier, starts_at, quality_score
+ *  and editorial_weight only. The sort key must NEVER read `is_featured` or
+ *  `sponsor_id`, paid placement can never buy rank here. (A regression test in
+ *  explore.test.ts sorts a fixture with those fields set adversarially and asserts
+ *  the order is unchanged; keep it green.)
  *
  *  Per-tier deterministic key (no AI, no randomness):
- *   • All tiers: `editorial_weight < 0` sinks to the BOTTOM of its tier section, *     downweighted, never hidden (still visible + findable).
- *   • Tier-1, non-negative: starts_at asc (soonest-first legibility) → editorial_weight
- *     desc (same-start ties break toward founder-boosted) → stable input order.
- *   • Tier-2/3, non-negative: editorial_weight desc → stable input order (DB/alpha). */
+ *   • Tier-1: the SB day of starts_at ascending (a list by time stays in day
+ *     order), then inside a day: `editorial_weight < 0` sinks to the bottom of the
+ *     day (downweighted, never hidden), score descending, starts_at ascending,
+ *     stable input order.
+ *   • Tier-2/3: `editorial_weight < 0` sinks to the bottom of the tier, then
+ *     score descending, then stable input order. */
 export function cascade(things: Thing[]): Thing[] {
   return things
-    .map((t, i) => [t, i] as const)
-    .sort(([a, ia], [b, ib]) => {
-      if (a.happening_tier !== b.happening_tier)
-        return a.happening_tier - b.happening_tier;
-
-      // Negatives sink within their tier section (both negative → keep relative order).
-      const aNeg = a.editorial_weight < 0;
-      const bNeg = b.editorial_weight < 0;
-      if (aNeg !== bNeg) return aNeg ? 1 : -1;
-
-      if (a.happening_tier === 1) {
-        if (a.starts_at && b.starts_at && a.starts_at !== b.starts_at)
-          return a.starts_at.localeCompare(b.starts_at);
-        if (a.editorial_weight !== b.editorial_weight)
-          return b.editorial_weight - a.editorial_weight; // secondary tie-break
-      } else if (a.editorial_weight !== b.editorial_weight) {
-        return b.editorial_weight - a.editorial_weight; // Tier-2/3 primary
+    .map((t, i) => ({
+      t,
+      i,
+      day: t.happening_tier === 1 && t.starts_at ? dayKeyOf(t.starts_at) : "",
+      score: rankScore(t),
+    }))
+    .sort((a, b) => {
+      if (a.t.happening_tier !== b.t.happening_tier) return a.t.happening_tier - b.t.happening_tier;
+      if (a.t.happening_tier === 1 && a.day !== b.day) {
+        // An undated Tier-1 row (no start) sorts after every dated one.
+        if (!a.day) return 1;
+        if (!b.day) return -1;
+        return a.day.localeCompare(b.day);
       }
 
-      return ia - ib; // stable input order
+      // Negatives sink within their day (Tier-1) or tier section (Tier-2/3).
+      const aNeg = a.t.editorial_weight < 0;
+      const bNeg = b.t.editorial_weight < 0;
+      if (aNeg !== bNeg) return aNeg ? 1 : -1;
+
+      if (a.score !== b.score) return b.score - a.score;
+
+      if (a.t.happening_tier === 1 && a.t.starts_at && b.t.starts_at && a.t.starts_at !== b.t.starts_at)
+        return a.t.starts_at.localeCompare(b.t.starts_at);
+
+      return a.i - b.i; // stable input order
     })
-    .map(([t]) => t);
+    .map(({ t }) => t);
+}
+
+/** The SB calendar day of an ISO instant, "YYYY-MM-DD" ("" when unparseable). */
+function dayKeyOf(iso: string): string {
+  const ms = new Date(iso).getTime();
+  return Number.isNaN(ms) ? "" : sbDay(ms);
+}
+
+/** Rebuild Wave 2, task 8. A dated list in time order across days and score
+ *  order inside a day: what Month uses in place of plain soonest-first. Undated
+ *  rows go last, in input order. */
+export function byDayThenScore<T extends Thing>(items: T[]): T[] {
+  return items
+    .map((t, i) => ({ t, i, day: t.starts_at ? dayKeyOf(t.starts_at) : "", score: rankScore(t) }))
+    .sort((a, b) => {
+      if (a.day !== b.day) {
+        if (!a.day) return 1;
+        if (!b.day) return -1;
+        return a.day.localeCompare(b.day);
+      }
+      const aNeg = a.t.editorial_weight < 0;
+      const bNeg = b.t.editorial_weight < 0;
+      if (aNeg !== bNeg) return aNeg ? 1 : -1;
+      if (a.score !== b.score) return b.score - a.score;
+      if (a.t.starts_at && b.t.starts_at && a.t.starts_at !== b.t.starts_at) return a.t.starts_at.localeCompare(b.t.starts_at);
+      return a.i - b.i;
+    })
+    .map(({ t }) => t);
+}
+
+/** The SB day a feed row belongs to, for folding a day's programs into one row
+ *  (lib/programs.ts collapsePrograms). Undated rows never fold. */
+export function feedDayOf(t: Pick<Thing, "starts_at">): string | null {
+  return t.starts_at ? dayKeyOf(t.starts_at) || null : null;
 }
 
 /** W2.1a, the auto-hero pick, shared verbatim by BOTH the public ExploreClient hero
  *  memo and heroServer.ts's projected "Auto" rail so the two can never diverge. Pure,
- *  deterministic, sponsor-blind (reads only tier / starts_at / editorial_weight).
+ *  deterministic, sponsor-blind (reads only tier / starts_at / editorial_weight /
+ *  quality_score).
  *
  *  Rule: among Tier-1 items occurring TODAY (their SB starts_at day === sbTodayKey)
- *  with `editorial_weight > 0`, pick the highest weight; ties break to the soonest
- *  starts_at. If none qualify, fall back to `ordered[0]` (the pre-W2.1 behavior).
+ *  with `editorial_weight > 0`, pick the highest rank score (Wave 2: the quality
+ *  score plus the weight); ties break to the soonest starts_at. The fallback chain
+ *  below (R1 W2.4) uses the same rank score.
  *  `ordered` must already be cascade()-sorted. */
 /** R1 W2.4. How far past its start a dated event can still be the day's pick.
  *  A show that began two hours ago is not a recommendation for tonight. */
@@ -131,6 +181,9 @@ export function isPickable(t: Thing, nowMs: number): boolean {
   if (t.starts_at != null) {
     const startMs = new Date(t.starts_at).getTime();
     if (Number.isNaN(startMs)) return false;
+    // Rebuild Wave 2 (D2). An all-day row's midnight start is not a real start,
+    // so it stays pickable until its last day is over.
+    if (t.all_day) return !hasEnded({ starts_at: t.starts_at, ends_at: t.ends_at ?? null }, nowMs);
     if (startMs < nowMs - PICK_GRACE_MINUTES * 60_000) return false;
   }
   return true;
@@ -157,7 +210,8 @@ export function isPickable(t: Thing, nowMs: number): boolean {
 export function pickAutoHero(ordered: Thing[], sbTodayKey: string, nowMs: number = Date.now()): Thing | null {
   const pickable = ordered.filter((t) => isPickable(t, nowMs));
   const today = (t: Thing) =>
-    t.starts_at != null && sbDay(new Date(t.starts_at).getTime()) === sbTodayKey;
+    t.starts_at != null &&
+    (t.all_day ? coversSbDay(t, sbTodayKey) : sbDay(new Date(t.starts_at).getTime()) === sbTodayKey);
 
   const tier1Today = pickable.filter((t) => t.happening_tier === 1 && today(t));
 
@@ -176,12 +230,13 @@ export function pickAutoHero(ordered: Thing[], sbTodayKey: string, nowMs: number
   return null;
 }
 
-/** Highest editorial weight, then soonest start. */
+/** Highest rank score (the quality score plus the founder's editorial weight,
+ *  lib/quality/rank.ts), then soonest start. Rebuild Wave 2, task 8. */
 function bestOf(rows: Thing[]): Thing {
   return rows.reduce((best, t) => {
-    if (t.editorial_weight !== best.editorial_weight) {
-      return t.editorial_weight > best.editorial_weight ? t : best;
-    }
+    const ts = rankScore(t);
+    const bs = rankScore(best);
+    if (ts !== bs) return ts > bs ? t : best;
     return (t.starts_at ?? "") < (best.starts_at ?? "") ? t : best;
   });
 }
@@ -242,6 +297,19 @@ export function withinHorizon(
   // still on. The pool's one-day grace (lib/poolFilter.ts) only keeps it
   // reachable by link, where the detail page says it already happened.
   if (hasEnded({ starts_at: thing.starts_at, ends_at: thing.ends_at ?? null }, now)) return false;
+  // Rebuild Wave 2 (D2). An all-day row is on every day of its range, so a
+  // weekend festival that began Saturday is still in Sunday's Today list, and
+  // its midnight start never reads as "already started".
+  if (thing.all_day) {
+    if (horizon === "today") return coversSbDay(thing, sbDay(now));
+    if (horizon === "tomorrow") return coversSbDay(thing, tomorrowKey(now));
+    if (horizon === "weekend" || horizon === "next_weekend") {
+      const { fri, sat, sun } = horizon === "weekend" ? weekendKeys(now) : nextWeekendKeys(now);
+      return [fri, sat, sun].some((k) => coversSbDay(thing, k));
+    }
+    const ahead = (new Date(thing.starts_at).getTime() - now) / 86_400_000;
+    return horizon === "week" ? ahead < 7 : ahead < 31;
+  }
   const start = new Date(thing.starts_at).getTime();
   const todayKey = sbDay(now);
   const startKey = sbDay(start);

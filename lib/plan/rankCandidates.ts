@@ -4,6 +4,7 @@
 import { BLOCK_TO_TOD } from "./types";
 import type { Block, PlanAnswers, Tod } from "./types";
 import type { Thing } from "@/lib/things";
+import { coversSbDay } from "@/lib/format/eventTime";
 
 // ---- Time helpers -----------------------------------------------------------
 
@@ -104,6 +105,9 @@ export function rankCandidates(
       if (block === "morning" && (t.tags as string[]).includes("nightlife")) return false;
       // Dated items: must be on the chosen date AND within the block window.
       if (t.starts_at) {
+        // Rebuild Wave 2 (D2). An all-day row fits any block on any day of its
+        // range: its midnight start is not a time, so it is not a morning stop.
+        if (t.all_day) return coversSbDay(t, answers.dateISO);
         return sameDay(t.starts_at, answers.dateISO) && inBlockWindow(t.starts_at, block);
       }
       // Recurring events with a known start time must fall in this block's window

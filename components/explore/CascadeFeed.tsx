@@ -10,11 +10,13 @@ import { ListCard, PickCard, EmptyState, SBIcon } from "@/components/ui";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import type { Thing } from "@/lib/things";
 import type { Weather } from "@/lib/weather";
-import { collapseSeries, type Horizon } from "@/lib/explore";
+import { collapseSeries, feedDayOf, type Horizon } from "@/lib/explore";
+import { collapsePrograms } from "@/lib/programs";
 import { dedupeFeedVenuePhotos, type PoolPhoto } from "@/lib/venuePool";
 import { cardBlurb, cardFacts, cardPlace, cardVisual, heroEyebrow, heroTime, isGrayDay, recurringWhen, imageAlt, cardMeta, seriesMeta } from "./derive";
 import { RockGrid } from "./RockTile";
 import { LeadDayRail } from "./LeadDayRail";
+import { ProgramsRow } from "./ProgramsRow";
 
 // Section heading per horizon. 2026-09-22 (Jim): plain "Today" and its siblings.
 // Today keeps events from earlier in the day on purpose; "Happening" implied
@@ -139,9 +141,21 @@ function TodayLead({ tier1 }: { tier1: Thing[] }) {
   // R1 W6.4 (D6): one card per series, with the cadence and next date on the
   // meta line, instead of the same weekly thing repeated down the feed.
   const groups = collapseSeries(tier1);
+  const byLeadId = new Map(groups.map((g) => [g.lead.id, g]));
+  // Rebuild Wave 2 (D4): the day's library and class programs fold into one row.
+  const rows = collapsePrograms(groups.map((g) => g.lead), feedDayOf);
   return (
     <div className="sbd-feed-section__list">
-      {groups.map((g, i) => (
+      {rows.map((row, i) => {
+        if (row.kind === "programs") {
+          return (
+            <div key={`programs-${row.dayKey}`} className="sbd-reveal" style={{ transitionDelay: `${Math.min(i, 5) * 60}ms` }}>
+              <ProgramsRow items={row.items} groupOf={(id) => byLeadId.get(id)} />
+            </div>
+          );
+        }
+        const g = byLeadId.get(row.thing.id)!;
+        return (
         <div
           key={g.lead.id}
           className="sbd-reveal"
@@ -164,7 +178,8 @@ function TodayLead({ tier1 }: { tier1: Thing[] }) {
             visual={cardVisual(g.lead)}
           />
         </div>
-      ))}
+        );
+      })}
     </div>
   );
 }

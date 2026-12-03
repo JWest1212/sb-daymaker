@@ -5,6 +5,7 @@
 // keep next/headers + service-role code in lib/reviewServer.ts.
 
 import { isGreenChip } from "../ingest/publishGate";
+import { allDayCardWhen } from "./format/eventTime";
 
 export type ChipKind = "green" | "amber" | "evergreen";
 
@@ -244,7 +245,15 @@ export function confidenceTier(score: number): ConfidenceTier {
 }
 
 /** The mono "when" string: dated start, recurring cadence, or evergreen. */
-export function whenString(tier: number, starts_at: string | null, scheds: Sched[]): string {
+export function whenString(
+  tier: number,
+  starts_at: string | null,
+  scheds: Sched[],
+  /** Rebuild Wave 2 (D2). An all-day row says "All day Sat" or "Sat to Sun",
+   *  never a midnight clock time. Omitted by callers that predate the column. */
+  allDay?: { all_day?: boolean | null; ends_at?: string | null },
+): string {
+  if (starts_at && allDay?.all_day) return allDayCardWhen(starts_at, allDay.ends_at ?? null);
   if (starts_at) return sbWhen(starts_at);
   if (tier === 3) return "Evergreen · open daily";
   const s = scheds[0];

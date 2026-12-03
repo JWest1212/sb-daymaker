@@ -35,6 +35,8 @@ export interface ThingRow {
   neighborhood: string | null;
   starts_at: string | null;
   ends_at?: string | null;
+  /** Rebuild Wave 2 (D2). A stated date with no clock time. */
+  all_day?: boolean | null;
   happening_tier: number;
   photo_attribution: string | null;
   recurring_schedules: {
@@ -59,7 +61,7 @@ interface PickRow {
 
 const PICK_SELECT = `slot, position, thing_id, override_title, override_blurb, override_when,
   override_neighborhood, override_local_note, override_image_url, cached_image_url,
-  things ( title, slug, blurb, blurb_long, local_note, reason_to_go, neighborhood, starts_at, ends_at, happening_tier,
+  things ( title, slug, blurb, blurb_long, local_note, reason_to_go, neighborhood, starts_at, ends_at, all_day, happening_tier,
     photo_attribution, recurring_schedules ( day_of_week, label, start_time, end_time, frequency ) )`;
 
 /** Noon-UTC anchor for a "YYYY-MM-DD" key (same convention as window.ts /
@@ -97,7 +99,7 @@ function toRenderPick(row: PickRow, siteUrl: string): RenderPick {
     thingId: row.thing_id,
     title: row.override_title ?? t.title,
     blurb: row.override_blurb ?? blurbSourceFor(row.slot, t),
-    when: row.override_when ?? whenString(t.happening_tier, t.starts_at, t.recurring_schedules ?? []),
+    when: row.override_when ?? whenString(t.happening_tier, t.starts_at, t.recurring_schedules ?? [], t),
     neighborhood: row.override_neighborhood ?? (t.neighborhood ? titleCaseNeighborhood(t.neighborhood) : null),
     localNote: row.override_local_note ?? t.local_note,
     imageUrl: row.override_image_url ?? row.cached_image_url,

@@ -16,13 +16,19 @@ import Anthropic from '@anthropic-ai/sdk';
 
 const MODEL = 'claude-haiku-4-5';
 
-// Keeps the AI payload small and cheap (spec 25 §2 step 3 / §3).
-const MAX_TEXT_CHARS = 6_000;
+// Keeps the AI payload bounded (spec 25 §2 step 3 / §3). Rebuild Wave 2 raised
+// it from 6,000: listing pages were cut off after their first dozen events.
+// About 5,000 input tokens at most, a fraction of a cent per page.
+export const MAX_TEXT_CHARS = 20_000;
 
 export interface ExtractedEvent {
   title: string;
   start_date?: string;
   start_time?: string;
+  /** Rebuild Wave 2 (D3): the page's own words for the date and the time,
+   *  copied exactly, so ingest/verify.ts can check them in code. */
+  date_text?: string;
+  time_text?: string;
   end?: string;
   venue?: string;
   address?: string;
@@ -61,9 +67,22 @@ omit it rather than guessing at it. A page describing a single recurring or ongo
 with no specific date (e.g. "open mic every Thursday") may still be returned with start_date
 omitted.
 
+For every event with a start_date, set date_text to the exact words on the page that state
+that date, copied character for character (for example "Saturday, December 12" or "12/12").
+For every event with a start_time, set time_text the same way (for example "7:30 PM" or
+"Doors 6:30 / Show 7:30"). Never reword, reformat or combine them; if you cannot point to
+the exact words, omit start_date or start_time instead. If the page states a date but no
+clock time, give start_date and date_text and omit start_time: never guess a time. For an
+event that runs over several days, set end to its last day as YYYY-MM-DD.
+
 Mark confidence "high" only when the date, time, and venue are stated plainly and
 unambiguously. Mark confidence "low" whenever any of those was ambiguous, partial, relative
 ("next Friday" without a stated date), or you are not fully sure you read it correctly.
+
+Return only events that take place on the Santa Barbara South Coast: Santa Barbara, Goleta,
+Isla Vista, Hope Ranch, Montecito, Summerland and Carpinteria. Leave out events the page
+places anywhere else (for example Ventura, Ojai, Oxnard, Camarillo, Solvang, Santa Ynez,
+Lompoc, Santa Maria or Los Angeles) and events that are online only.
 
 If the page has no events at all (e.g. it's a homepage, an about page, or a menu), call the
 tool with an empty events array.
@@ -87,6 +106,8 @@ export const extractTool: Anthropic.Tool = {
             title: { type: 'string' },
             start_date: { type: 'string', description: 'ISO 8601 date (YYYY-MM-DD) if a specific date is stated' },
             start_time: { type: 'string', description: '24h HH:MM local time if stated' },
+            date_text: { type: 'string', description: 'the exact words on the page that state start_date, copied character for character' },
+            time_text: { type: 'string', description: 'the exact words on the page that state start_time, copied character for character' },
             end: { type: 'string', description: 'ISO date or date+time if an explicit end is stated' },
             venue: { type: 'string' },
             address: { type: 'string' },

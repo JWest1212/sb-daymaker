@@ -18,6 +18,8 @@ interface ThingRow {
   title: string;
   happening_tier: number;
   starts_at: string | null;
+  all_day?: boolean | null;
+  ends_at?: string | null;
   nearby_zone: string | null;
   thing_tags: { tag: string }[] | null;
   recurring_schedules: {
@@ -30,7 +32,7 @@ interface ThingRow {
 }
 
 const SELECT =
-  `id, title, happening_tier, starts_at, nearby_zone,
+  `id, title, happening_tier, starts_at, all_day, ends_at, nearby_zone,
    thing_tags ( tag ),
    recurring_schedules ( day_of_week, start_time, end_time, frequency, label )`;
 
@@ -104,7 +106,7 @@ export async function loadCoverageCell(
     if (occurrences <= 0) continue;
     items.push({
       id: t.id, title: t.title, tier,
-      when: whenString(tier, t.starts_at, t.recurring_schedules ?? []),
+      when: whenString(tier, t.starts_at, t.recurring_schedules ?? [], t),
       occurrences,
     });
   }

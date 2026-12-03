@@ -113,3 +113,58 @@ describe('modes: pickMode', () => {
     expect(pickMode({ ENRICH_BACKFILL: '1', IMAGE_BACKFILL: '1' })).toBe(enrichOnly);
   });
 });
+
+// Rebuild Wave 2, task 1 (C3, C8, C9): no review queue, publish or drop.
+describe('check: the Wave 2 publish rule', () => {
+  const base: RawCandidate = {
+    source: 'site.example', sourceUrl: 'https://site.example/events', title: 'Brass Night',
+    address: '100 State St, Santa Barbara, CA', tier: 1, category: 'live_music', type: 'event',
+    startISO: '2099-12-12T19:30:00-08:00', startStrategy: 'ai_extracted',
+  };
+
+  it('publishes an AI-read event the code check verified', () => {
+    const { gated, tally } = checkSource('site.example', [{ ...base, verification: { method: 'code' } }], FALLBACK_VENUES, 'generic');
+    expect(gated).toHaveLength(1);
+    expect(gated[0].cand).toMatchObject({ status: 'published', verify_method: 'code' });
+    expect(tally.verified).toBe(1);
+  });
+
+  it('never publishes an AI-read time that is not on the page on the code check alone', () => {
+    const { gated, drops, tally } = checkSource('site.example', [{ ...base }], FALLBACK_VENUES, 'generic');
+    expect(gated).toHaveLength(0);
+    expect(drops[0].reason).toBe('unverified');
+    expect(tally.dropReasons).toEqual({ unverified: 1 });
+  });
+
+  it('drops a failed second check with its reason and counts the second check', () => {
+    const r = { ...base, verification: { method: 'failed' as const, secondChecked: true, detail: 'time_not_on_page; second check: date not confirmed' } };
+    const { drops, tally } = checkSource('site.example', [r], FALLBACK_VENUES, 'generic');
+    expect(drops[0]).toMatchObject({ reason: 'unverified', detail: r.verification.detail });
+    expect(tally).toMatchObject({ secondChecked: 1, secondPassed: 0 });
+  });
+
+  it('publishes a second-check pass and counts it', () => {
+    const r = { ...base, verification: { method: 'second_check' as const, secondChecked: true } };
+    const { gated, tally } = checkSource('site.example', [r], FALLBACK_VENUES, 'generic');
+    expect(gated[0].cand.verify_method).toBe('second_check');
+    expect(tally).toMatchObject({ verified: 1, secondChecked: 1, secondPassed: 1 });
+  });
+
+  it('publishes a recurring rhythm from a trusted structured source straight away (C8)', () => {
+    const rhythm: RawCandidate = {
+      ...base, source: 'nightlifeRhythms', tier: 2, startISO: undefined, startStrategy: 'none',
+      recurring: [{ day_of_week: 4, start_time: '21:00', frequency: 'weekly' }],
+    } as RawCandidate;
+    const { gated } = checkSource('nightlifeRhythms', [rhythm], FALLBACK_VENUES, 'structured');
+    expect(gated[0].cand).toMatchObject({ status: 'published', tier: 2, verify_method: 'source' });
+  });
+
+  it('a public suggestion never publishes without verification (C9)', () => {
+    const sub: RawCandidate = { ...base, source: 'submission', sourceUrl: 'submission:1', startStrategy: 'server_detail' };
+    expect(checkSource('submission', [sub], FALLBACK_VENUES, 'structured').drops[0].reason).toBe('unverifiable_submission');
+    const verified = { ...sub, verification: { method: 'code' as const } };
+    expect(checkSource('submission', [verified], FALLBACK_VENUES, 'structured').gated).toHaveLength(1);
+    const place: RawCandidate = { ...sub, tier: 3, type: 'place', startISO: undefined, startStrategy: 'none', reasonToGo: 'Good tacos', verification: { method: 'code' } };
+    expect(checkSource('submission', [place], FALLBACK_VENUES, 'structured').drops[0].reason).toBe('not_trusted');
+  });
+});

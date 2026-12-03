@@ -1,5 +1,8 @@
 // ingest/land.ts
 //
+// Rebuild Wave 2 (C3): candidates land as status='published' (the check step
+// already dropped everything no publish rule covers); there is no review
+// queue. Historically:
 // Land gated+deduped candidates as status='needs_review' (Doc 11 §8), idempotently
 // (upsert on id, ignore duplicates = the seed's "on conflict do nothing"), and write
 // the per-run bookkeeping (source_runs) + the drop log (ingest_drops) so the digest
@@ -66,7 +69,7 @@ function toThingRow(c: Candidate, dictionary: VenueDictEntry[] = []): Record<str
   return {
     id: c.id,
     type: c.type,
-    status: 'needs_review',
+    status: c.status,
     // G0.9 write-time sanitizer: strip any em dash from scraped/AI copy before it
     // is written (the Golden Rule's belt; the render guard in mapThing is the
     // suspenders).
@@ -91,6 +94,10 @@ function toThingRow(c: Candidate, dictionary: VenueDictEntry[] = []): Record<str
     time_of_day_fit: c.time_of_day_fit,
     starts_at: c.starts_at,
     ends_at: c.ends_at,
+    // Rebuild Wave 2 (D2, D3). Needs docs/rebuild-dec-2026/ddl/wave-2.sql;
+    // landCandidates drops these two keys if the columns are not there yet.
+    all_day: c.all_day ?? false,
+    verify_method: c.verify_method ?? null,
     buy_url: c.buy_url ?? null,
     place_id: c.place_id ?? null,
     photo_url: c.photo_url ?? null,
@@ -141,6 +148,27 @@ export interface RunRow {
    *  finished at once, and the nightly baselines still count the night. */
   ok?: boolean;
   error?: string;
+  /** Rebuild Wave 2, task 12: the funnel per night and source. `fetched`
+   *  above is the first stage; `landed` stays the count newly written. */
+  verified?: number;
+  second_checked?: number;
+  second_passed?: number;
+  duplicate?: number;
+  new_count?: number;
+  published?: number;
+  drop_reasons?: Record<string, number>;
+}
+
+/** Rebuild Wave 2: the columns wave-2.sql adds. Until that SQL has run, a
+ *  write naming them fails, so the write is retried without them and landing
+ *  never stops over bookkeeping. */
+type Wave2RunColumn = 'verified' | 'second_checked' | 'second_passed' | 'duplicate_count' | 'new_count' | 'published_count' | 'drop_reasons';
+const WAVE2_THING_COLUMNS = ['all_day', 'verify_method'] as const;
+
+/** True when a PostgREST error says a column is unknown (the SQL not yet run). */
+export function isMissingColumn(err: { message?: string; code?: string } | null | undefined): boolean {
+  if (!err) return false;
+  return err.code === 'PGRST204' || err.code === '42703' || /column .* does not exist|Could not find the .* column/i.test(err.message ?? '');
 }
 
 /** Open a source_runs row; returns its id for finishRun/recordDrops.
@@ -161,36 +189,57 @@ export async function finishRun(
   ok: boolean,
   errorMsg?: string,
 ): Promise<void> {
-  await sb
-    .from('source_runs')
-    .update({
-      finished_at: new Date().toISOString(),
-      fetched: run.fetched,
-      qualified: run.qualified,
-      dropped: run.dropped,
-      landed: run.landed,
-      ai_cost_usd: run.ai_cost_usd ?? 0,
-      ok,
-      error: errorMsg ?? null,
-    })
-    .eq('id', run.id);
+  const base = {
+    finished_at: new Date().toISOString(),
+    fetched: run.fetched,
+    qualified: run.qualified,
+    dropped: run.dropped,
+    landed: run.landed,
+    ai_cost_usd: run.ai_cost_usd ?? 0,
+    ok,
+    error: errorMsg ?? null,
+  };
+  const funnel = {
+    verified: run.verified ?? 0,
+    second_checked: run.second_checked ?? 0,
+    second_passed: run.second_passed ?? 0,
+    duplicate_count: run.duplicate ?? 0,
+    new_count: run.new_count ?? 0,
+    published_count: run.published ?? 0,
+    drop_reasons: run.drop_reasons ?? {},
+  } satisfies Record<Wave2RunColumn, unknown>;
+  const { error } = await sb.from('source_runs').update({ ...base, ...funnel }).eq('id', run.id);
+  if (isMissingColumn(error)) await sb.from('source_runs').update(base).eq('id', run.id);
 }
 
-/** Insert needs_review rows, ignoring id conflicts. Returns the count NEWLY landed. */
-export async function landCandidates(sb: SupabaseClient, cands: Candidate[]): Promise<number> {
-  if (!cands.length) return 0;
+/** Insert rows (published, Rebuild Wave 2), ignoring id conflicts. Returns
+ *  the ids NEWLY landed, so the funnel can credit each to its source.
+ *
+ *  If wave-2.sql has not run yet, the write is retried without the two new
+ *  columns, and all-day candidates are held back that night (written without
+ *  all_day they would read as starting at midnight). */
+export async function landCandidates(sb: SupabaseClient, cands: Candidate[]): Promise<string[]> {
+  if (!cands.length) return [];
   const { data: dictRows, error: dictErr } = await sb
     .from('venue_neighborhoods')
     .select('name, name_norm, neighborhood, place_id, aliases');
   if (dictErr) throw new Error(`landCandidates dictionary read: ${dictErr.message}`);
   const dictionary = (dictRows ?? []) as unknown as VenueDictEntry[];
 
-  const { data, error } = await sb
+  const rows = cands.map((c) => toThingRow(c, dictionary));
+  let { data, error } = await sb
     .from('things')
-    .upsert(cands.map((c) => toThingRow(c, dictionary)), { onConflict: 'id', ignoreDuplicates: true })
+    .upsert(rows, { onConflict: 'id', ignoreDuplicates: true })
     .select('id');
+  if (isMissingColumn(error)) {
+    console.log('  land                 wave-2.sql not run yet: landing without all_day/verify_method, all-day events held back');
+    const older = rows
+      .filter((r) => !r.all_day)
+      .map((r) => Object.fromEntries(Object.entries(r).filter(([k]) => !(WAVE2_THING_COLUMNS as readonly string[]).includes(k))));
+    ({ data, error } = await sb.from('things').upsert(older, { onConflict: 'id', ignoreDuplicates: true }).select('id'));
+  }
   if (error) throw new Error(`landCandidates: ${error.message}`);
-  return data?.length ?? 0;
+  return (data ?? []).map((r) => r.id as string);
 }
 
 /** Insert AI-proposed occasion tags for kept candidates (tag_source='ai'),

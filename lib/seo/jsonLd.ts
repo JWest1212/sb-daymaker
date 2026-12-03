@@ -7,6 +7,7 @@
 // emitted JSON never carries empty/nullish fields.
 
 import { absoluteUrl } from "./site";
+import { allDayDateBounds } from "../format/eventTime";
 
 export interface JsonLdThing {
   id: string;
@@ -29,6 +30,13 @@ export interface JsonLdThing {
   photo_url: string | null;
   photo_source: string | null;
   hours: { dow: number; open: string; close: string }[] | null;
+  /** Rebuild Wave 2 (R06). The venue, the Event's location name. Optional so
+   *  older callers and fixtures still type-check. */
+  venue_name?: string | null;
+  /** Rebuild Wave 2 (R06). Written price, e.g. "$15 to $25" or "Free". */
+  price_note?: string | null;
+  /** Rebuild Wave 2 (D2). A stated date with no clock time. */
+  all_day?: boolean | null;
 }
 
 type Json = Record<string, unknown>;
@@ -63,9 +71,12 @@ function firstSegment(address: string | null): string | undefined {
 /** schema.org PostalAddress from the single stored address string. */
 function postalAddress(t: JsonLdThing): Json | undefined {
   if (!t.address) return undefined;
+  // Rebuild Wave 2 (R06). "Lobero Theatre, 33 E. Canon Perdido St, ..." puts
+  // the venue first; the street is the first part that starts with a number.
+  const street = t.address.split(",").map((p) => p.trim()).find((p) => /^\d/.test(p));
   return {
     "@type": "PostalAddress",
-    streetAddress: firstSegment(t.address),
+    streetAddress: street ?? firstSegment(t.address),
     addressLocality: "Santa Barbara",
     addressRegion: "CA",
     addressCountry: "US",
@@ -74,33 +85,65 @@ function postalAddress(t: JsonLdThing): Json | undefined {
 
 const DOW = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
+/** Rebuild Wave 2 (R06). The photo sources that are our own art, the only
+ *  images an Event's structured data may carry. Google, Wikimedia and venue
+ *  photos are never offered to search as ours. Empty until the Wave 4
+ *  illustrated art set lands; it adds its photo_source value here. */
+export const OWN_ART_PHOTO_SOURCES: ReadonlySet<string> = new Set<string>();
+
+/** Rebuild Wave 2 (R06). The Event's location name: the venue, never a bare
+ *  street address. Falls back to the address's first part only when that part
+ *  is a name ("Lobero Theatre, 33 E. Canon Perdido St"), not a street number. */
+export function eventLocationName(t: Pick<JsonLdThing, "venue_name" | "address">): string | undefined {
+  const venue = t.venue_name?.trim();
+  if (venue) return venue;
+  const first = firstSegment(t.address);
+  if (first && !/^\d/.test(first)) return first;
+  return undefined;
+}
+
+/** Rebuild Wave 2 (R06). The lowest stated price in USD, when known: 0 for a
+ *  free event, else the first dollar amount in the written price ("$15 to $25"
+ *  is 15). Never derived from the coarse $ band, which is not a price. */
+export function knownPrice(t: Pick<JsonLdThing, "free" | "price_note">): string | undefined {
+  if (t.free) return "0";
+  const note = t.price_note?.trim();
+  if (!note) return undefined;
+  if (/^free\b/i.test(note)) return "0";
+  const m = note.match(/\$\s?(\d+(?:\.\d{1,2})?)/);
+  return m ? m[1] : undefined;
+}
+
 /** Event JSON-LD. Required: name, startDate, location. */
 export function eventJsonLd(t: JsonLdThing, canonical: string): Json {
-  const offers = t.buy_url
+  const price = knownPrice(t);
+  const offers = t.buy_url || price != null
     ? {
         "@type": "Offer",
-        url: t.buy_url,
+        url: t.buy_url ?? canonical,
         availability: "https://schema.org/InStock",
-        ...(t.free ? { price: "0", priceCurrency: "USD" } : {}),
+        ...(price != null ? { price, priceCurrency: "USD" } : {}),
       }
-    : t.free
-      ? { "@type": "Offer", url: canonical, price: "0", priceCurrency: "USD", availability: "https://schema.org/InStock" }
-      : undefined;
+    : undefined;
+
+  // D2. An all-day event carries date-only bounds: a midnight clock time
+  // would claim a start nobody stated.
+  const days = allDayDateBounds(t);
 
   return prune({
     "@context": "https://schema.org",
     "@type": "Event",
     name: t.title,
-    startDate: t.starts_at ?? undefined,
-    endDate: t.ends_at ?? undefined,
+    startDate: days ? days.start : t.starts_at ?? undefined,
+    endDate: days ? days.end : t.ends_at ?? undefined,
     eventStatus: "https://schema.org/EventScheduled",
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
     description: description(t),
-    image: t.photo_url ? [t.photo_url] : undefined,
+    image: t.photo_url && t.photo_source && OWN_ART_PHOTO_SOURCES.has(t.photo_source) ? [t.photo_url] : undefined,
     url: canonical,
     location: {
       "@type": "Place",
-      name: firstSegment(t.address) ?? t.neighborhood ?? t.title,
+      name: eventLocationName(t),
       address: postalAddress(t),
     },
     offers,

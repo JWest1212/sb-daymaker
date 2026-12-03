@@ -31,7 +31,7 @@ function rowToForm(r: SourceRow): FormState {
 
 function statusBadgeClass(status: string): string {
   if (status === "active") return "done";
-  if (status === "candidate") return "q";
+  if (status === "candidate" || status === "shadow") return "q";
   if (status === "paused") return "run";
   return "fail"; // retired
 }
@@ -150,7 +150,7 @@ export function SourcesView({ initialSources }: { initialSources: SourceRow[] })
                     {r.status === "active" ? (
                       <button className="btn btn-edit btn-sm" disabled={busyKey === r.key} onClick={() => setStatus(r, "paused")}>Pause</button>
                     ) : r.status !== "retired" ? (
-                      <button className="btn btn-edit btn-sm" disabled={busyKey === r.key} onClick={() => setStatus(r, "active")}>{r.status === "candidate" ? "Activate" : "Resume"}</button>
+                      <button className="btn btn-edit btn-sm" disabled={busyKey === r.key} onClick={() => setStatus(r, "active")}>{r.status === "candidate" || r.status === "shadow" ? "Activate" : "Resume"}</button>
                     ) : null}
                     {r.status !== "retired" ? (
                       <button className="btn btn-edit btn-sm" disabled={busyKey === r.key} onClick={() => setStatus(r, "retired")}>Retire</button>

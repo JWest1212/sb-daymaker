@@ -26,9 +26,14 @@ export interface DraftThing {
   happening_tier: number;
   happening_category: string;
   editorial_weight: number;
+  /** Rebuild Wave 2 (D4). The nightly quality score; null until scored, or when
+   *  the column is not there yet (draft.ts falls back to a select without it). */
+  quality_score?: number | null;
   neighborhood: string | null;
   starts_at: string | null;
   ends_at: string | null;
+  /** Rebuild Wave 2 (D2): a date with no clock time. */
+  all_day?: boolean | null;
   hero_eligible: boolean;
   photo_url: string | null;
   photo_source: string | null;

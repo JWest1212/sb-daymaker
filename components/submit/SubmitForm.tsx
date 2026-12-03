@@ -30,6 +30,7 @@ export function SubmitForm() {
     name: "",
     where: "",
     when: "",
+    link: "",
     price: "",
     caption: "",
     submitterName: "",
@@ -150,6 +151,24 @@ export function SubmitForm() {
             aria-describedby={errorId("when")}
           />
           {problems.when ? <span className="sbd-field__error" id="submit-when-error">{problems.when}</span> : null}
+        </label>
+      ) : null}
+
+      {kind === "event" ? (
+        // Rebuild Wave 2 (C9). A suggestion publishes only once its date is
+        // checked against a real page, so the page is asked for here.
+        <label className="sbd-field">
+          <span className="sbd-field__label">Link to the event page</span>
+          <input
+            className="sbd-field__input"
+            name="link"
+            type="url"
+            inputMode="url"
+            placeholder="https://"
+            value={f.link}
+            onChange={set("link")}
+          />
+          <span className="sbd-field__hint">We check the date and time on this page before anything is published.</span>
         </label>
       ) : null}
 

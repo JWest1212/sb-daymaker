@@ -15,12 +15,17 @@
 // Rebuild Wave 1 (R10): each site it read gets its own run row under its own
 // sources.key, with its own counts and its own AI spend, instead of one
 // 'generic' row lumping every site together.
+//
+// Rebuild Wave 2 (task 7): an AI-read row with status 'shadow' runs side by
+// side with the hand-built reader named in its shadow_of. Its run row is
+// opened here like any site's; ingest/steps/shadow.ts then takes its events
+// out before the check step, so nothing it reads lands.
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { registry } from '../adapters/registry';
 import { getLastGenericRunStats } from '../adapters/generic';
 import type { DateWindow, SourceAdapter } from '../adapters/types';
-import { startRun, finishRun, type RunRow } from '../land';
+import { startRun, finishRun, isMissingColumn, type RunRow } from '../land';
 import type { RawCandidate } from '../../packages/shared/types';
 
 export const GENERIC_ADAPTER_KEY = 'generic';
@@ -32,6 +37,12 @@ export interface SourceConfig {
   statusByKey: Map<string, string>;
   /** sources.label by key, for the nightly report. */
   labelByKey: Map<string, string>;
+  /** sources.lane by key ('structured' | 'generic' | 'render'), for the
+   *  check step's publish rule (Rebuild Wave 2, C3). */
+  laneByKey: Map<string, string>;
+  /** sources.shadow_of by key: the hand-built reader an AI-read row is being
+   *  compared with (Rebuild Wave 2, task 7). Empty before that column exists. */
+  shadowOfByKey: Map<string, string>;
 }
 
 /** Data Arch Redesign 23 Phase 2, sources-as-data: the `sources` table drives
@@ -40,9 +51,16 @@ export interface SourceConfig {
  *  an empty config (every adapter runs; all tie at authority 0) when the
  *  table cannot be read, which keeps DRY_RUN usable with no database. */
 export async function loadSourceConfig(sb: SupabaseClient | null): Promise<SourceConfig> {
-  const empty: SourceConfig = { authorityByKey: new Map(), statusByKey: new Map(), labelByKey: new Map() };
+  const empty: SourceConfig = {
+    authorityByKey: new Map(), statusByKey: new Map(), labelByKey: new Map(), laneByKey: new Map(), shadowOfByKey: new Map(),
+  };
   if (!sb) return empty;
-  const { data, error } = await sb.from('sources').select('key, label, authority, status');
+  const base = 'key, label, authority, status, lane';
+  let { data, error } = await sb.from('sources').select(`${base}, shadow_of`);
+  if (error && isMissingColumn(error)) {
+    // The Wave 2 SQL has not run yet: read without it; nothing is side by side.
+    ({ data, error } = await sb.from('sources').select(base));
+  }
   if (error) {
     console.log(`  [sources] read failed, falling back to no per-source config: ${error.message}`);
     return empty;
@@ -53,6 +71,9 @@ export async function loadSourceConfig(sb: SupabaseClient | null): Promise<Sourc
     cfg.authorityByKey.set(key, Number(r.authority));
     cfg.statusByKey.set(key, String(r.status ?? 'active'));
     if (r.label) cfg.labelByKey.set(key, r.label as string);
+    if (r.lane) cfg.laneByKey.set(key, r.lane as string);
+    const shadowOf = (r as { shadow_of?: string | null }).shadow_of;
+    if (shadowOf) cfg.shadowOfByKey.set(key, shadowOf);
   }
   return cfg;
 }

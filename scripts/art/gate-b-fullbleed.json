@@ -1,0 +1,40 @@
+{
+  "note": "Appendix B style lock plus one proposed sentence (Full-bleed ...) to stop framed results. Gate B decides whether the lock takes it.",
+  "style": "Flat-shaded editorial illustration with a light gouache texture. Limited palette: deep Pacific blue, navy, warm white, sun gold and roof-tile red. Santa Barbara coastal setting. Simple shapes and generous empty space. Subject centered and readable at thumbnail size. Square image. No faces, no text, no lettering, no logos, no borders, no watermark. Full-bleed: the scene fills the entire square edge to edge, with no frame, margin or inset panel.",
+  "lighting": {
+    "day": "late-afternoon light",
+    "night": "after dark, deep navy sky, warm lamplight, a few stars"
+  },
+  "subjects": [
+    {
+      "id": "live-music",
+      "name": "Live music",
+      "prompt": "Live music: an electric guitar leaning on a stool on a small stage, string lights above, a palm visible through a window,"
+    },
+    {
+      "id": "farmers-market",
+      "name": "Farmers market",
+      "prompt": "Farmers market: a striped awning over crates of citrus and avocados on a sunlit street with white walls and red tile roofs,"
+    },
+    {
+      "id": "on-the-water",
+      "name": "On the water",
+      "prompt": "On the water: a small sailboat leaving the harbor with the mountains behind and one pelican in the sky,"
+    },
+    {
+      "id": "wine-tasting",
+      "name": "Wine tasting",
+      "prompt": "Wine tasting: two glasses and a bottle on a patio table with bougainvillea on a white wall,"
+    },
+    {
+      "id": "theater",
+      "name": "Theater",
+      "prompt": "Theater: a red curtain parting on an empty stage with one spotlight,"
+    },
+    {
+      "id": "hike",
+      "name": "Hike",
+      "prompt": "Hike: a dirt trail through chaparral toward a ridge with the ocean beyond,"
+    }
+  ]
+}

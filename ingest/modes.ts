@@ -11,7 +11,7 @@
 //   IMAGE_BACKFILL_PUBLISHED=1   re-resolve published rows' images
 //   IMAGE_BACKFILL_FOOD=1        food and drink rows through direct Google
 //   REPEAT_BACKFILL=1            spread over-repeated photos (REPEAT_THRESHOLD)
-//   CONFIDENCE_GATE_APPLY=1      run the auto-publish gate now
+//   CONFIDENCE_GATE_APPLY=1      publish or hold every row left in needs_review now
 //   RETIRE_DRYRUN=1 / RETIRE_APPLY=1     archive finished events
 //   AREAS_DRYRUN=1 / AREAS_BACKFILL=1    give area-less rows an area
 //   TITLES_DRYRUN=1 / TITLES_BACKFILL=1  clean titles of rows already landed
@@ -31,7 +31,7 @@ import { pickFromPool } from '../lib/venuePool';
 import { assignVisual } from '../lib/visualAssignment';
 import { sbDay } from '../lib/explore';
 import { retirePastEvents, formatRetireReport } from './retire';
-import { applyPublishGate, revalidatePublicSurfaces } from './steps/publish';
+import { resolveLeftovers, revalidatePublicSurfaces } from './steps/publish';
 import type { Candidate, Tod } from '../packages/shared/types';
 
 type Mode = () => Promise<void>;
@@ -553,13 +553,13 @@ async function backfillRepeatImages() {
   console.log(`[repeat-backfill] image_spend google_calls: ${spendBefore} → ${spendAfter} (${spendAfter === spendBefore ? 'unchanged, free tier only' : 'within-cap Google use'})`);
 }
 
-/** One-off CLI entry point (CONFIDENCE_GATE_APPLY=1): run the real gate once,
- *  on demand, outside the nightly schedule, same function the nightly run
- *  calls automatically (runNightlyUpkeep in ingest/steps/publish.ts). */
+/** One-off CLI entry point (CONFIDENCE_GATE_APPLY=1): run the leftover pass
+ *  once, on demand, outside the nightly schedule, the same function the
+ *  nightly run calls (runNightlyUpkeep in ingest/steps/publish.ts). */
 async function runPublishGateOnce() {
   const sb = getDb();
-  const result = await applyPublishGate(sb);
-  console.log(`\n[publish-gate] published ${result.published} · held ${result.held} · left in review ${result.reviewed}\n`);
+  const result = await resolveLeftovers(sb);
+  console.log(`\n[leftovers] published ${result.published} · held ${result.held} · still in review ${result.remaining}\n`);
   // Run on demand outside the nightly, so finish the publish the way the
   // cockpit's approve route does: slugs + redirects, then refresh the site.
   if (result.published) {

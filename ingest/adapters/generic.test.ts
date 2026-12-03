@@ -176,3 +176,68 @@ describe('selectSourcesForRun, the per-run page cap', () => {
     expect(sources).toEqual(copy);
   });
 });
+
+// Rebuild Wave 2, task 1: the code check, then one second check per page.
+import { verifyPageCandidates, allDayFields } from './generic';
+import type { MessagesClient } from '../extract';
+
+describe('verifyPageCandidates', () => {
+  const page = 'Saturday, December 12 · Brass Night · Show 7:30 PM\nSunday, December 13 · Craft Fair';
+  const row = { key: 'hall.example', url: 'https://hall.example/events', category_hints: ['live_music'] };
+  const now = new Date('2026-12-01T12:00:00Z');
+  const events: ExtractedEvent[] = [
+    { title: 'Brass Night', start_date: '2026-12-12', start_time: '19:30', date_text: 'Saturday, December 12', time_text: 'Show 7:30 PM', venue: 'The Hall', confidence: 'high' },
+    { title: 'Craft Fair', start_date: '2026-12-13', date_text: 'Sunday, December 13', venue: 'The Hall', confidence: 'high' },
+    { title: 'Late Show', start_date: '2026-12-12', start_time: '22:00', date_text: 'Saturday, December 12', time_text: '10 PM', venue: 'The Hall', confidence: 'low' },
+  ];
+  const fakeClient = (verdict: object) => {
+    const calls: unknown[] = [];
+    const client: MessagesClient = {
+      messages: {
+        create: async (body) => {
+          calls.push(body);
+          return {
+            content: [{ type: 'tool_use', id: 't', name: 'second_check', input: { verdicts: [{ n: 1, ...verdict }] } }],
+            usage: { input_tokens: 1000, output_tokens: 50 }, stop_reason: 'tool_use',
+          } as never;
+        },
+      },
+    };
+    return { client, calls };
+  };
+
+  it('verifies quoted dates in code, sends only the failure to one second check, and drops it on a fail', async () => {
+    const mapped = events.map((e) => toRawCandidate(e, row, row.url, now));
+    const { calls } = fakeClient({ date_real: true, venue_real: true, duplicate: false });
+    const fail = fakeClient({ date_real: false, venue_real: true, duplicate: false, note: 'no 10 PM on the page' });
+    const stats = await verifyPageCandidates(events, mapped, page, row.url, fail.client);
+    expect(mapped[0].verification).toEqual({ method: 'code' });
+    expect(mapped[1].verification).toEqual({ method: 'code' });
+    expect(mapped[1]).toMatchObject({ allDay: true, startDate: '2026-12-13', startStrategy: 'ai_extracted' });
+    expect(mapped[2].verification?.method).toBe('failed');
+    expect(mapped[2].verification?.detail).toContain('time_not_on_page');
+    expect(fail.calls).toHaveLength(1);
+    expect(stats).toMatchObject({ verified: 2, secondChecked: 1, secondPassed: 0 });
+    expect(calls).toHaveLength(0);
+  });
+
+  it('a second-check pass publishes', async () => {
+    const mapped = events.map((e) => toRawCandidate(e, row, row.url, now));
+    const { client } = fakeClient({ date_real: true, venue_real: true, duplicate: false });
+    const stats = await verifyPageCandidates(events, mapped, page, row.url, client);
+    expect(mapped[2].verification).toEqual({ method: 'second_check', secondChecked: true });
+    expect(stats.secondPassed).toBe(1);
+  });
+
+  it('with no AI key a code-check failure is a fail, never a pass', async () => {
+    const mapped = events.map((e) => toRawCandidate(e, row, row.url, now));
+    await verifyPageCandidates(events, mapped, page, row.url, null);
+    expect(mapped[2].verification?.method).toBe('failed');
+  });
+
+  it('allDayFields: a date with no time is all-day; a stated last day makes a range', () => {
+    expect(allDayFields({ title: 'x', start_date: '2026-12-12', confidence: 'high' })).toEqual({ allDay: true, startDate: '2026-12-12' });
+    expect(allDayFields({ title: 'x', start_date: '2026-12-12', end: '2026-12-13', confidence: 'high' })).toEqual({ allDay: true, startDate: '2026-12-12', endDate: '2026-12-13' });
+    expect(allDayFields({ title: 'x', start_date: '2026-12-12', start_time: '19:00', confidence: 'high' })).toBeNull();
+  });
+});

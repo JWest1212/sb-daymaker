@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { titleDate, type EventTimeFields } from "../format/eventTime";
 
 /**
  * R1 W7.8 (META-001). One way to write a page's metadata.
@@ -45,4 +46,21 @@ export function pageMeta({
     twitter: { card: "summary_large_image", title: og, description },
     ...(noindex ? { robots: { index: false, follow: false } } : {}),
   };
+}
+
+/**
+ * Rebuild Wave 2 (R06). An event page's <title> carries the date and the
+ * venue, e.g. "Jazz Night · Sat, Dec 12 · SOhO · SB Daymaker", so a search
+ * result says when and where before anyone clicks. The venue is the stored
+ * venue name, else the address's first part when that part is a name (not a
+ * street number), else `fallbackPlace` (the area). A part with nothing to say
+ * is dropped, never left as a bare separator.
+ */
+export function eventPageTitle(
+  t: EventTimeFields & { title: string; venue_name?: string | null; address?: string | null },
+  fallbackPlace: string,
+): string {
+  const first = t.address?.split(",")[0]?.trim();
+  const venue = t.venue_name?.trim() || (first && !/^\d/.test(first) ? first : "") || fallbackPlace;
+  return [t.title, titleDate(t), venue].filter(Boolean).join(" · ") + SUFFIX;
 }

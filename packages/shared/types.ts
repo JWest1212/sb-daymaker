@@ -103,14 +103,34 @@ export interface RawCandidate {
   registryCandidate?: true;
   /** Adapter-seeded occasion tags, carried through to proposed_tags at enrich time. */
   occasionTags?: OccasionTag[];
+  /** Rebuild Wave 2 (D2): the source states a date and no clock time. The gate
+   *  stores it as all-day (or a short range). startDate and endDate are SB
+   *  local YYYY-MM-DD. A date-only startISO ("2026-12-12") means the same. */
+  allDay?: boolean;
+  startDate?: string;
+  endDate?: string;
+  /** Rebuild Wave 2 (C3, D3): how an AI-read (or submitted) date was checked
+   *  before this candidate reached the gate. 'failed' never publishes: the
+   *  check step drops it with the detail as the reason. */
+  verification?: CandidateVerification;
   raw?: unknown;                  // original payload, for drop logging / rescue
+}
+
+export interface CandidateVerification {
+  method: 'code' | 'second_check' | 'failed';
+  /** True when the one second AI check looked at it (passed or not). */
+  secondChecked?: boolean;
+  detail?: string;
 }
 
 /** Post-gate row, ready to land. Note start_at is required for T1 by construction. */
 export interface Candidate {
   id: string;                     // uuid5, deterministic
   type: ThingType;
-  status: 'needs_review';
+  /** Rebuild Wave 2 (C3): no review queue. The check step sets 'published'
+   *  for everything that passes; 'needs_review' remains only as the type of
+   *  rows written by older paths (edition drafts, backfill modes). */
+  status: 'needs_review' | 'published';
   title: string;
   tier: Tier;
   happening_category: HappeningCategory;
@@ -121,6 +141,12 @@ export interface Candidate {
   time_of_day_fit: Tod[];
   starts_at: string | null;       // non-null for dated T1; null for recurring T2 / evergreen T3
   ends_at: string | null;
+  /** Rebuild Wave 2 (D2): starts_at is SB-local midnight of the first day and
+   *  ends_at SB-local 23:59 of the last; the page says "All day" or "Sat to Sun". */
+  all_day?: boolean;
+  /** Rebuild Wave 2: 'code', 'second_check' or 'source' (a structured feed or
+   *  a hand-built reader, which needs no date check). Written to things.verify_method. */
+  verify_method?: 'code' | 'second_check' | 'source';
   buy_url?: string;
   source_url: string;             // required
   place_id?: string;
@@ -170,7 +196,19 @@ export type DropReason =
   /** Registry candidate missing a deterministic day+time (§3.2). */
   | 'registry_incomplete_time'
   /** Registry candidate whose rhythm already lives in recurringRegistry.ts (§3.3). */
-  | 'registry_exists';
+  | 'registry_exists'
+  /** Rebuild Wave 2 (C3, D3): failed the code check and the second AI check. */
+  | 'unverified'
+  /** Rebuild Wave 2 (D2): the date (or the last day of a range) has passed. */
+  | 'past_date'
+  /** Rebuild Wave 2 (D2): a date range longer than MAX_ALL_DAY_SPAN_DAYS, an
+   *  exhibition or a season rather than an event. */
+  | 'long_run'
+  /** Rebuild Wave 2 (C3): no publish rule covers it (a recurring rhythm or a
+   *  place from a source that is not trusted for those). */
+  | 'not_trusted'
+  /** Rebuild Wave 2 (C9): a public suggestion with no page to check it against. */
+  | 'unverifiable_submission';
 export interface GateResult {
   ok: boolean;
   candidate?: Candidate;

@@ -23,6 +23,7 @@ import {
 } from '../images';
 import { matchMarqueeVenue } from '../marqueeVenues';
 import { assignVisual } from '../../lib/visualAssignment';
+import { autoAttachVenue, VENUE_AUTO_ATTACH_LINE, type MatchableVenue } from '../../lib/venuePool';
 import type { VenueFallbackEvent } from '../digest';
 import type { Candidate } from '../../packages/shared/types';
 
@@ -93,6 +94,63 @@ export async function matchVenuesByPlaceId(sb: SupabaseClient): Promise<number> 
     if (!venueId) continue;
     const { error } = await sb.from('things').update({ venue_id: venueId }).eq('id', t.id as string);
     if (!error) attached++;
+  }
+  return attached;
+}
+
+/** Rebuild Wave 2, task 9 (C8). The fuzzy half of the nightly venue match: a
+ *  thing whose best venue clears VENUE_AUTO_ATTACH_LINE (name and location
+ *  agree, and no second venue clears it too; see lib/venuePool.ts) attaches by
+ *  itself, with an audit_log row (actor 'rule') naming the venue and the score.
+ *  Below the line the thing stays unmatched, which only costs a missing venue
+ *  link; it still shows in the cockpit's Venues tab. Things the founder marked
+ *  "no venue" (no_venue_ack) are never touched. Run after matchVenuesByPlaceId
+ *  so an exact place_id always wins first. */
+export async function matchVenuesByConfidence(sb: SupabaseClient): Promise<number> {
+  const { data: venues, error: vErr } = await sb
+    .from('venues').select('id, place_id, lat, lng, radius_m, name_patterns').eq('status', 'active');
+  if (vErr) throw new Error(`venue-confidence venues read: ${vErr.message}`);
+  if (!venues?.length) return 0;
+  const matchable: MatchableVenue[] = venues.map((v) => ({
+    id: v.id as string,
+    place_id: (v.place_id as string) ?? null,
+    lat: (v.lat as number) ?? null,
+    lng: (v.lng as number) ?? null,
+    radius_m: (v.radius_m as number) ?? 150,
+    name_patterns: (v.name_patterns as string[]) ?? [],
+  }));
+
+  const { data: things, error: tErr } = await sb
+    .from('things').select('id, title, address, lat, lng, place_id')
+    .is('venue_id', null)
+    .eq('no_venue_ack', false)
+    .in('status', ['published', 'needs_review'])
+    .limit(2000);
+  if (tErr) throw new Error(`venue-confidence things read: ${tErr.message}`);
+
+  let attached = 0;
+  for (const t of things ?? []) {
+    const hit = autoAttachVenue(
+      {
+        title: t.title as string,
+        address: (t.address as string) ?? null,
+        lat: (t.lat as number) ?? null,
+        lng: (t.lng as number) ?? null,
+        place_id: (t.place_id as string) ?? null,
+      },
+      matchable,
+    );
+    if (!hit) continue;
+    // The is(venue_id, null) guard means a founder's attach made since the read
+    // above is never overwritten.
+    const { error } = await sb.from('things').update({ venue_id: hit.venue.id }).eq('id', t.id as string).is('venue_id', null);
+    if (error) { console.log(`  [venue-confidence] attach failed for ${t.id}: ${error.message}`); continue; }
+    attached++;
+    const { error: aErr } = await sb.from('audit_log').insert({
+      entity_type: 'thing', entity_id: t.id, action: 'venue_auto_attach', actor: 'rule',
+      payload: { venue_id: hit.venue.id, score: Math.round(hit.score * 100) / 100, line: VENUE_AUTO_ATTACH_LINE },
+    });
+    if (aErr) console.log(`  [venue-confidence] audit_log write failed for ${t.id}: ${aErr.message}`);
   }
   return attached;
 }

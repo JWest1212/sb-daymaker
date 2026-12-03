@@ -32,7 +32,11 @@ const THING_SELECT = `id, type, title, blurb, blurb_long, local_note, reason_to_
 const COOLDOWN_EDITIONS = 12;
 
 async function fetchPublishedThings(sb: SupabaseClient): Promise<DraftThing[]> {
-  const { data, error } = await sb.from("things").select(THING_SELECT).eq("status", "published");
+  // Rebuild Wave 2 (D4): the quality score ranks the shortlist. Selected in a
+  // first try so a database without the column yet still drafts (by weight).
+  const published = (select: string) => sb.from("things").select(select).eq("status", "published");
+  const scored = await published(`${THING_SELECT}, quality_score, all_day`);
+  const { data, error } = scored.error ? await published(THING_SELECT) : scored;
   if (error) throw new Error(`draft: things select failed: ${error.message}`);
   return (data ?? []).map((r) => ({
     ...(r as unknown as DraftThing),
@@ -225,7 +229,7 @@ export async function draftEdition(
   const copy = resolveEditionCopy(editionId, editionType, {
     hero_title: heroPick.title,
     hero_neighborhood: heroPick.neighborhood ? titleCaseNeighborhood(heroPick.neighborhood) : null,
-    hero_when: whenString(heroPick.happening_tier, heroPick.starts_at, heroPick.recurring),
+    hero_when: whenString(heroPick.happening_tier, heroPick.starts_at, heroPick.recurring, heroPick),
     edition_weekday: cfg.weekdayLabel,
     window_label: cfg.windowLabel,
     pick_count: selection.secondary.picks.length,

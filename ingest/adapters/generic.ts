@@ -34,6 +34,16 @@
 // The per-site results ride getLastGenericRunStats().sites, and
 // ingest/steps/fetch.ts writes the rows. That is what lets the nightly report
 // and the heartbeat alarm see one silent site among twenty working ones.
+//
+// Rebuild Wave 2:
+//   • Side by side (task 7, D7): rows with status 'shadow' are read like
+//     active ones, every night and even when the page is unchanged, so each
+//     night can be compared with the hand-built reader they would replace.
+//     ingest/steps/shadow.ts keeps their events from landing.
+//   • Date pages (task 4): a row's url may carry {day+N} (N from 0 to 13),
+//     filled in at read time with the Santa Barbara date N days from today
+//     ("Friday Dec 11, 2026", URL-encoded), so one row reads one day's
+//     listing on a calendar that takes a date in its address.
 
 import { createHash } from 'crypto';
 import type { DateWindow, SourceAdapter } from './types';
@@ -41,8 +51,10 @@ import type { HappeningCategory, RawCandidate } from '../../packages/shared/type
 import Anthropic from '@anthropic-ai/sdk';
 import { getDb } from '../db';
 import { fetchHtmlPolite } from './_shared/fetchHtml';
-import { reduceToText, extractEvents, type ExtractedEvent } from '../extract';
+import { reduceToText, extractEvents, type ExtractedEvent, type MessagesClient } from '../extract';
 import { sbISO, sbDateKey } from '../tz';
+import { verifyOnPage } from '../verify';
+import { secondCheck, passes, failureDetail } from '../secondCheck';
 
 export interface GenericSourceRow {
   key: string;
@@ -65,6 +77,50 @@ interface SourceScheduleRow extends GenericSourceRow {
   crawl_frequency: string;
   last_ok_at: string | null;
   content_hash: string | null;
+  /** 'active' or 'shadow' (read side by side, never landed). */
+  status?: string | null;
+}
+
+/** Statuses this lane reads. */
+export const GENERIC_READ_STATUSES = ['active', 'shadow'] as const;
+
+/** The furthest day a {day+N} placeholder may name. */
+export const MAX_DAY_OFFSET = 13;
+
+const DAY_PLACEHOLDER = /\{day\+(\d{1,2})\}/g;
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** The Santa Barbara calendar date `offset` days from `now`, written the way
+ *  the Independent's ?event_date= takes it: "Friday Dec 11, 2026". Pure. */
+export function sbDayLabel(now: Date, offset: number): string {
+  const [y, m, d] = sbDateKey(now.toISOString()).split('-').map(Number);
+  const day = new Date(Date.UTC(y, m - 1, d + offset));
+  return `${WEEKDAYS[day.getUTCDay()]} ${MONTHS_SHORT[day.getUTCMonth()]} ${day.getUTCDate()}, ${day.getUTCFullYear()}`;
+}
+
+/** True when a source url carries a {day+N} placeholder. */
+export function hasDayPlaceholder(url: string): boolean {
+  return /\{day\+\d{1,2}\}/.test(url);
+}
+
+/** Fill in every {day+N} in a source url with that day's label, URL-encoded.
+ *  A url without one comes back unchanged. Throws on N above MAX_DAY_OFFSET,
+ *  so a mistyped row shows as an errored site instead of reading a wrong day. */
+export function expandSourceUrl(url: string, now: Date = new Date()): string {
+  return url.replace(DAY_PLACEHOLDER, (_m, n: string) => {
+    const offset = Number(n);
+    if (offset > MAX_DAY_OFFSET) throw new Error(`{day+${n}} is past the ${MAX_DAY_OFFSET}-day limit`);
+    return encodeURIComponent(sbDayLabel(now, offset));
+  });
+}
+
+/** The change-detection hash. A dated url reads a different day each night,
+ *  so its hash includes the filled-in url: it never matches the night
+ *  before, and the page is always read. Plain urls keep the text-only hash
+ *  (so hashes stored before this change still match). */
+export function pageHash(text: string, expandedUrl: string, templated: boolean): string {
+  return hashText(templated ? `${expandedUrl}\n${text}` : text);
 }
 
 /** Founder-curation fallback when a source's category_hints is empty, matches
@@ -106,6 +162,21 @@ export function isPastDate(startISO: string, now: Date): boolean {
   return sbDateKey(startISO) < sbDateKey(now.toISOString());
 }
 
+const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Rebuild Wave 2 (D2). A stated date with no clock time: the reader gave a
+ *  start_date and no start_time. The gate stores it as all-day; an end date
+ *  (when the page states a last day) makes it a short range. */
+export function allDayFields(e: ExtractedEvent): Pick<RawCandidate, 'allDay' | 'startDate' | 'endDate'> | null {
+  if (!e.start_date || !DATE_ONLY.test(e.start_date) || e.start_time) return null;
+  const end = e.end?.slice(0, 10);
+  return {
+    allDay: true,
+    startDate: e.start_date,
+    ...(end && DATE_ONLY.test(end) && end > e.start_date ? { endDate: end } : {}),
+  };
+}
+
 export function toRawCandidate(
   e: ExtractedEvent,
   sourceRow: GenericSourceRow,
@@ -114,6 +185,7 @@ export function toRawCandidate(
 ): RawCandidate {
   let startISO = combineStartISO(e.start_date, e.start_time);
   if (startISO && isPastDate(startISO, now)) startISO = undefined;
+  const allDay = startISO || e.start_time ? null : allDayFields(e);
   return {
     source: sourceRow.key,
     title: e.title,
@@ -127,13 +199,86 @@ export function toRawCandidate(
     category: (sourceRow.category_hints?.[0] as HappeningCategory | undefined) ?? DEFAULT_CATEGORY,
     type: 'event',
     startISO,
-    endISO: e.end,
-    startStrategy: startISO ? 'ai_extracted' : 'none',
+    endISO: allDay ? undefined : e.end,
+    ...(allDay ?? {}),
+    startStrategy: startISO || allDay ? 'ai_extracted' : 'none',
     priceLow: parsePriceLow(e.price),
     explicitlyFree: isExplicitlyFree(e.price),
     sourceUrl: e.url || pageUrl,
     raw: { extraction: e },
   };
+}
+
+/** True when the candidate carries a date the reader stated (timed or all-day),
+ *  so it is one the code check must look at. */
+function hasStatedDate(c: RawCandidate): boolean {
+  return c.startStrategy === 'ai_extracted';
+}
+
+export interface PageVerifyStats {
+  verified: number;
+  secondChecked: number;
+  secondPassed: number;
+  inputTokens: number;
+  outputTokens: number;
+}
+
+/** Rebuild Wave 2, task 1 (C3, D3). Every AI-read event with a date gets the
+ *  code check (ingest/verify.ts) against the page text the reader saw. The
+ *  failures from one page go together to the one second AI check
+ *  (ingest/secondCheck.ts). Each candidate leaves with a `verification`:
+ *  'code', 'second_check', or 'failed' (the check step drops those, with the
+ *  detail as the reason). With no AI client, a code-check failure is 'failed':
+ *  nothing unverified ever passes. Mutates `mapped` in place. */
+export async function verifyPageCandidates(
+  events: ExtractedEvent[],
+  mapped: RawCandidate[],
+  pageText: string,
+  pageUrl: string,
+  client: MessagesClient | null,
+): Promise<PageVerifyStats> {
+  const stats: PageVerifyStats = { verified: 0, secondChecked: 0, secondPassed: 0, inputTokens: 0, outputTokens: 0 };
+  const failed: { i: number; detail: string }[] = [];
+  mapped.forEach((c, i) => {
+    if (!hasStatedDate(c)) return;
+    const r = verifyOnPage(events[i], pageText);
+    if (r.ok) {
+      c.verification = { method: 'code' };
+      stats.verified++;
+    } else {
+      failed.push({ i, detail: `${r.failure}: ${r.detail ?? ''}` });
+    }
+  });
+  if (!failed.length) return stats;
+
+  if (!client) {
+    for (const f of failed) mapped[f.i].verification = { method: 'failed', detail: `code check ${f.detail}; no second check (no AI key)` };
+    return stats;
+  }
+  const items = failed.map(({ i }) => ({
+    title: events[i].title, start_date: events[i].start_date, start_time: events[i].start_time,
+    venue: events[i].venue, address: events[i].address,
+  }));
+  try {
+    const res = await secondCheck(pageUrl, pageText, items, client);
+    stats.inputTokens += res.inputTokens;
+    stats.outputTokens += res.outputTokens;
+    stats.secondChecked += failed.length;
+    failed.forEach((f, k) => {
+      const v = res.verdicts[k];
+      if (passes(v)) {
+        mapped[f.i].verification = { method: 'second_check', secondChecked: true };
+        stats.secondPassed++;
+        stats.verified++;
+      } else {
+        mapped[f.i].verification = { method: 'failed', secondChecked: true, detail: `code check ${f.detail}; second check: ${failureDetail(v)}` };
+      }
+    });
+  } catch (err) {
+    const why = err instanceof Error ? err.message : String(err);
+    for (const f of failed) mapped[f.i].verification = { method: 'failed', detail: `code check ${f.detail}; second check failed to run: ${why}` };
+  }
+  return stats;
 }
 
 /** sha256 of the page's reduced text, cheap, deterministic change signal.
@@ -157,11 +302,17 @@ export function isSourceDue(row: Pick<SourceScheduleRow, 'crawl_frequency' | 'la
   return now.getTime() - new Date(row.last_ok_at).getTime() >= WEEKLY_INTERVAL_MS;
 }
 
-/** Spec 25 §3, per-run page cap, protecting the 20-minute nightly wall as
- *  more generic-lane sources are onboarded (Phase 4 targets 10-20). Sources
+/** Spec 25 §3, per-run page cap, protecting the nightly job's time limit as
+ *  more generic-lane sources are onboarded (Rebuild Wave 2 grows the lane to
+ *  60 to 80 sites, read GENERIC_LANE_CONCURRENCY at a time). Sources
  *  due longest ago (or never checked) go first, so nothing due starves behind
  *  sources that merely sort earlier. */
-export const GENERIC_LANE_PAGE_CAP = 20;
+export const GENERIC_LANE_PAGE_CAP = 120;
+
+/** Rebuild Wave 2: sites read at once. Each read is mostly waiting on the
+ *  site and the model, so a few in parallel keep 80 or more sites inside the
+ *  nightly job's time limit. Polite fetching still spaces calls per host. */
+export const GENERIC_LANE_CONCURRENCY = 5;
 
 export function selectSourcesForRun<T extends Pick<SourceScheduleRow, 'last_ok_at'>>(
   dueSources: T[],
@@ -193,6 +344,10 @@ export interface GenericSiteResult {
   calls: number;
   /** Even the smallest part of the page hit the output cap. */
   truncated: boolean;
+  /** Rebuild Wave 2 (task 12): the funnel's verification counts. */
+  verified: number;
+  secondChecked: number;
+  secondPassed: number;
 }
 
 export interface GenericLaneRunStats {
@@ -237,9 +392,9 @@ export const generic: SourceAdapter = {
     const sb = getDb();
     const { data, error } = await sb
       .from('sources')
-      .select('key, url, category_hints, venue_address, crawl_frequency, last_ok_at, content_hash')
+      .select('key, url, category_hints, venue_address, crawl_frequency, last_ok_at, content_hash, status')
       .eq('lane', 'generic')
-      .eq('status', 'active');
+      .in('status', [...GENERIC_READ_STATUSES]);
     if (error) throw new Error(`generic lane sources read: ${error.message}`);
     const rows = (data ?? []) as SourceScheduleRow[];
 
@@ -266,7 +421,7 @@ export const generic: SourceAdapter = {
         if (!row.url) continue;
         stats.sites.push({
           key: row.key, startedAt: at, finishedAt: at, ok: false, error: 'ANTHROPIC_API_KEY not set',
-          extracted: 0, aiCostUsd: 0, calls: 0, truncated: false,
+          extracted: 0, aiCostUsd: 0, calls: 0, truncated: false, verified: 0, secondChecked: 0, secondPassed: 0,
         });
       }
       lastRunStats = stats;
@@ -275,37 +430,50 @@ export const generic: SourceAdapter = {
     const client = new Anthropic({ apiKey, maxRetries: 1, timeout: 90_000 });
 
     const out: RawCandidate[] = [];
-    for (const row of selected) {
-      if (!row.url) continue;
+    const readSite = async (row: SourceScheduleRow): Promise<void> => {
+      if (!row.url) return;
       const nowIso = new Date().toISOString();
       const site: GenericSiteResult = {
         key: row.key, startedAt: nowIso, finishedAt: nowIso, ok: false,
-        extracted: 0, aiCostUsd: 0, calls: 0, truncated: false,
+        extracted: 0, aiCostUsd: 0, calls: 0, truncated: false, verified: 0, secondChecked: 0, secondPassed: 0,
       };
       try {
-        const html = await fetchHtmlPolite(row.url, row.key);
+        // The address read tonight: any {day+N} filled in. The stored url and
+        // the key stay as they are; the read, the link back and the checks
+        // all use this one.
+        const pageUrl = expandSourceUrl(row.url, now);
+        const html = await fetchHtmlPolite(pageUrl, row.key);
         const text = reduceToText(html);
-        const hash = hashText(text);
+        const hash = pageHash(text, pageUrl, hasDayPlaceholder(row.url));
 
-        if (row.content_hash && row.content_hash === hash) {
+        // A side-by-side row is read every night so every night compares.
+        if (row.status !== 'shadow' && row.content_hash && row.content_hash === hash) {
           stats.sourcesSkippedUnchanged++;
           console.log(`[generic] ${row.key}: unchanged since last check, skipping extraction`);
           await sb.from('sources').update({ last_ok_at: nowIso }).eq('key', row.key);
-          continue;
+          return;
         }
 
-        const { events, usage, calls, truncated } = await extractEvents(row.url, text, client);
+        const { events, usage, calls, truncated } = await extractEvents(pageUrl, text, client);
+        const mapped = events.map((e) => toRawCandidate(e, row, pageUrl, now));
+        // Rebuild Wave 2, task 1: the code check, then the one second check.
+        const v = await verifyPageCandidates(events, mapped, text, pageUrl, client);
+        const inputTokens = usage.inputTokens + v.inputTokens;
+        const outputTokens = usage.outputTokens + v.outputTokens;
         stats.sourcesExtracted++;
-        stats.inputTokens += usage.inputTokens;
-        stats.outputTokens += usage.outputTokens;
-        const cost = aiCostUsd(usage);
+        stats.inputTokens += inputTokens;
+        stats.outputTokens += outputTokens;
+        const cost = aiCostUsd({ inputTokens, outputTokens });
         stats.aiCostUsd += cost;
-        Object.assign(site, { ok: true, extracted: events.length, aiCostUsd: cost, calls, truncated });
+        Object.assign(site, {
+          ok: true, extracted: events.length, aiCostUsd: cost, calls, truncated,
+          verified: v.verified, secondChecked: v.secondChecked, secondPassed: v.secondPassed,
+        });
 
-        const mapped = events.map((e) => toRawCandidate(e, row, row.url!, now));
-        const withStart = mapped.filter((c) => c.startStrategy === 'ai_extracted').length;
+        const withDate = mapped.filter((c) => c.startStrategy === 'ai_extracted').length;
         console.log(
-          `[generic] ${row.key}: ${events.length} extracted, ${withStart} with a deterministic date+time ($${cost.toFixed(4)})`
+          `[generic] ${row.key}: ${events.length} extracted, ${withDate} with a stated date, ${v.verified} verified`
+          + ` (${v.secondPassed} of ${v.secondChecked} by the second check) ($${cost.toFixed(4)})`
           + (calls > 1 ? `, read in ${calls} calls` : '')
           + (truncated ? ', STILL CUT OFF at the output cap (some events may be missing)' : ''),
         );
@@ -318,7 +486,13 @@ export const generic: SourceAdapter = {
       }
       site.finishedAt = new Date().toISOString();
       stats.sites.push(site);
-    }
+    };
+
+    let next = 0;
+    const worker = async () => {
+      while (next < selected.length) await readSite(selected[next++]);
+    };
+    await Promise.all(Array.from({ length: Math.min(GENERIC_LANE_CONCURRENCY, selected.length) }, worker));
 
     lastRunStats = stats;
     console.log(

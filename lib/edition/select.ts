@@ -22,6 +22,7 @@
 // overrides cooldown by design).
 
 import { pickEvergreenFallback } from "../explore";
+import { rankScore } from "../quality/rank";
 import { occursOnDate, type OccThing } from "../occurrences";
 import type { Thing } from "../things";
 import type {
@@ -57,16 +58,20 @@ function earliestWindowDay(t: DraftThing, windowDays: string[]): string {
 }
 
 function asThings(things: DraftThing[]): Thing[] {
-  // editionCascade only reads happening_tier / editorial_weight / starts_at, // safe to cast rather than build full Thing objects (mirrors heroServer.ts).
+  // editionCascade only reads happening_tier / editorial_weight / quality_score /
+  // starts_at, safe to cast rather than build full Thing objects (mirrors heroServer.ts).
   return things as unknown as Thing[];
 }
 
-/** Edition ranking: editorial_weight (founder curation) is the primary signal
- *  for every tier, across the ENTIRE window at once, a Sunday standout can
- *  outrank a mediocre Friday pick. starts_at only breaks a tie between two
- *  equally-weighted Tier-1 items (soonest first, for legibility). Mirrors
- *  cascade()'s tier-ordering and negative-weight-sinks conventions so the two
- *  rankers stay recognizably related, but is NOT cascade(), see module header. */
+/** Edition ranking. Rebuild Wave 2, task 8 (D4): the same score the public lists
+ *  use (lib/quality/rank.ts rankScore: the nightly quality_score plus the
+ *  founder's editorial_weight as an override) is the primary signal for every
+ *  tier, across the ENTIRE window at once, so a Sunday standout can outrank a
+ *  mediocre Friday pick. starts_at only breaks a tie between two equally-ranked
+ *  Tier-1 items (soonest first, for legibility). Mirrors cascade()'s
+ *  tier-ordering and negative-weight-sinks conventions so the two rankers stay
+ *  recognizably related, but is NOT cascade(), see module header. Sponsor-blind:
+ *  rankScore reads quality_score and editorial_weight only. */
 function editionCascade(things: Thing[]): Thing[] {
   return things
     .map((t, i) => [t, i] as const)
@@ -78,7 +83,9 @@ function editionCascade(things: Thing[]): Thing[] {
       const bNeg = b.editorial_weight < 0;
       if (aNeg !== bNeg) return aNeg ? 1 : -1;
 
-      if (a.editorial_weight !== b.editorial_weight) return b.editorial_weight - a.editorial_weight;
+      const as = rankScore(a);
+      const bs = rankScore(b);
+      if (as !== bs) return bs - as;
       if (a.happening_tier === 1 && a.starts_at && b.starts_at && a.starts_at !== b.starts_at)
         return a.starts_at.localeCompare(b.starts_at); // tie-break only
 

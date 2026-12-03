@@ -12,6 +12,13 @@ export const dynamic = "force-dynamic";
 // /api/subscribe, this public route can be made to email an arbitrary address;
 // the content is fixed and non-sensitive, and since Rebuild Wave 1 (task 13, T5)
 // it sends at most 3 emails per address and 5 per visitor each hour.
+//
+// Rebuild Wave 2, task A. Every request stores a NEW snapshot under a new
+// token (create_save_restore never updates an earlier one), so typing someone
+// else's address can neither overwrite their saved list nor reveal their link.
+// The link goes to the inbox only. The answer carries the token only when no
+// email could be sent (email not set up), as the copy-the-link fallback, and
+// that token restores just the list this visitor sent.
 
 type SaveState = "want" | "been";
 
@@ -40,14 +47,12 @@ export async function POST(req: NextRequest) {
 
   // T5. Checked before the snapshot is written and before any send. Over the
   // limit nothing is stored or sent, and the answer has the same shape as a
-  // success: a token in the real format (one that restores nothing) and the
-  // `sent` a real send would most likely report, so the limit is not revealed.
+  // success: the `sent` a real send would most likely report and, only when
+  // that is false, a token in the real format (one that restores nothing), so
+  // the limit is not revealed.
   if (!(await allowEmailSend({ email, headers: req.headers }))) {
-    return NextResponse.json({
-      ok: true,
-      token: randomUUID().replace(/-/g, ""),
-      sent: Boolean(process.env.RESEND_API_KEY),
-    });
+    const sent = Boolean(process.env.RESEND_API_KEY);
+    return NextResponse.json(sent ? { ok: true, sent } : { ok: true, sent, token: randomUUID().replace(/-/g, "") });
   }
 
   const token = await createSaveRestore(email, saves);
@@ -73,6 +78,7 @@ export async function POST(req: NextRequest) {
     text: mail.text,
   });
 
-  // Never log the email or the token.
-  return NextResponse.json({ ok: true, token, sent });
+  // Never log the email or the token. When the email went out, the link stays
+  // in the inbox; the token comes back only as the no-email fallback.
+  return NextResponse.json(sent ? { ok: true, sent } : { ok: true, sent, token });
 }

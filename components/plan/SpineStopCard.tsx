@@ -11,6 +11,7 @@ import { useSaves } from "@/components/saves/SavesProvider";
 import { planZoneLabel } from "@/lib/plan/labels";
 import type { Stop } from "@/lib/plan/types";
 import type { Thing } from "@/lib/things";
+import { allDayLabel } from "@/lib/format/eventTime";
 
 // Format a real starts_at ISO datetime as a clock time in SB local time.
 function formatClockTime(iso: string): string {
@@ -39,7 +40,10 @@ export function SpineStopCard({ stop, thing, onRemove, onSwap }: SpineStopCardPr
     .join(" · ");
 
   // Rule 3: only show a time if the thing has a real starts_at datetime.
-  const timeStr = thing.starts_at ? formatClockTime(thing.starts_at) : null;
+  // Rebuild Wave 2 (D2): an all-day row has no clock time to show.
+  const timeStr = thing.starts_at
+    ? thing.all_day ? allDayLabel(thing.starts_at, thing.ends_at) : formatClockTime(thing.starts_at)
+    : null;
 
   return (
     <div className="sbd-scard">
