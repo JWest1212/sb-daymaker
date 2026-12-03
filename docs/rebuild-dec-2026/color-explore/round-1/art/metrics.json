@@ -1,0 +1,506 @@
+{
+ "1A-day": {
+  "try": 1,
+  "trimmed": false,
+  "dark_pct": 3.7,
+  "light_pct": 76.4,
+  "mean_L": 83.1
+ },
+ "1A-evening": {
+  "try": 2,
+  "trimmed": false,
+  "dark_pct": 1.0,
+  "light_pct": 85.6,
+  "mean_L": 87.1
+ },
+ "1B-day": {
+  "try": 1,
+  "trimmed": false,
+  "dark_pct": 1.2,
+  "light_pct": 90.5,
+  "mean_L": 91.6
+ },
+ "1B-evening": {
+  "try": 1,
+  "trimmed": false,
+  "dark_pct": 1.6,
+  "light_pct": 77.6,
+  "mean_L": 85.5
+ },
+ "1C-day": {
+  "try": 2,
+  "trimmed": false,
+  "dark_pct": 2.3,
+  "light_pct": 82.5,
+  "mean_L": 88.1
+ },
+ "1C-evening": {
+  "try": 2,
+  "trimmed": false,
+  "dark_pct": 2.3,
+  "light_pct": 82.4,
+  "mean_L": 87.1
+ },
+ "1D-day": {
+  "try": 1,
+  "trimmed": true,
+  "dark_pct": 1.4,
+  "light_pct": 66.5,
+  "mean_L": 81.6
+ },
+ "1D-evening": {
+  "try": 1,
+  "trimmed": false,
+  "dark_pct": 0.3,
+  "light_pct": 77.3,
+  "mean_L": 84.3
+ },
+ "1E-day": {
+  "try": 1,
+  "trimmed": false,
+  "dark_pct": 3.5,
+  "light_pct": 86.1,
+  "mean_L": 87.5
+ },
+ "1E-evening": {
+  "try": 1,
+  "trimmed": false,
+  "dark_pct": 1.1,
+  "light_pct": 81.2,
+  "mean_L": 87.2
+ },
+ "1F-day": {
+  "try": 1,
+  "trimmed": true,
+  "dark_pct": 5.9,
+  "light_pct": 62.4,
+  "mean_L": 75.6
+ },
+ "1F-evening": {
+  "try": 1,
+  "trimmed": true,
+  "dark_pct": 1.8,
+  "light_pct": 72.0,
+  "mean_L": 82.0
+ },
+ "2A-day": {
+  "try": 1,
+  "trimmed": true,
+  "dark_pct": 9.4,
+  "light_pct": 69.0,
+  "mean_L": 76.3
+ },
+ "2A-evening": {
+  "try": 3,
+  "trimmed": false,
+  "dark_pct": 0.9,
+  "light_pct": 86.1,
+  "mean_L": 88.5
+ },
+ "2B-day": {
+  "try": 1,
+  "trimmed": true,
+  "dark_pct": 2.8,
+  "light_pct": 63.5,
+  "mean_L": 80.2
+ },
+ "2B-evening": {
+  "try": 1,
+  "trimmed": true,
+  "dark_pct": 2.4,
+  "light_pct": 75.1,
+  "mean_L": 85.8
+ },
+ "2C-day": {
+  "try": 1,
+  "trimmed": false,
+  "dark_pct": 3.2,
+  "light_pct": 80.8,
+  "mean_L": 86.9
+ },
+ "2C-evening": {
+  "try": 1,
+  "trimmed": false,
+  "dark_pct": 1.8,
+  "light_pct": 82.0,
+  "mean_L": 87.5
+ },
+ "2D-day": {
+  "try": 2,
+  "trimmed": true,
+  "dark_pct": 9.3,
+  "light_pct": 62.5,
+  "mean_L": 78.9
+ },
+ "2D-evening": {
+  "try": 1,
+  "trimmed": false,
+  "dark_pct": 1.0,
+  "light_pct": 76.3,
+  "mean_L": 88.3
+ },
+ "2E-day": {
+  "try": 2,
+  "trimmed": false,
+  "dark_pct": 1.7,
+  "light_pct": 85.6,
+  "mean_L": 90.5
+ },
+ "2E-evening": {
+  "try": 1,
+  "trimmed": false,
+  "dark_pct": 1.4,
+  "light_pct": 86.8,
+  "mean_L": 90.3
+ },
+ "2F-day": {
+  "try": 2,
+  "trimmed": true,
+  "dark_pct": 9.4,
+  "light_pct": 60.9,
+  "mean_L": 76.1
+ },
+ "2F-evening": {
+  "try": 1,
+  "trimmed": true,
+  "dark_pct": 1.7,
+  "light_pct": 85.9,
+  "mean_L": 90.3
+ },
+ "3A-day": {
+  "try": 1,
+  "trimmed": true,
+  "dark_pct": 6.8,
+  "light_pct": 66.6,
+  "mean_L": 79.9
+ },
+ "3A-evening": {
+  "try": 1,
+  "trimmed": false,
+  "dark_pct": 0.7,
+  "light_pct": 85.2,
+  "mean_L": 88.7
+ },
+ "3B-day": {
+  "try": 1,
+  "trimmed": true,
+  "dark_pct": 2.0,
+  "light_pct": 80.1,
+  "mean_L": 86.3
+ },
+ "3B-evening": {
+  "try": 1,
+  "trimmed": false,
+  "dark_pct": 0.7,
+  "light_pct": 75.7,
+  "mean_L": 82.8
+ },
+ "3C-day": {
+  "try": 1,
+  "trimmed": true,
+  "dark_pct": 5.5,
+  "light_pct": 68.9,
+  "mean_L": 81.0
+ },
+ "3C-evening": {
+  "try": 1,
+  "trimmed": false,
+  "dark_pct": 3.4,
+  "light_pct": 49.6,
+  "mean_L": 76.3
+ },
+ "3D-day": {
+  "try": 1,
+  "trimmed": false,
+  "dark_pct": 3.0,
+  "light_pct": 80.4,
+  "mean_L": 86.2
+ },
+ "3D-evening": {
+  "try": 1,
+  "trimmed": false,
+  "dark_pct": 2.3,
+  "light_pct": 59.9,
+  "mean_L": 78.1
+ },
+ "3E-day": {
+  "try": 1,
+  "trimmed": false,
+  "dark_pct": 3.9,
+  "light_pct": 76.1,
+  "mean_L": 83.0
+ },
+ "3E-evening": {
+  "try": 2,
+  "trimmed": false,
+  "dark_pct": 4.4,
+  "light_pct": 70.9,
+  "mean_L": 80.3
+ },
+ "3F-day": {
+  "try": 1,
+  "trimmed": false,
+  "dark_pct": 6.5,
+  "light_pct": 74.0,
+  "mean_L": 83.1
+ },
+ "3F-evening": {
+  "try": 1,
+  "trimmed": true,
+  "dark_pct": 11.3,
+  "light_pct": 63.4,
+  "mean_L": 77.6
+ },
+ "4A-day": {
+  "try": 1,
+  "trimmed": false,
+  "dark_pct": 1.6,
+  "light_pct": 87.9,
+  "mean_L": 86.5
+ },
+ "4A-evening": {
+  "try": 1,
+  "trimmed": false,
+  "dark_pct": 0.7,
+  "light_pct": 86.6,
+  "mean_L": 89.3
+ },
+ "4B-day": {
+  "try": 1,
+  "trimmed": true,
+  "dark_pct": 7.3,
+  "light_pct": 66.6,
+  "mean_L": 82.7
+ },
+ "4B-evening": {
+  "try": 2,
+  "trimmed": false,
+  "dark_pct": 1.0,
+  "light_pct": 70.5,
+  "mean_L": 87.0
+ },
+ "4C-day": {
+  "try": 1,
+  "trimmed": false,
+  "dark_pct": 0.6,
+  "light_pct": 91.5,
+  "mean_L": 92.4
+ },
+ "4C-evening": {
+  "try": 1,
+  "trimmed": false,
+  "dark_pct": 0.6,
+  "light_pct": 85.3,
+  "mean_L": 88.1
+ },
+ "4D-day": {
+  "try": 1,
+  "trimmed": false,
+  "dark_pct": 2.2,
+  "light_pct": 82.4,
+  "mean_L": 87.2
+ },
+ "4D-evening": {
+  "try": 1,
+  "trimmed": false,
+  "dark_pct": 0.8,
+  "light_pct": 87.6,
+  "mean_L": 89.6
+ },
+ "4E-day": {
+  "try": 1,
+  "trimmed": true,
+  "dark_pct": 2.5,
+  "light_pct": 79.5,
+  "mean_L": 89.8
+ },
+ "4E-evening": {
+  "try": 1,
+  "trimmed": false,
+  "dark_pct": 0.6,
+  "light_pct": 84.2,
+  "mean_L": 89.9
+ },
+ "4F-day": {
+  "try": 1,
+  "trimmed": false,
+  "dark_pct": 4.0,
+  "light_pct": 83.5,
+  "mean_L": 88.6
+ },
+ "4F-evening": {
+  "try": 1,
+  "trimmed": false,
+  "dark_pct": 0.2,
+  "light_pct": 84.1,
+  "mean_L": 90.4
+ },
+ "5A-day": {
+  "try": 1,
+  "trimmed": true,
+  "dark_pct": 3.9,
+  "light_pct": 68.8,
+  "mean_L": 82.3
+ },
+ "5A-evening": {
+  "try": 1,
+  "trimmed": false,
+  "dark_pct": 8.7,
+  "light_pct": 71.6,
+  "mean_L": 77.6
+ },
+ "5B-day": {
+  "try": 1,
+  "trimmed": false,
+  "dark_pct": 11.5,
+  "light_pct": 72.1,
+  "mean_L": 77.6
+ },
+ "5B-evening": {
+  "try": 1,
+  "trimmed": false,
+  "dark_pct": 1.3,
+  "light_pct": 88.7,
+  "mean_L": 88.3
+ },
+ "5C-day": {
+  "try": 1,
+  "trimmed": false,
+  "dark_pct": 2.4,
+  "light_pct": 46.3,
+  "mean_L": 78.2
+ },
+ "5C-evening": {
+  "try": 1,
+  "trimmed": false,
+  "dark_pct": 2.2,
+  "light_pct": 88.9,
+  "mean_L": 88.7
+ },
+ "5D-day": {
+  "try": 1,
+  "trimmed": false,
+  "dark_pct": 3.5,
+  "light_pct": 60.8,
+  "mean_L": 81.6
+ },
+ "5D-evening": {
+  "try": 1,
+  "trimmed": false,
+  "dark_pct": 3.2,
+  "light_pct": 86.9,
+  "mean_L": 87.4
+ },
+ "5E-day": {
+  "try": 1,
+  "trimmed": false,
+  "dark_pct": 9.7,
+  "light_pct": 73.2,
+  "mean_L": 82.0
+ },
+ "5E-evening": {
+  "try": 1,
+  "trimmed": false,
+  "dark_pct": 1.5,
+  "light_pct": 74.5,
+  "mean_L": 85.9
+ },
+ "5F-day": {
+  "try": 1,
+  "trimmed": false,
+  "dark_pct": 9.0,
+  "light_pct": 77.6,
+  "mean_L": 83.9
+ },
+ "5F-evening": {
+  "try": 2,
+  "trimmed": false,
+  "dark_pct": 1.9,
+  "light_pct": 89.8,
+  "mean_L": 87.7
+ },
+ "6A-day": {
+  "try": 1,
+  "trimmed": false,
+  "dark_pct": 4.7,
+  "light_pct": 77.3,
+  "mean_L": 80.4
+ },
+ "6A-evening": {
+  "try": 1,
+  "trimmed": false,
+  "dark_pct": 1.8,
+  "light_pct": 87.1,
+  "mean_L": 87.4
+ },
+ "6B-day": {
+  "try": 1,
+  "trimmed": false,
+  "dark_pct": 3.0,
+  "light_pct": 77.6,
+  "mean_L": 84.4
+ },
+ "6B-evening": {
+  "try": 1,
+  "trimmed": false,
+  "dark_pct": 1.0,
+  "light_pct": 81.9,
+  "mean_L": 85.1
+ },
+ "6C-day": {
+  "try": 1,
+  "trimmed": false,
+  "dark_pct": 3.2,
+  "light_pct": 65.5,
+  "mean_L": 78.1
+ },
+ "6C-evening": {
+  "try": 1,
+  "trimmed": false,
+  "dark_pct": 1.4,
+  "light_pct": 83.0,
+  "mean_L": 86.3
+ },
+ "6D-day": {
+  "try": 1,
+  "trimmed": false,
+  "dark_pct": 7.2,
+  "light_pct": 77.5,
+  "mean_L": 82.1
+ },
+ "6D-evening": {
+  "try": 1,
+  "trimmed": true,
+  "dark_pct": 0.9,
+  "light_pct": 80.3,
+  "mean_L": 86.8
+ },
+ "6E-day": {
+  "try": 1,
+  "trimmed": true,
+  "dark_pct": 2.0,
+  "light_pct": 76.9,
+  "mean_L": 85.5
+ },
+ "6E-evening": {
+  "try": 1,
+  "trimmed": false,
+  "dark_pct": 1.8,
+  "light_pct": 88.4,
+  "mean_L": 89.3
+ },
+ "6F-day": {
+  "try": 1,
+  "trimmed": true,
+  "dark_pct": 14.6,
+  "light_pct": 55.7,
+  "mean_L": 71.5
+ },
+ "6F-evening": {
+  "try": 1,
+  "trimmed": true,
+  "dark_pct": 0.3,
+  "light_pct": 80.9,
+  "mean_L": 87.4
+ }
+}

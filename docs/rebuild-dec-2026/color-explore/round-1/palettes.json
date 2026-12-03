@@ -1,0 +1,1015 @@
+{
+  "_about": "Color exploration round 1. 36 palettes, 6 families x 6 variants. Roles: ocean (blue), mountain (very light green), stucco (white, the main ground), roof (terracotta red), sun (small warm accent), ink (lettering and outlines). derived.ridge = mountain deepened to 3:1 on stucco for thin logo lines. derived.oceanText = ocean deepened only if needed to reach 4.5:1 on white for small accent text. checks = WCAG contrast ratios computed in scripts/color-explore/palettes.mjs.",
+  "families": {
+    "1": {
+      "name": "Postcard classic",
+      "lead": "the four colors in even balance on a warm stucco white"
+    },
+    "2": {
+      "name": "Ocean led",
+      "lead": "bright mid blues do the most work, terracotta is the accent"
+    },
+    "3": {
+      "name": "Terracotta led",
+      "lead": "roof red does the most work, blue is the accent"
+    },
+    "4": {
+      "name": "Sage and stucco",
+      "lead": "the lightest and airiest, light mountain green and white dominate"
+    },
+    "5": {
+      "name": "Golden hour",
+      "lead": "the four colors warmed by late sun, with peach or gold in the sky"
+    },
+    "6": {
+      "name": "Travel poster",
+      "lead": "the most saturated and confident, like a mid-century California travel poster"
+    }
+  },
+  "now": {
+    "tokens": {
+      "ground": "#F4F7FA",
+      "surface": "#FFFFFF",
+      "ink": "#0E2238",
+      "accent": "#0B6BCB",
+      "warm": "#F2A33A",
+      "muted": "#5B6B7C"
+    },
+    "artWords": "deep Pacific blue, navy, warm white, sun gold and roof-tile red"
+  },
+  "inkFixes": [],
+  "palettes": [
+    {
+      "id": "1A",
+      "name": "Mission postcard",
+      "label": "1A Mission postcard",
+      "family": 1,
+      "familyName": "Postcard classic",
+      "roles": {
+        "ocean": "#2E7DB5",
+        "mountain": "#D3E6CC",
+        "stucco": "#FBF5EA",
+        "roof": "#C2563B",
+        "sun": "#F2B23A",
+        "ink": "#3B2B21"
+      },
+      "derived": {
+        "ridge": "#79956F",
+        "oceanText": "#2D7AB1"
+      },
+      "checks": {
+        "inkOnStucco": 12.46,
+        "inkOnWhite": 13.52,
+        "oceanOnWhite": 4.45,
+        "oceanTextOnWhite": 4.64,
+        "ridgeOnStucco": 3.05,
+        "roofOnStucco": 4.13
+      }
+    },
+    {
+      "id": "1B",
+      "name": "Sea and tile",
+      "label": "1B Sea and tile",
+      "family": 1,
+      "familyName": "Postcard classic",
+      "roles": {
+        "ocean": "#3B8CC2",
+        "mountain": "#DCEBD3",
+        "stucco": "#FDF8EF",
+        "roof": "#B9472F",
+        "sun": "#F5BE4B",
+        "ink": "#1F4A4D"
+      },
+      "derived": {
+        "ridge": "#7E986E",
+        "oceanText": "#347BAB"
+      },
+      "checks": {
+        "inkOnStucco": 9.25,
+        "inkOnWhite": 9.79,
+        "oceanOnWhite": 3.67,
+        "oceanTextOnWhite": 4.6,
+        "ridgeOnStucco": 3.01,
+        "roofOnStucco": 4.96
+      }
+    },
+    {
+      "id": "1C",
+      "name": "Faded postcard",
+      "label": "1C Faded postcard",
+      "family": 1,
+      "familyName": "Postcard classic",
+      "roles": {
+        "ocean": "#5B95BD",
+        "mountain": "#DDE8D6",
+        "stucco": "#FAF6EE",
+        "roof": "#C46F55",
+        "sun": "#EBC06A",
+        "ink": "#3D3A38"
+      },
+      "derived": {
+        "ridge": "#809374",
+        "oceanText": "#427BA3"
+      },
+      "checks": {
+        "inkOnStucco": 10.47,
+        "inkOnWhite": 11.29,
+        "oceanOnWhite": 3.24,
+        "oceanTextOnWhite": 4.57,
+        "ridgeOnStucco": 3.07,
+        "roofOnStucco": 3.39
+      }
+    },
+    {
+      "id": "1D",
+      "name": "Bright postcard",
+      "label": "1D Bright postcard",
+      "family": 1,
+      "familyName": "Postcard classic",
+      "roles": {
+        "ocean": "#1F86C9",
+        "mountain": "#CDE8C4",
+        "stucco": "#FFF8EC",
+        "roof": "#D24E2E",
+        "sun": "#FFB833",
+        "ink": "#33261D"
+      },
+      "derived": {
+        "ridge": "#739866",
+        "oceanText": "#1C7AB7"
+      },
+      "checks": {
+        "inkOnStucco": 13.85,
+        "inkOnWhite": 14.63,
+        "oceanOnWhite": 3.95,
+        "oceanTextOnWhite": 4.65,
+        "ridgeOnStucco": 3.1,
+        "roofOnStucco": 4.08
+      }
+    },
+    {
+      "id": "1E",
+      "name": "Cool white postcard",
+      "label": "1E Cool white postcard",
+      "family": 1,
+      "familyName": "Postcard classic",
+      "roles": {
+        "ocean": "#2D86BF",
+        "mountain": "#D6EAD8",
+        "stucco": "#F8F7F2",
+        "roof": "#BF4E3A",
+        "sun": "#F0A93A",
+        "ink": "#263F44"
+      },
+      "derived": {
+        "ridge": "#759879",
+        "oceanText": "#297AAE"
+      },
+      "checks": {
+        "inkOnStucco": 10.43,
+        "inkOnWhite": 11.19,
+        "oceanOnWhite": 3.98,
+        "oceanTextOnWhite": 4.68,
+        "ridgeOnStucco": 3,
+        "roofOnStucco": 4.48
+      }
+    },
+    {
+      "id": "1F",
+      "name": "Adobe postcard",
+      "label": "1F Adobe postcard",
+      "family": 1,
+      "familyName": "Postcard classic",
+      "roles": {
+        "ocean": "#3487B5",
+        "mountain": "#D9E5C5",
+        "stucco": "#F9EFDD",
+        "roof": "#B4512F",
+        "sun": "#E9A23B",
+        "ink": "#45311F"
+      },
+      "derived": {
+        "ridge": "#7E8E64",
+        "oceanText": "#2F7BA5"
+      },
+      "checks": {
+        "inkOnStucco": 10.76,
+        "inkOnWhite": 12.27,
+        "oceanOnWhite": 3.98,
+        "oceanTextOnWhite": 4.67,
+        "ridgeOnStucco": 3.1,
+        "roofOnStucco": 4.43
+      }
+    },
+    {
+      "id": "2A",
+      "name": "Cerulean and clay",
+      "label": "2A Cerulean and clay",
+      "family": 2,
+      "familyName": "Ocean led",
+      "roles": {
+        "ocean": "#1E90D6",
+        "mountain": "#D5ECD9",
+        "stucco": "#F9F7F1",
+        "roof": "#CF5B3A",
+        "sun": "#F6C04A",
+        "ink": "#23413F"
+      },
+      "derived": {
+        "ridge": "#709977",
+        "oceanText": "#1A7BB7"
+      },
+      "checks": {
+        "inkOnStucco": 10.32,
+        "inkOnWhite": 11.06,
+        "oceanOnWhite": 3.49,
+        "oceanTextOnWhite": 4.6,
+        "ridgeOnStucco": 3.01,
+        "roofOnStucco": 3.76
+      }
+    },
+    {
+      "id": "2B",
+      "name": "Teal harbor",
+      "label": "2B Teal harbor",
+      "family": 2,
+      "familyName": "Ocean led",
+      "roles": {
+        "ocean": "#1B9AAA",
+        "mountain": "#D8EEDD",
+        "stucco": "#F8F6EF",
+        "roof": "#C9583C",
+        "sun": "#F4B942",
+        "ink": "#1D3B3D"
+      },
+      "derived": {
+        "ridge": "#6C9876",
+        "oceanText": "#178290"
+      },
+      "checks": {
+        "inkOnStucco": 11.13,
+        "inkOnWhite": 12.03,
+        "oceanOnWhite": 3.36,
+        "oceanTextOnWhite": 4.53,
+        "ridgeOnStucco": 3.04,
+        "roofOnStucco": 3.93
+      }
+    },
+    {
+      "id": "2C",
+      "name": "Cobalt and brick",
+      "label": "2C Cobalt and brick",
+      "family": 2,
+      "familyName": "Ocean led",
+      "roles": {
+        "ocean": "#2F6FD0",
+        "mountain": "#DDEBD7",
+        "stucco": "#FAF8F2",
+        "roof": "#B94A32",
+        "sun": "#F5B53C",
+        "ink": "#3A3A3C"
+      },
+      "derived": {
+        "ridge": "#7E9773",
+        "oceanText": "#2F6FD0"
+      },
+      "checks": {
+        "inkOnStucco": 10.69,
+        "inkOnWhite": 11.35,
+        "oceanOnWhite": 4.88,
+        "oceanTextOnWhite": 4.88,
+        "ridgeOnStucco": 3.01,
+        "roofOnStucco": 4.84
+      }
+    },
+    {
+      "id": "2D",
+      "name": "Lagoon",
+      "label": "2D Lagoon",
+      "family": 2,
+      "familyName": "Ocean led",
+      "roles": {
+        "ocean": "#4FA9DE",
+        "mountain": "#DCF0E2",
+        "stucco": "#FBFAF5",
+        "roof": "#D9694A",
+        "sun": "#F7C75A",
+        "ink": "#2B4A52"
+      },
+      "derived": {
+        "ridge": "#6F9B7C",
+        "oceanText": "#217BB0"
+      },
+      "checks": {
+        "inkOnStucco": 9.12,
+        "inkOnWhite": 9.53,
+        "oceanOnWhite": 2.6,
+        "oceanTextOnWhite": 4.64,
+        "ridgeOnStucco": 3.02,
+        "roofOnStucco": 3.31
+      }
+    },
+    {
+      "id": "2E",
+      "name": "Bright surf",
+      "label": "2E Bright surf",
+      "family": 2,
+      "familyName": "Ocean led",
+      "roles": {
+        "ocean": "#0E8FE0",
+        "mountain": "#CFEAD6",
+        "stucco": "#FFFDF7",
+        "roof": "#E0573A",
+        "sun": "#FFC23D",
+        "ink": "#36291F"
+      },
+      "derived": {
+        "ridge": "#739D7E",
+        "oceanText": "#0C7ABE"
+      },
+      "checks": {
+        "inkOnStucco": 13.82,
+        "inkOnWhite": 14.06,
+        "oceanOnWhite": 3.49,
+        "oceanTextOnWhite": 4.62,
+        "ridgeOnStucco": 3.01,
+        "roofOnStucco": 3.69
+      }
+    },
+    {
+      "id": "2F",
+      "name": "Deep teal sea",
+      "label": "2F Deep teal sea",
+      "family": 2,
+      "familyName": "Ocean led",
+      "roles": {
+        "ocean": "#0F8C8C",
+        "mountain": "#D4EBDC",
+        "stucco": "#F7F4EC",
+        "roof": "#C65A3E",
+        "sun": "#EFB44A",
+        "ink": "#3C3A36"
+      },
+      "derived": {
+        "ridge": "#6C967B",
+        "oceanText": "#0E8383"
+      },
+      "checks": {
+        "inkOnStucco": 10.32,
+        "inkOnWhite": 11.35,
+        "oceanOnWhite": 4.08,
+        "oceanTextOnWhite": 4.57,
+        "ridgeOnStucco": 3.04,
+        "roofOnStucco": 3.87
+      }
+    },
+    {
+      "id": "3A",
+      "name": "Clay and sky",
+      "label": "3A Clay and sky",
+      "family": 3,
+      "familyName": "Terracotta led",
+      "roles": {
+        "ocean": "#3D93C9",
+        "mountain": "#DCE9D2",
+        "stucco": "#FBF3E7",
+        "roof": "#D0683F",
+        "sun": "#F4B545",
+        "ink": "#3E2A1F"
+      },
+      "derived": {
+        "ridge": "#7D936C",
+        "oceanText": "#307DAD"
+      },
+      "checks": {
+        "inkOnStucco": 12.26,
+        "inkOnWhite": 13.5,
+        "oceanOnWhite": 3.38,
+        "oceanTextOnWhite": 4.5,
+        "ridgeOnStucco": 3.05,
+        "roofOnStucco": 3.33
+      }
+    },
+    {
+      "id": "3B",
+      "name": "Brick and bay",
+      "label": "3B Brick and bay",
+      "family": 3,
+      "familyName": "Terracotta led",
+      "roles": {
+        "ocean": "#3389BE",
+        "mountain": "#D9E6CF",
+        "stucco": "#F8F1E6",
+        "roof": "#A9432E",
+        "sun": "#E8A93C",
+        "ink": "#352620"
+      },
+      "derived": {
+        "ridge": "#7C916D",
+        "oceanText": "#2F7DAE"
+      },
+      "checks": {
+        "inkOnStucco": 12.91,
+        "inkOnWhite": 14.49,
+        "oceanOnWhite": 3.84,
+        "oceanTextOnWhite": 4.5,
+        "ridgeOnStucco": 3.05,
+        "roofOnStucco": 5.3
+      }
+    },
+    {
+      "id": "3C",
+      "name": "Coral and cerulean",
+      "label": "3C Coral and cerulean",
+      "family": 3,
+      "familyName": "Terracotta led",
+      "roles": {
+        "ocean": "#2A95CF",
+        "mountain": "#DDEED8",
+        "stucco": "#FDF7EF",
+        "roof": "#E2694F",
+        "sun": "#F7C352",
+        "ink": "#2C3F42"
+      },
+      "derived": {
+        "ridge": "#76986C",
+        "oceanText": "#237DAD"
+      },
+      "checks": {
+        "inkOnStucco": 10.4,
+        "inkOnWhite": 11.07,
+        "oceanOnWhite": 3.33,
+        "oceanTextOnWhite": 4.56,
+        "ridgeOnStucco": 3.05,
+        "roofOnStucco": 3.1
+      }
+    },
+    {
+      "id": "3D",
+      "name": "Soft terracotta",
+      "label": "3D Soft terracotta",
+      "family": 3,
+      "familyName": "Terracotta led",
+      "roles": {
+        "ocean": "#5A9AC2",
+        "mountain": "#E0EAD9",
+        "stucco": "#FAF5EC",
+        "roof": "#C27A5D",
+        "sun": "#E8BC6E",
+        "ink": "#403A36"
+      },
+      "derived": {
+        "ridge": "#809373",
+        "oceanText": "#3C7BA3"
+      },
+      "checks": {
+        "inkOnStucco": 10.3,
+        "inkOnWhite": 11.19,
+        "oceanOnWhite": 3.07,
+        "oceanTextOnWhite": 4.61,
+        "ridgeOnStucco": 3.05,
+        "roofOnStucco": 3.1
+      }
+    },
+    {
+      "id": "3E",
+      "name": "Red tile bright",
+      "label": "3E Red tile bright",
+      "family": 3,
+      "familyName": "Terracotta led",
+      "roles": {
+        "ocean": "#1D86C4",
+        "mountain": "#D2E8C8",
+        "stucco": "#FFF7EA",
+        "roof": "#D9512C",
+        "sun": "#FFB02E",
+        "ink": "#3A241A"
+      },
+      "derived": {
+        "ridge": "#79996A",
+        "oceanText": "#1B7DB7"
+      },
+      "checks": {
+        "inkOnStucco": 13.64,
+        "inkOnWhite": 14.51,
+        "oceanOnWhite": 3.99,
+        "oceanTextOnWhite": 4.5,
+        "ridgeOnStucco": 3,
+        "roofOnStucco": 3.82
+      }
+    },
+    {
+      "id": "3F",
+      "name": "Rosy clay",
+      "label": "3F Rosy clay",
+      "family": 3,
+      "familyName": "Terracotta led",
+      "roles": {
+        "ocean": "#3F8FB8",
+        "mountain": "#DFEBDA",
+        "stucco": "#FBF4EE",
+        "roof": "#CC5F4E",
+        "sun": "#F2B556",
+        "ink": "#1F4644"
+      },
+      "derived": {
+        "ridge": "#7D9574",
+        "oceanText": "#377DA1"
+      },
+      "checks": {
+        "inkOnStucco": 9.55,
+        "inkOnWhite": 10.41,
+        "oceanOnWhite": 3.6,
+        "oceanTextOnWhite": 4.55,
+        "ridgeOnStucco": 3,
+        "roofOnStucco": 3.63
+      }
+    },
+    {
+      "id": "4A",
+      "name": "Sage and stucco",
+      "label": "4A Sage and stucco",
+      "family": 4,
+      "familyName": "Sage and stucco",
+      "roles": {
+        "ocean": "#6AAED6",
+        "mountain": "#DCEBD6",
+        "stucco": "#FBF9F3",
+        "roof": "#D2785A",
+        "sun": "#F3C76A",
+        "ink": "#33433C"
+      },
+      "derived": {
+        "ridge": "#7D9872",
+        "oceanText": "#2F7DAB"
+      },
+      "checks": {
+        "inkOnStucco": 9.93,
+        "inkOnWhite": 10.45,
+        "oceanOnWhite": 2.43,
+        "oceanTextOnWhite": 4.52,
+        "ridgeOnStucco": 3.02,
+        "roofOnStucco": 3.03
+      }
+    },
+    {
+      "id": "4B",
+      "name": "Morning sage",
+      "label": "4B Morning sage",
+      "family": 4,
+      "familyName": "Sage and stucco",
+      "roles": {
+        "ocean": "#7DB8DA",
+        "mountain": "#E2EFDD",
+        "stucco": "#FCFBF7",
+        "roof": "#D98B6E",
+        "sun": "#F5D27E",
+        "ink": "#3E4A45"
+      },
+      "derived": {
+        "ridge": "#7C9971",
+        "oceanText": "#307CA8"
+      },
+      "checks": {
+        "inkOnStucco": 8.93,
+        "inkOnWhite": 9.25,
+        "oceanOnWhite": 2.16,
+        "oceanTextOnWhite": 4.59,
+        "ridgeOnStucco": 3.05,
+        "roofOnStucco": 2.58
+      }
+    },
+    {
+      "id": "4C",
+      "name": "Eucalyptus",
+      "label": "4C Eucalyptus",
+      "family": 4,
+      "familyName": "Sage and stucco",
+      "roles": {
+        "ocean": "#5CA4C4",
+        "mountain": "#D4E7D3",
+        "stucco": "#F9F8F2",
+        "roof": "#C8704F",
+        "sun": "#EDBE62",
+        "ink": "#2E4440"
+      },
+      "derived": {
+        "ridge": "#789676",
+        "oceanText": "#387D9B"
+      },
+      "checks": {
+        "inkOnStucco": 9.79,
+        "inkOnWhite": 10.41,
+        "oceanOnWhite": 2.78,
+        "oceanTextOnWhite": 4.59,
+        "ridgeOnStucco": 3.07,
+        "roofOnStucco": 3.35
+      }
+    },
+    {
+      "id": "4D",
+      "name": "Linen and sage",
+      "label": "4D Linen and sage",
+      "family": 4,
+      "familyName": "Sage and stucco",
+      "roles": {
+        "ocean": "#6FA8CF",
+        "mountain": "#DDE8CF",
+        "stucco": "#FAF4E8",
+        "roof": "#CB7656",
+        "sun": "#EFBE68",
+        "ink": "#463A2F"
+      },
+      "derived": {
+        "ridge": "#809169",
+        "oceanText": "#397CAA"
+      },
+      "checks": {
+        "inkOnStucco": 10.05,
+        "inkOnWhite": 11.01,
+        "oceanOnWhite": 2.57,
+        "oceanTextOnWhite": 4.53,
+        "ridgeOnStucco": 3.11,
+        "roofOnStucco": 3.06
+      }
+    },
+    {
+      "id": "4E",
+      "name": "Coastal mist",
+      "label": "4E Coastal mist",
+      "family": 4,
+      "familyName": "Sage and stucco",
+      "roles": {
+        "ocean": "#8BC0DD",
+        "mountain": "#E4F1E6",
+        "stucco": "#F9FAF7",
+        "roof": "#DB8C73",
+        "sun": "#F2D48A",
+        "ink": "#3D4447"
+      },
+      "derived": {
+        "ridge": "#76987B",
+        "oceanText": "#307BA4"
+      },
+      "checks": {
+        "inkOnStucco": 9.47,
+        "inkOnWhite": 9.92,
+        "oceanOnWhite": 1.97,
+        "oceanTextOnWhite": 4.67,
+        "ridgeOnStucco": 3.06,
+        "roofOnStucco": 2.5
+      }
+    },
+    {
+      "id": "4F",
+      "name": "Bright sage",
+      "label": "4F Bright sage",
+      "family": 4,
+      "familyName": "Sage and stucco",
+      "roles": {
+        "ocean": "#4FA3D8",
+        "mountain": "#D6EBCF",
+        "stucco": "#FCFAF3",
+        "roof": "#D9643F",
+        "sun": "#F6C24A",
+        "ink": "#2F3B35"
+      },
+      "derived": {
+        "ridge": "#76996A",
+        "oceanText": "#277AAF"
+      },
+      "checks": {
+        "inkOnStucco": 11.18,
+        "inkOnWhite": 11.68,
+        "oceanOnWhite": 2.78,
+        "oceanTextOnWhite": 4.68,
+        "ridgeOnStucco": 3.08,
+        "roofOnStucco": 3.44
+      }
+    },
+    {
+      "id": "5A",
+      "name": "Golden hour",
+      "label": "5A Golden hour",
+      "family": 5,
+      "familyName": "Golden hour",
+      "roles": {
+        "ocean": "#3D8DC0",
+        "mountain": "#E0E8C8",
+        "stucco": "#FCF1E2",
+        "roof": "#CF5D3C",
+        "sun": "#F5A947",
+        "ink": "#3F2A1E"
+      },
+      "derived": {
+        "ridge": "#859063",
+        "oceanText": "#367CA9"
+      },
+      "checks": {
+        "inkOnStucco": 12.05,
+        "inkOnWhite": 13.45,
+        "oceanOnWhite": 3.64,
+        "oceanTextOnWhite": 4.55,
+        "ridgeOnStucco": 3.05,
+        "roofOnStucco": 3.56
+      }
+    },
+    {
+      "id": "5B",
+      "name": "Peach sky",
+      "label": "5B Peach sky",
+      "family": 5,
+      "familyName": "Golden hour",
+      "roles": {
+        "ocean": "#4A93C2",
+        "mountain": "#E3EBCF",
+        "stucco": "#FDF2E8",
+        "roof": "#D0644A",
+        "sun": "#F7A97E",
+        "ink": "#43291F"
+      },
+      "derived": {
+        "ridge": "#839063",
+        "oceanText": "#387BA6"
+      },
+      "checks": {
+        "inkOnStucco": 12.09,
+        "inkOnWhite": 13.33,
+        "oceanOnWhite": 3.36,
+        "oceanTextOnWhite": 4.61,
+        "ridgeOnStucco": 3.1,
+        "roofOnStucco": 3.4
+      }
+    },
+    {
+      "id": "5C",
+      "name": "Honey light",
+      "label": "5C Honey light",
+      "family": 5,
+      "familyName": "Golden hour",
+      "roles": {
+        "ocean": "#3286B8",
+        "mountain": "#DCE6C2",
+        "stucco": "#FBF0DC",
+        "roof": "#C2522F",
+        "sun": "#F2B33A",
+        "ink": "#3A2A18"
+      },
+      "derived": {
+        "ridge": "#828F62",
+        "oceanText": "#2F7DAC"
+      },
+      "checks": {
+        "inkOnStucco": 12.2,
+        "inkOnWhite": 13.78,
+        "oceanOnWhite": 4.01,
+        "oceanTextOnWhite": 4.52,
+        "ridgeOnStucco": 3.07,
+        "roofOnStucco": 4.1
+      }
+    },
+    {
+      "id": "5D",
+      "name": "Apricot and teal",
+      "label": "5D Apricot and teal",
+      "family": 5,
+      "familyName": "Golden hour",
+      "roles": {
+        "ocean": "#2F8DBA",
+        "mountain": "#E2EBCF",
+        "stucco": "#FDF0E3",
+        "roof": "#DB6A43",
+        "sun": "#F9A05A",
+        "ink": "#2A403E"
+      },
+      "derived": {
+        "ridge": "#829063",
+        "oceanText": "#2A7EA6"
+      },
+      "checks": {
+        "inkOnStucco": 9.86,
+        "inkOnWhite": 11.04,
+        "oceanOnWhite": 3.72,
+        "oceanTextOnWhite": 4.53,
+        "ridgeOnStucco": 3.06,
+        "roofOnStucco": 3.05
+      }
+    },
+    {
+      "id": "5E",
+      "name": "Soft gold",
+      "label": "5E Soft gold",
+      "family": 5,
+      "familyName": "Golden hour",
+      "roles": {
+        "ocean": "#5C98BE",
+        "mountain": "#E1E8D0",
+        "stucco": "#FAF2E6",
+        "roof": "#C57759",
+        "sun": "#E8B967",
+        "ink": "#48403A"
+      },
+      "derived": {
+        "ridge": "#86916A",
+        "oceanText": "#407CA1"
+      },
+      "checks": {
+        "inkOnStucco": 9.13,
+        "inkOnWhite": 10.14,
+        "oceanOnWhite": 3.14,
+        "oceanTextOnWhite": 4.55,
+        "ridgeOnStucco": 3.01,
+        "roofOnStucco": 3.07
+      }
+    },
+    {
+      "id": "5F",
+      "name": "Sunset tile",
+      "label": "5F Sunset tile",
+      "family": 5,
+      "familyName": "Golden hour",
+      "roles": {
+        "ocean": "#2A7FBF",
+        "mountain": "#DDE6C3",
+        "stucco": "#FCEEDD",
+        "roof": "#C8452E",
+        "sun": "#F59A3B",
+        "ink": "#36221A"
+      },
+      "derived": {
+        "ridge": "#848F62",
+        "oceanText": "#2879B7"
+      },
+      "checks": {
+        "inkOnStucco": 13.15,
+        "inkOnWhite": 14.99,
+        "oceanOnWhite": 4.3,
+        "oceanTextOnWhite": 4.66,
+        "ridgeOnStucco": 3.03,
+        "roofOnStucco": 4.24
+      }
+    },
+    {
+      "id": "6A",
+      "name": "Travel poster",
+      "label": "6A Travel poster",
+      "family": 6,
+      "familyName": "Travel poster",
+      "roles": {
+        "ocean": "#0A7FD1",
+        "mountain": "#C8E6BE",
+        "stucco": "#FBF3E3",
+        "roof": "#D9442A",
+        "sun": "#FFB21F",
+        "ink": "#2B2119"
+      },
+      "derived": {
+        "ridge": "#719765",
+        "oceanText": "#0A79C7"
+      },
+      "checks": {
+        "inkOnStucco": 14.26,
+        "inkOnWhite": 15.74,
+        "oceanOnWhite": 4.23,
+        "oceanTextOnWhite": 4.59,
+        "ridgeOnStucco": 3.01,
+        "roofOnStucco": 3.96
+      }
+    },
+    {
+      "id": "6B",
+      "name": "Riviera poster",
+      "label": "6B Riviera poster",
+      "family": 6,
+      "familyName": "Travel poster",
+      "roles": {
+        "ocean": "#0093C9",
+        "mountain": "#C4E8C9",
+        "stucco": "#FFF6E6",
+        "roof": "#E1502F",
+        "sun": "#FFC21A",
+        "ink": "#1E3B3F"
+      },
+      "derived": {
+        "ridge": "#699B70",
+        "oceanText": "#007DAA"
+      },
+      "checks": {
+        "inkOnStucco": 11.17,
+        "inkOnWhite": 11.98,
+        "oceanOnWhite": 3.49,
+        "oceanTextOnWhite": 4.65,
+        "ridgeOnStucco": 3,
+        "roofOnStucco": 3.63
+      }
+    },
+    {
+      "id": "6C",
+      "name": "Cobalt poster",
+      "label": "6C Cobalt poster",
+      "family": 6,
+      "familyName": "Travel poster",
+      "roles": {
+        "ocean": "#1F64D6",
+        "mountain": "#CDE7C3",
+        "stucco": "#FAF5EA",
+        "roof": "#D84A2B",
+        "sun": "#FFB520",
+        "ink": "#2E2E30"
+      },
+      "derived": {
+        "ridge": "#739766",
+        "oceanText": "#1F64D6"
+      },
+      "checks": {
+        "inkOnStucco": 12.46,
+        "inkOnWhite": 13.55,
+        "oceanOnWhite": 5.45,
+        "oceanTextOnWhite": 5.45,
+        "ridgeOnStucco": 3.04,
+        "roofOnStucco": 3.91
+      }
+    },
+    {
+      "id": "6D",
+      "name": "Teal poster",
+      "label": "6D Teal poster",
+      "family": 6,
+      "familyName": "Travel poster",
+      "roles": {
+        "ocean": "#009C9A",
+        "mountain": "#C9EAD2",
+        "stucco": "#FCF4E4",
+        "roof": "#E35A35",
+        "sun": "#FFBE2E",
+        "ink": "#2A2620"
+      },
+      "derived": {
+        "ridge": "#679975",
+        "oceanText": "#008381"
+      },
+      "checks": {
+        "inkOnStucco": 13.75,
+        "inkOnWhite": 15.04,
+        "oceanOnWhite": 3.38,
+        "oceanTextOnWhite": 4.6,
+        "ridgeOnStucco": 3,
+        "roofOnStucco": 3.32
+      }
+    },
+    {
+      "id": "6E",
+      "name": "Coral poster",
+      "label": "6E Coral poster",
+      "family": 6,
+      "familyName": "Travel poster",
+      "roles": {
+        "ocean": "#1290D8",
+        "mountain": "#CBEBC9",
+        "stucco": "#FFF4E8",
+        "roof": "#F05A45",
+        "sun": "#FFC33A",
+        "ink": "#33261F"
+      },
+      "derived": {
+        "ridge": "#679864",
+        "oceanText": "#0F7AB7"
+      },
+      "checks": {
+        "inkOnStucco": 13.46,
+        "inkOnWhite": 14.61,
+        "oceanOnWhite": 3.5,
+        "oceanTextOnWhite": 4.68,
+        "ridgeOnStucco": 3.1,
+        "roofOnStucco": 3.1
+      }
+    },
+    {
+      "id": "6F",
+      "name": "Citrus poster",
+      "label": "6F Citrus poster",
+      "family": 6,
+      "familyName": "Travel poster",
+      "roles": {
+        "ocean": "#0E86C8",
+        "mountain": "#D0EAB8",
+        "stucco": "#FDF6E3",
+        "roof": "#CF3F25",
+        "sun": "#FF9F1C",
+        "ink": "#24352F"
+      },
+      "derived": {
+        "ridge": "#79985C",
+        "oceanText": "#0D7CBA"
+      },
+      "checks": {
+        "inkOnStucco": 11.98,
+        "inkOnWhite": 12.92,
+        "oceanOnWhite": 3.99,
+        "oceanTextOnWhite": 4.56,
+        "ridgeOnStucco": 3.01,
+        "roofOnStucco": 4.43
+      }
+    }
+  ]
+}

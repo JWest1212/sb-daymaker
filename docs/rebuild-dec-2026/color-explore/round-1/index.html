@@ -1,0 +1,1162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Color directions, round 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root { --page:#FFFFFF; --text:#1F2328; --soft:#5F6670; --line:#E4E4E0; color-scheme: light; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--page); color: var(--text); font-family: Figtree, system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.45; }
+main { max-width: 480px; margin: 0 auto; padding: 16px 16px 48px; }
+h1 { font-size: 26px; line-height: 1.2; margin: 8px 0 8px; }
+h2 { font-size: 22px; line-height: 1.25; margin: 40px 0 4px; }
+.lead, .intro p { color: var(--soft); margin: 0 0 16px; font-size: 15px; }
+.intro ul { color: var(--soft); font-size: 14px; padding-left: 18px; margin: 0 0 16px; }
+nav.jump { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
+nav.jump a { font-size: 14px; font-weight: 600; color: var(--text); text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; }
+.fnum { display: inline-block; min-width: 1.6em; }
+.dirs { display: grid; gap: 20px; }
+.dir { background: var(--g); color: var(--ink); border: 1px solid rgba(0,0,0,.07); border-radius: 18px; padding: 16px; scroll-margin-top: 12px; }
+.now .dir { margin-top: 4px; }
+.dir__head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.dir__head h3 { margin: 0; font-size: 19px; line-height: 1.25; }
+.pid { font-weight: 800; margin-right: 4px; }
+.pick { font-size: 12px; font-weight: 700; white-space: nowrap; color: var(--ink); border: 1.5px solid var(--ink); border-radius: 999px; padding: 2px 8px; }
+.sw { list-style: none; margin: 0 0 14px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px 8px; }
+.sw li { display: grid; gap: 1px; font-size: 13px; line-height: 1.25; }
+.chip { display: block; height: 40px; border-radius: 10px; border: 1px solid rgba(0,0,0,.12); margin-bottom: 4px; }
+.sw b { font-weight: 700; }
+.sw code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; opacity: .85; }
+figure { margin: 0; }
+.logo { margin: 0 -4px 12px; }
+.logo img { display: block; width: 100%; height: auto; }
+.art { display: grid; gap: 12px; margin-bottom: 14px; }
+.art img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 14px; }
+.art figcaption { font-size: 13px; font-weight: 600; margin-top: 4px; opacity: .8; }
+.cards { display: grid; gap: 12px; }
+.card { display: grid; grid-template-columns: 100px minmax(0,1fr); gap: 12px; align-items: start; padding: 12px; border-radius: 18px; background: #FFFFFF; box-shadow: 0 1px 2px var(--sh1), 0 8px 22px var(--sh2); }
+.card__pic { display: block; width: 100px; height: 100px; border-radius: 12px; object-fit: cover; }
+.card__body { min-width: 0; padding-right: 28px; }
+.card__when { margin: 0 0 2px; font-size: 14px; font-weight: 700; line-height: 1.35; color: var(--acc); }
+.card__title { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.35; color: var(--ink); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.card__where { margin: 4px 0 0; font-size: 14px; line-height: 1.35; color: var(--muted); }
+.card__venue { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; }
+.fives { display: grid; gap: 20px; }
+.fiverow { background: var(--g); color: var(--ink); border: 1px solid rgba(0,0,0,.07); border-radius: 18px; padding: 16px; }
+.fiverow h3 { margin: 0 0 8px; font-size: 19px; }
+.fivelogos { display: grid; gap: 8px; }
+.fivelogos img { display: block; width: 100%; max-height: 170px; object-fit: contain; }
+.fivelogos figcaption { font-size: 13px; font-weight: 700; opacity: .75; }
+footer { color: var(--soft); font-size: 13px; margin-top: 40px; }
+
+/* Sheet mode (?sheet=family-2 or ?sheet=five-logos): one section, laid out wide for a saved picture. */
+body.sheet main { max-width: none; width: 1240px; padding: 28px; }
+body.sheet .intro, body.sheet nav.jump, body.sheet .now, body.sheet footer, body.sheet section[data-sheet]:not(.on) { display: none; }
+body.sheet section.on h2 { margin-top: 0; font-size: 30px; }
+body.sheet .dirs { grid-template-columns: repeat(3, minmax(0,1fr)); gap: 24px; }
+body.sheet .art { grid-template-columns: 1fr 1fr; gap: 10px; }
+body.sheet .fiverow { padding: 18px 20px; }
+body.sheet .fivelogos { grid-template-columns: 1.25fr 1.25fr 0.95fr 0.95fr 1.25fr; align-items: end; gap: 18px; }
+body.sheet .fivelogos img { height: 150px; max-height: none; }
+body.sheet .sheet-title { display: block; }
+.sheet-title { display: none; font-size: 15px; color: var(--soft); margin: 0 0 12px; }
+</style>
+</head>
+<body>
+<main>
+  <p class="sheet-title">SB Daymaker color directions, round 1</p>
+  <div class="intro">
+    <h1>SB Daymaker color directions, round 1</h1>
+    <p>Thirty-six palettes built from Santa Barbara’s own colors: ocean blue, light mountain green, white stucco and terracotta roofs. Design exploration only; nothing on the site has changed.</p>
+    <ul>
+      <li>Each direction shows its six colors, the C4 logo, the two pictures and two real event cards in the live card layout.</li>
+      <li>Logos are your round 1 drawings, recolored in code: ridge in a deeper mountain green, wave in ocean, lettering in ink, the capital D in roof red.</li>
+      <li>On the cards the when line is the palette’s ocean, made a little deeper where needed so it reads at 4.5:1 on white.</li>
+    </ul>
+  </div>
+  <nav class="jump" aria-label="Jump to">
+    <a href="#now">Now</a><a href="#family-1">1 Postcard classic</a><a href="#family-2">2 Ocean led</a><a href="#family-3">3 Terracotta led</a><a href="#family-4">4 Sage and stucco</a><a href="#family-5">5 Golden hour</a><a href="#family-6">6 Travel poster</a><a href="#five-logos">Five logos</a>
+  </nav>
+  
+  <section class="now" id="now">
+    <h2>Now</h2>
+    <p class="lead">The live palette and two pictures from the site today, for comparison.</p>
+    <article class="dir" style="--g:#F4F7FA;--ink:#0E2238;--acc:#0B6BCB;--muted:#5B6B7C;--rule:#E1E7EE;--sh1:rgba(14,34,56,0.06);--sh2:rgba(14,34,56,0.08)">
+      <header class="dir__head"><h3>Live site</h3></header>
+      <ul class="sw"><li><span class="chip" style="background:#F4F7FA"></span><b>ground</b><code>#F4F7FA</code></li><li><span class="chip" style="background:#FFFFFF"></span><b>surface</b><code>#FFFFFF</code></li><li><span class="chip" style="background:#0E2238"></span><b>ink</b><code>#0E2238</code></li><li><span class="chip" style="background:#0B6BCB"></span><b>accent</b><code>#0B6BCB</code></li><li><span class="chip" style="background:#F2A33A"></span><b>warm</b><code>#F2A33A</code></li><li><span class="chip" style="background:#5B6B7C"></span><b>muted</b><code>#5B6B7C</code></li></ul>
+      <div class="art">
+        <figure><img src="now/farmers-market-1-day.webp" alt="Live art: farmers market, day"><figcaption>Day (live)</figcaption></figure>
+        <figure><img src="now/wine-1-night.webp" alt="Live art: wine, night"><figcaption>Night (live)</figcaption></figure>
+      </div>
+      <div class="cards">
+      <article class="card">
+        <img class="card__pic" src="now/farmers-market-1-day.webp" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Thu 3 PM</p>
+          <h4 class="card__title">Carpinteria Certified Farmers’ Market</h4>
+          <p class="card__where"><span class="card__venue">Linden Avenue</span><span aria-hidden="true"> · </span>Carpinteria</p>
+        </div>
+      </article>
+      <article class="card">
+        <img class="card__pic" src="now/wine-1-night.webp" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Fri 6:30 PM</p>
+          <h4 class="card__title">California Wine Festival: Sunset Rare &amp; Reserve Tasting</h4>
+          <p class="card__where"><span class="card__venue">Hilton Santa Barbara Beachfront Resort</span><span aria-hidden="true"> · </span>Waterfront</p>
+        </div>
+      </article>
+      </div>
+    </article>
+  </section>
+  
+  <section class="family" id="family-1" data-sheet="family-1">
+    <h2><span class="fnum">1</span> Postcard classic</h2>
+    <p class="lead">The four colors in even balance on a warm stucco white.</p>
+    <div class="dirs">
+    <article class="dir" id="d-1A" style="--g:#FBF5EA;--ink:#3B2B21;--acc:#2D7AB1;--muted:#7E736C;--rule:#E4E1E0;--sh1:rgba(59,43,33,0.06);--sh2:rgba(59,43,33,0.08)">
+      <header class="dir__head"><h3><span class="pid">1A</span> Mission postcard</h3></header>
+      <ul class="sw"><li><span class="chip" style="background:#2E7DB5"></span><b>ocean</b><code>#2E7DB5</code></li><li><span class="chip" style="background:#D3E6CC"></span><b>mountain</b><code>#D3E6CC</code></li><li><span class="chip" style="background:#FBF5EA"></span><b>stucco</b><code>#FBF5EA</code></li><li><span class="chip" style="background:#C2563B"></span><b>roof</b><code>#C2563B</code></li><li><span class="chip" style="background:#F2B23A"></span><b>sun</b><code>#F2B23A</code></li><li><span class="chip" style="background:#3B2B21"></span><b>ink</b><code>#3B2B21</code></li></ul>
+      <figure class="logo"><img src="logos/web/1A-C4.png" alt="C4 logo in 1A Mission postcard colors" loading="lazy"></figure>
+      <div class="art">
+        <figure><img src="art/web/1A-day.jpg" alt="Day art: farmers market, 1A Mission postcard" loading="lazy"><figcaption>Day</figcaption></figure>
+        <figure><img src="art/web/1A-evening.jpg" alt="Evening art: wine on a patio at dusk, 1A Mission postcard" loading="lazy"><figcaption>Evening</figcaption></figure>
+      </div>
+      <div class="cards">
+      <article class="card">
+        <img class="card__pic" src="art/web/1A-day.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Thu 3 PM</p>
+          <h4 class="card__title">Carpinteria Certified Farmers’ Market</h4>
+          <p class="card__where"><span class="card__venue">Linden Avenue</span><span aria-hidden="true"> · </span>Carpinteria</p>
+        </div>
+      </article>
+      <article class="card">
+        <img class="card__pic" src="art/web/1A-evening.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Fri 6:30 PM</p>
+          <h4 class="card__title">California Wine Festival: Sunset Rare &amp; Reserve Tasting</h4>
+          <p class="card__where"><span class="card__venue">Hilton Santa Barbara Beachfront Resort</span><span aria-hidden="true"> · </span>Waterfront</p>
+        </div>
+      </article>
+      </div>
+    </article>
+    <article class="dir" id="d-1B" style="--g:#FDF8EF;--ink:#1F4A4D;--acc:#347BAB;--muted:#59797B;--rule:#E0E6E6;--sh1:rgba(31,74,77,0.06);--sh2:rgba(31,74,77,0.08)">
+      <header class="dir__head"><h3><span class="pid">1B</span> Sea and tile</h3></header>
+      <ul class="sw"><li><span class="chip" style="background:#3B8CC2"></span><b>ocean</b><code>#3B8CC2</code></li><li><span class="chip" style="background:#DCEBD3"></span><b>mountain</b><code>#DCEBD3</code></li><li><span class="chip" style="background:#FDF8EF"></span><b>stucco</b><code>#FDF8EF</code></li><li><span class="chip" style="background:#B9472F"></span><b>roof</b><code>#B9472F</code></li><li><span class="chip" style="background:#F5BE4B"></span><b>sun</b><code>#F5BE4B</code></li><li><span class="chip" style="background:#1F4A4D"></span><b>ink</b><code>#1F4A4D</code></li></ul>
+      <figure class="logo"><img src="logos/web/1B-C4.png" alt="C4 logo in 1B Sea and tile colors" loading="lazy"></figure>
+      <div class="art">
+        <figure><img src="art/web/1B-day.jpg" alt="Day art: farmers market, 1B Sea and tile" loading="lazy"><figcaption>Day</figcaption></figure>
+        <figure><img src="art/web/1B-evening.jpg" alt="Evening art: wine on a patio at dusk, 1B Sea and tile" loading="lazy"><figcaption>Evening</figcaption></figure>
+      </div>
+      <div class="cards">
+      <article class="card">
+        <img class="card__pic" src="art/web/1B-day.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Thu 3 PM</p>
+          <h4 class="card__title">Carpinteria Certified Farmers’ Market</h4>
+          <p class="card__where"><span class="card__venue">Linden Avenue</span><span aria-hidden="true"> · </span>Carpinteria</p>
+        </div>
+      </article>
+      <article class="card">
+        <img class="card__pic" src="art/web/1B-evening.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Fri 6:30 PM</p>
+          <h4 class="card__title">California Wine Festival: Sunset Rare &amp; Reserve Tasting</h4>
+          <p class="card__where"><span class="card__venue">Hilton Santa Barbara Beachfront Resort</span><span aria-hidden="true"> · </span>Waterfront</p>
+        </div>
+      </article>
+      </div>
+    </article>
+    <article class="dir" id="d-1C" style="--g:#FAF6EE;--ink:#3D3A38;--acc:#427BA3;--muted:#737170;--rule:#E4E3E3;--sh1:rgba(61,58,56,0.06);--sh2:rgba(61,58,56,0.08)">
+      <header class="dir__head"><h3><span class="pid">1C</span> Faded postcard</h3></header>
+      <ul class="sw"><li><span class="chip" style="background:#5B95BD"></span><b>ocean</b><code>#5B95BD</code></li><li><span class="chip" style="background:#DDE8D6"></span><b>mountain</b><code>#DDE8D6</code></li><li><span class="chip" style="background:#FAF6EE"></span><b>stucco</b><code>#FAF6EE</code></li><li><span class="chip" style="background:#C46F55"></span><b>roof</b><code>#C46F55</code></li><li><span class="chip" style="background:#EBC06A"></span><b>sun</b><code>#EBC06A</code></li><li><span class="chip" style="background:#3D3A38"></span><b>ink</b><code>#3D3A38</code></li></ul>
+      <figure class="logo"><img src="logos/web/1C-C4.png" alt="C4 logo in 1C Faded postcard colors" loading="lazy"></figure>
+      <div class="art">
+        <figure><img src="art/web/1C-day.jpg" alt="Day art: farmers market, 1C Faded postcard" loading="lazy"><figcaption>Day</figcaption></figure>
+        <figure><img src="art/web/1C-evening.jpg" alt="Evening art: wine on a patio at dusk, 1C Faded postcard" loading="lazy"><figcaption>Evening</figcaption></figure>
+      </div>
+      <div class="cards">
+      <article class="card">
+        <img class="card__pic" src="art/web/1C-day.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Thu 3 PM</p>
+          <h4 class="card__title">Carpinteria Certified Farmers’ Market</h4>
+          <p class="card__where"><span class="card__venue">Linden Avenue</span><span aria-hidden="true"> · </span>Carpinteria</p>
+        </div>
+      </article>
+      <article class="card">
+        <img class="card__pic" src="art/web/1C-evening.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Fri 6:30 PM</p>
+          <h4 class="card__title">California Wine Festival: Sunset Rare &amp; Reserve Tasting</h4>
+          <p class="card__where"><span class="card__venue">Hilton Santa Barbara Beachfront Resort</span><span aria-hidden="true"> · </span>Waterfront</p>
+        </div>
+      </article>
+      </div>
+    </article>
+    <article class="dir" id="d-1D" style="--g:#FFF8EC;--ink:#33261D;--acc:#1C7AB7;--muted:#78706A;--rule:#E2E1DF;--sh1:rgba(51,38,29,0.06);--sh2:rgba(51,38,29,0.08)">
+      <header class="dir__head"><h3><span class="pid">1D</span> Bright postcard</h3><span class="pick">Claude’s pick 1</span></header>
+      <ul class="sw"><li><span class="chip" style="background:#1F86C9"></span><b>ocean</b><code>#1F86C9</code></li><li><span class="chip" style="background:#CDE8C4"></span><b>mountain</b><code>#CDE8C4</code></li><li><span class="chip" style="background:#FFF8EC"></span><b>stucco</b><code>#FFF8EC</code></li><li><span class="chip" style="background:#D24E2E"></span><b>roof</b><code>#D24E2E</code></li><li><span class="chip" style="background:#FFB833"></span><b>sun</b><code>#FFB833</code></li><li><span class="chip" style="background:#33261D"></span><b>ink</b><code>#33261D</code></li></ul>
+      <figure class="logo"><img src="logos/web/1D-C4.png" alt="C4 logo in 1D Bright postcard colors" loading="lazy"></figure>
+      <div class="art">
+        <figure><img src="art/web/1D-day.jpg" alt="Day art: farmers market, 1D Bright postcard" loading="lazy"><figcaption>Day</figcaption></figure>
+        <figure><img src="art/web/1D-evening.jpg" alt="Evening art: wine on a patio at dusk, 1D Bright postcard" loading="lazy"><figcaption>Evening</figcaption></figure>
+      </div>
+      <div class="cards">
+      <article class="card">
+        <img class="card__pic" src="art/web/1D-day.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Thu 3 PM</p>
+          <h4 class="card__title">Carpinteria Certified Farmers’ Market</h4>
+          <p class="card__where"><span class="card__venue">Linden Avenue</span><span aria-hidden="true"> · </span>Carpinteria</p>
+        </div>
+      </article>
+      <article class="card">
+        <img class="card__pic" src="art/web/1D-evening.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Fri 6:30 PM</p>
+          <h4 class="card__title">California Wine Festival: Sunset Rare &amp; Reserve Tasting</h4>
+          <p class="card__where"><span class="card__venue">Hilton Santa Barbara Beachfront Resort</span><span aria-hidden="true"> · </span>Waterfront</p>
+        </div>
+      </article>
+      </div>
+    </article>
+    <article class="dir" id="d-1E" style="--g:#F8F7F2;--ink:#263F44;--acc:#297AAE;--muted:#637578;--rule:#E1E4E5;--sh1:rgba(38,63,68,0.06);--sh2:rgba(38,63,68,0.08)">
+      <header class="dir__head"><h3><span class="pid">1E</span> Cool white postcard</h3></header>
+      <ul class="sw"><li><span class="chip" style="background:#2D86BF"></span><b>ocean</b><code>#2D86BF</code></li><li><span class="chip" style="background:#D6EAD8"></span><b>mountain</b><code>#D6EAD8</code></li><li><span class="chip" style="background:#F8F7F2"></span><b>stucco</b><code>#F8F7F2</code></li><li><span class="chip" style="background:#BF4E3A"></span><b>roof</b><code>#BF4E3A</code></li><li><span class="chip" style="background:#F0A93A"></span><b>sun</b><code>#F0A93A</code></li><li><span class="chip" style="background:#263F44"></span><b>ink</b><code>#263F44</code></li></ul>
+      <figure class="logo"><img src="logos/web/1E-C4.png" alt="C4 logo in 1E Cool white postcard colors" loading="lazy"></figure>
+      <div class="art">
+        <figure><img src="art/web/1E-day.jpg" alt="Day art: farmers market, 1E Cool white postcard" loading="lazy"><figcaption>Day</figcaption></figure>
+        <figure><img src="art/web/1E-evening.jpg" alt="Evening art: wine on a patio at dusk, 1E Cool white postcard" loading="lazy"><figcaption>Evening</figcaption></figure>
+      </div>
+      <div class="cards">
+      <article class="card">
+        <img class="card__pic" src="art/web/1E-day.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Thu 3 PM</p>
+          <h4 class="card__title">Carpinteria Certified Farmers’ Market</h4>
+          <p class="card__where"><span class="card__venue">Linden Avenue</span><span aria-hidden="true"> · </span>Carpinteria</p>
+        </div>
+      </article>
+      <article class="card">
+        <img class="card__pic" src="art/web/1E-evening.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Fri 6:30 PM</p>
+          <h4 class="card__title">California Wine Festival: Sunset Rare &amp; Reserve Tasting</h4>
+          <p class="card__where"><span class="card__venue">Hilton Santa Barbara Beachfront Resort</span><span aria-hidden="true"> · </span>Waterfront</p>
+        </div>
+      </article>
+      </div>
+    </article>
+    <article class="dir" id="d-1F" style="--g:#F9EFDD;--ink:#45311F;--acc:#2F7BA5;--muted:#7D6F62;--rule:#E5E2E0;--sh1:rgba(69,49,31,0.06);--sh2:rgba(69,49,31,0.08)">
+      <header class="dir__head"><h3><span class="pid">1F</span> Adobe postcard</h3></header>
+      <ul class="sw"><li><span class="chip" style="background:#3487B5"></span><b>ocean</b><code>#3487B5</code></li><li><span class="chip" style="background:#D9E5C5"></span><b>mountain</b><code>#D9E5C5</code></li><li><span class="chip" style="background:#F9EFDD"></span><b>stucco</b><code>#F9EFDD</code></li><li><span class="chip" style="background:#B4512F"></span><b>roof</b><code>#B4512F</code></li><li><span class="chip" style="background:#E9A23B"></span><b>sun</b><code>#E9A23B</code></li><li><span class="chip" style="background:#45311F"></span><b>ink</b><code>#45311F</code></li></ul>
+      <figure class="logo"><img src="logos/web/1F-C4.png" alt="C4 logo in 1F Adobe postcard colors" loading="lazy"></figure>
+      <div class="art">
+        <figure><img src="art/web/1F-day.jpg" alt="Day art: farmers market, 1F Adobe postcard" loading="lazy"><figcaption>Day</figcaption></figure>
+        <figure><img src="art/web/1F-evening.jpg" alt="Evening art: wine on a patio at dusk, 1F Adobe postcard" loading="lazy"><figcaption>Evening</figcaption></figure>
+      </div>
+      <div class="cards">
+      <article class="card">
+        <img class="card__pic" src="art/web/1F-day.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Thu 3 PM</p>
+          <h4 class="card__title">Carpinteria Certified Farmers’ Market</h4>
+          <p class="card__where"><span class="card__venue">Linden Avenue</span><span aria-hidden="true"> · </span>Carpinteria</p>
+        </div>
+      </article>
+      <article class="card">
+        <img class="card__pic" src="art/web/1F-evening.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Fri 6:30 PM</p>
+          <h4 class="card__title">California Wine Festival: Sunset Rare &amp; Reserve Tasting</h4>
+          <p class="card__where"><span class="card__venue">Hilton Santa Barbara Beachfront Resort</span><span aria-hidden="true"> · </span>Waterfront</p>
+        </div>
+      </article>
+      </div>
+    </article>
+    </div>
+  </section>
+  <section class="family" id="family-2" data-sheet="family-2">
+    <h2><span class="fnum">2</span> Ocean led</h2>
+    <p class="lead">Bright mid blues do the most work, terracotta is the accent.</p>
+    <div class="dirs">
+    <article class="dir" id="d-2A" style="--g:#F9F7F1;--ink:#23413F;--acc:#1A7BB7;--muted:#617675;--rule:#E0E4E4;--sh1:rgba(35,65,63,0.06);--sh2:rgba(35,65,63,0.08)">
+      <header class="dir__head"><h3><span class="pid">2A</span> Cerulean and clay</h3></header>
+      <ul class="sw"><li><span class="chip" style="background:#1E90D6"></span><b>ocean</b><code>#1E90D6</code></li><li><span class="chip" style="background:#D5ECD9"></span><b>mountain</b><code>#D5ECD9</code></li><li><span class="chip" style="background:#F9F7F1"></span><b>stucco</b><code>#F9F7F1</code></li><li><span class="chip" style="background:#CF5B3A"></span><b>roof</b><code>#CF5B3A</code></li><li><span class="chip" style="background:#F6C04A"></span><b>sun</b><code>#F6C04A</code></li><li><span class="chip" style="background:#23413F"></span><b>ink</b><code>#23413F</code></li></ul>
+      <figure class="logo"><img src="logos/web/2A-C4.png" alt="C4 logo in 2A Cerulean and clay colors" loading="lazy"></figure>
+      <div class="art">
+        <figure><img src="art/web/2A-day.jpg" alt="Day art: farmers market, 2A Cerulean and clay" loading="lazy"><figcaption>Day</figcaption></figure>
+        <figure><img src="art/web/2A-evening.jpg" alt="Evening art: wine on a patio at dusk, 2A Cerulean and clay" loading="lazy"><figcaption>Evening</figcaption></figure>
+      </div>
+      <div class="cards">
+      <article class="card">
+        <img class="card__pic" src="art/web/2A-day.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Thu 3 PM</p>
+          <h4 class="card__title">Carpinteria Certified Farmers’ Market</h4>
+          <p class="card__where"><span class="card__venue">Linden Avenue</span><span aria-hidden="true"> · </span>Carpinteria</p>
+        </div>
+      </article>
+      <article class="card">
+        <img class="card__pic" src="art/web/2A-evening.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Fri 6:30 PM</p>
+          <h4 class="card__title">California Wine Festival: Sunset Rare &amp; Reserve Tasting</h4>
+          <p class="card__where"><span class="card__venue">Hilton Santa Barbara Beachfront Resort</span><span aria-hidden="true"> · </span>Waterfront</p>
+        </div>
+      </article>
+      </div>
+    </article>
+    <article class="dir" id="d-2B" style="--g:#F8F6EF;--ink:#1D3B3D;--acc:#178290;--muted:#617677;--rule:#DFE4E4;--sh1:rgba(29,59,61,0.06);--sh2:rgba(29,59,61,0.08)">
+      <header class="dir__head"><h3><span class="pid">2B</span> Teal harbor</h3></header>
+      <ul class="sw"><li><span class="chip" style="background:#1B9AAA"></span><b>ocean</b><code>#1B9AAA</code></li><li><span class="chip" style="background:#D8EEDD"></span><b>mountain</b><code>#D8EEDD</code></li><li><span class="chip" style="background:#F8F6EF"></span><b>stucco</b><code>#F8F6EF</code></li><li><span class="chip" style="background:#C9583C"></span><b>roof</b><code>#C9583C</code></li><li><span class="chip" style="background:#F4B942"></span><b>sun</b><code>#F4B942</code></li><li><span class="chip" style="background:#1D3B3D"></span><b>ink</b><code>#1D3B3D</code></li></ul>
+      <figure class="logo"><img src="logos/web/2B-C4.png" alt="C4 logo in 2B Teal harbor colors" loading="lazy"></figure>
+      <div class="art">
+        <figure><img src="art/web/2B-day.jpg" alt="Day art: farmers market, 2B Teal harbor" loading="lazy"><figcaption>Day</figcaption></figure>
+        <figure><img src="art/web/2B-evening.jpg" alt="Evening art: wine on a patio at dusk, 2B Teal harbor" loading="lazy"><figcaption>Evening</figcaption></figure>
+      </div>
+      <div class="cards">
+      <article class="card">
+        <img class="card__pic" src="art/web/2B-day.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Thu 3 PM</p>
+          <h4 class="card__title">Carpinteria Certified Farmers’ Market</h4>
+          <p class="card__where"><span class="card__venue">Linden Avenue</span><span aria-hidden="true"> · </span>Carpinteria</p>
+        </div>
+      </article>
+      <article class="card">
+        <img class="card__pic" src="art/web/2B-evening.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Fri 6:30 PM</p>
+          <h4 class="card__title">California Wine Festival: Sunset Rare &amp; Reserve Tasting</h4>
+          <p class="card__where"><span class="card__venue">Hilton Santa Barbara Beachfront Resort</span><span aria-hidden="true"> · </span>Waterfront</p>
+        </div>
+      </article>
+      </div>
+    </article>
+    <article class="dir" id="d-2C" style="--g:#FAF8F2;--ink:#3A3A3C;--acc:#2F6FD0;--muted:#757576;--rule:#E3E3E4;--sh1:rgba(58,58,60,0.06);--sh2:rgba(58,58,60,0.08)">
+      <header class="dir__head"><h3><span class="pid">2C</span> Cobalt and brick</h3></header>
+      <ul class="sw"><li><span class="chip" style="background:#2F6FD0"></span><b>ocean</b><code>#2F6FD0</code></li><li><span class="chip" style="background:#DDEBD7"></span><b>mountain</b><code>#DDEBD7</code></li><li><span class="chip" style="background:#FAF8F2"></span><b>stucco</b><code>#FAF8F2</code></li><li><span class="chip" style="background:#B94A32"></span><b>roof</b><code>#B94A32</code></li><li><span class="chip" style="background:#F5B53C"></span><b>sun</b><code>#F5B53C</code></li><li><span class="chip" style="background:#3A3A3C"></span><b>ink</b><code>#3A3A3C</code></li></ul>
+      <figure class="logo"><img src="logos/web/2C-C4.png" alt="C4 logo in 2C Cobalt and brick colors" loading="lazy"></figure>
+      <div class="art">
+        <figure><img src="art/web/2C-day.jpg" alt="Day art: farmers market, 2C Cobalt and brick" loading="lazy"><figcaption>Day</figcaption></figure>
+        <figure><img src="art/web/2C-evening.jpg" alt="Evening art: wine on a patio at dusk, 2C Cobalt and brick" loading="lazy"><figcaption>Evening</figcaption></figure>
+      </div>
+      <div class="cards">
+      <article class="card">
+        <img class="card__pic" src="art/web/2C-day.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Thu 3 PM</p>
+          <h4 class="card__title">Carpinteria Certified Farmers’ Market</h4>
+          <p class="card__where"><span class="card__venue">Linden Avenue</span><span aria-hidden="true"> · </span>Carpinteria</p>
+        </div>
+      </article>
+      <article class="card">
+        <img class="card__pic" src="art/web/2C-evening.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Fri 6:30 PM</p>
+          <h4 class="card__title">California Wine Festival: Sunset Rare &amp; Reserve Tasting</h4>
+          <p class="card__where"><span class="card__venue">Hilton Santa Barbara Beachfront Resort</span><span aria-hidden="true"> · </span>Waterfront</p>
+        </div>
+      </article>
+      </div>
+    </article>
+    <article class="dir" id="d-2D" style="--g:#FBFAF5;--ink:#2B4A52;--acc:#217BB0;--muted:#62797F;--rule:#E1E6E7;--sh1:rgba(43,74,82,0.06);--sh2:rgba(43,74,82,0.08)">
+      <header class="dir__head"><h3><span class="pid">2D</span> Lagoon</h3></header>
+      <ul class="sw"><li><span class="chip" style="background:#4FA9DE"></span><b>ocean</b><code>#4FA9DE</code></li><li><span class="chip" style="background:#DCF0E2"></span><b>mountain</b><code>#DCF0E2</code></li><li><span class="chip" style="background:#FBFAF5"></span><b>stucco</b><code>#FBFAF5</code></li><li><span class="chip" style="background:#D9694A"></span><b>roof</b><code>#D9694A</code></li><li><span class="chip" style="background:#F7C75A"></span><b>sun</b><code>#F7C75A</code></li><li><span class="chip" style="background:#2B4A52"></span><b>ink</b><code>#2B4A52</code></li></ul>
+      <figure class="logo"><img src="logos/web/2D-C4.png" alt="C4 logo in 2D Lagoon colors" loading="lazy"></figure>
+      <div class="art">
+        <figure><img src="art/web/2D-day.jpg" alt="Day art: farmers market, 2D Lagoon" loading="lazy"><figcaption>Day</figcaption></figure>
+        <figure><img src="art/web/2D-evening.jpg" alt="Evening art: wine on a patio at dusk, 2D Lagoon" loading="lazy"><figcaption>Evening</figcaption></figure>
+      </div>
+      <div class="cards">
+      <article class="card">
+        <img class="card__pic" src="art/web/2D-day.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Thu 3 PM</p>
+          <h4 class="card__title">Carpinteria Certified Farmers’ Market</h4>
+          <p class="card__where"><span class="card__venue">Linden Avenue</span><span aria-hidden="true"> · </span>Carpinteria</p>
+        </div>
+      </article>
+      <article class="card">
+        <img class="card__pic" src="art/web/2D-evening.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Fri 6:30 PM</p>
+          <h4 class="card__title">California Wine Festival: Sunset Rare &amp; Reserve Tasting</h4>
+          <p class="card__where"><span class="card__venue">Hilton Santa Barbara Beachfront Resort</span><span aria-hidden="true"> · </span>Waterfront</p>
+        </div>
+      </article>
+      </div>
+    </article>
+    <article class="dir" id="d-2E" style="--g:#FFFDF7;--ink:#36291F;--acc:#0C7ABE;--muted:#7A726B;--rule:#E3E1E0;--sh1:rgba(54,41,31,0.06);--sh2:rgba(54,41,31,0.08)">
+      <header class="dir__head"><h3><span class="pid">2E</span> Bright surf</h3></header>
+      <ul class="sw"><li><span class="chip" style="background:#0E8FE0"></span><b>ocean</b><code>#0E8FE0</code></li><li><span class="chip" style="background:#CFEAD6"></span><b>mountain</b><code>#CFEAD6</code></li><li><span class="chip" style="background:#FFFDF7"></span><b>stucco</b><code>#FFFDF7</code></li><li><span class="chip" style="background:#E0573A"></span><b>roof</b><code>#E0573A</code></li><li><span class="chip" style="background:#FFC23D"></span><b>sun</b><code>#FFC23D</code></li><li><span class="chip" style="background:#36291F"></span><b>ink</b><code>#36291F</code></li></ul>
+      <figure class="logo"><img src="logos/web/2E-C4.png" alt="C4 logo in 2E Bright surf colors" loading="lazy"></figure>
+      <div class="art">
+        <figure><img src="art/web/2E-day.jpg" alt="Day art: farmers market, 2E Bright surf" loading="lazy"><figcaption>Day</figcaption></figure>
+        <figure><img src="art/web/2E-evening.jpg" alt="Evening art: wine on a patio at dusk, 2E Bright surf" loading="lazy"><figcaption>Evening</figcaption></figure>
+      </div>
+      <div class="cards">
+      <article class="card">
+        <img class="card__pic" src="art/web/2E-day.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Thu 3 PM</p>
+          <h4 class="card__title">Carpinteria Certified Farmers’ Market</h4>
+          <p class="card__where"><span class="card__venue">Linden Avenue</span><span aria-hidden="true"> · </span>Carpinteria</p>
+        </div>
+      </article>
+      <article class="card">
+        <img class="card__pic" src="art/web/2E-evening.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Fri 6:30 PM</p>
+          <h4 class="card__title">California Wine Festival: Sunset Rare &amp; Reserve Tasting</h4>
+          <p class="card__where"><span class="card__venue">Hilton Santa Barbara Beachfront Resort</span><span aria-hidden="true"> · </span>Waterfront</p>
+        </div>
+      </article>
+      </div>
+    </article>
+    <article class="dir" id="d-2F" style="--g:#F7F4EC;--ink:#3C3A36;--acc:#0E8383;--muted:#767572;--rule:#E4E3E3;--sh1:rgba(60,58,54,0.06);--sh2:rgba(60,58,54,0.08)">
+      <header class="dir__head"><h3><span class="pid">2F</span> Deep teal sea</h3></header>
+      <ul class="sw"><li><span class="chip" style="background:#0F8C8C"></span><b>ocean</b><code>#0F8C8C</code></li><li><span class="chip" style="background:#D4EBDC"></span><b>mountain</b><code>#D4EBDC</code></li><li><span class="chip" style="background:#F7F4EC"></span><b>stucco</b><code>#F7F4EC</code></li><li><span class="chip" style="background:#C65A3E"></span><b>roof</b><code>#C65A3E</code></li><li><span class="chip" style="background:#EFB44A"></span><b>sun</b><code>#EFB44A</code></li><li><span class="chip" style="background:#3C3A36"></span><b>ink</b><code>#3C3A36</code></li></ul>
+      <figure class="logo"><img src="logos/web/2F-C4.png" alt="C4 logo in 2F Deep teal sea colors" loading="lazy"></figure>
+      <div class="art">
+        <figure><img src="art/web/2F-day.jpg" alt="Day art: farmers market, 2F Deep teal sea" loading="lazy"><figcaption>Day</figcaption></figure>
+        <figure><img src="art/web/2F-evening.jpg" alt="Evening art: wine on a patio at dusk, 2F Deep teal sea" loading="lazy"><figcaption>Evening</figcaption></figure>
+      </div>
+      <div class="cards">
+      <article class="card">
+        <img class="card__pic" src="art/web/2F-day.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Thu 3 PM</p>
+          <h4 class="card__title">Carpinteria Certified Farmers’ Market</h4>
+          <p class="card__where"><span class="card__venue">Linden Avenue</span><span aria-hidden="true"> · </span>Carpinteria</p>
+        </div>
+      </article>
+      <article class="card">
+        <img class="card__pic" src="art/web/2F-evening.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Fri 6:30 PM</p>
+          <h4 class="card__title">California Wine Festival: Sunset Rare &amp; Reserve Tasting</h4>
+          <p class="card__where"><span class="card__venue">Hilton Santa Barbara Beachfront Resort</span><span aria-hidden="true"> · </span>Waterfront</p>
+        </div>
+      </article>
+      </div>
+    </article>
+    </div>
+  </section>
+  <section class="family" id="family-3" data-sheet="family-3">
+    <h2><span class="fnum">3</span> Terracotta led</h2>
+    <p class="lead">Roof red does the most work, blue is the accent.</p>
+    <div class="dirs">
+    <article class="dir" id="d-3A" style="--g:#FBF3E7;--ink:#3E2A1F;--acc:#307DAD;--muted:#80726B;--rule:#E4E1E0;--sh1:rgba(62,42,31,0.06);--sh2:rgba(62,42,31,0.08)">
+      <header class="dir__head"><h3><span class="pid">3A</span> Clay and sky</h3></header>
+      <ul class="sw"><li><span class="chip" style="background:#3D93C9"></span><b>ocean</b><code>#3D93C9</code></li><li><span class="chip" style="background:#DCE9D2"></span><b>mountain</b><code>#DCE9D2</code></li><li><span class="chip" style="background:#FBF3E7"></span><b>stucco</b><code>#FBF3E7</code></li><li><span class="chip" style="background:#D0683F"></span><b>roof</b><code>#D0683F</code></li><li><span class="chip" style="background:#F4B545"></span><b>sun</b><code>#F4B545</code></li><li><span class="chip" style="background:#3E2A1F"></span><b>ink</b><code>#3E2A1F</code></li></ul>
+      <figure class="logo"><img src="logos/web/3A-C4.png" alt="C4 logo in 3A Clay and sky colors" loading="lazy"></figure>
+      <div class="art">
+        <figure><img src="art/web/3A-day.jpg" alt="Day art: farmers market, 3A Clay and sky" loading="lazy"><figcaption>Day</figcaption></figure>
+        <figure><img src="art/web/3A-evening.jpg" alt="Evening art: wine on a patio at dusk, 3A Clay and sky" loading="lazy"><figcaption>Evening</figcaption></figure>
+      </div>
+      <div class="cards">
+      <article class="card">
+        <img class="card__pic" src="art/web/3A-day.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Thu 3 PM</p>
+          <h4 class="card__title">Carpinteria Certified Farmers’ Market</h4>
+          <p class="card__where"><span class="card__venue">Linden Avenue</span><span aria-hidden="true"> · </span>Carpinteria</p>
+        </div>
+      </article>
+      <article class="card">
+        <img class="card__pic" src="art/web/3A-evening.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Fri 6:30 PM</p>
+          <h4 class="card__title">California Wine Festival: Sunset Rare &amp; Reserve Tasting</h4>
+          <p class="card__where"><span class="card__venue">Hilton Santa Barbara Beachfront Resort</span><span aria-hidden="true"> · </span>Waterfront</p>
+        </div>
+      </article>
+      </div>
+    </article>
+    <article class="dir" id="d-3B" style="--g:#F8F1E6;--ink:#352620;--acc:#2F7DAE;--muted:#7A706C;--rule:#E3E1E0;--sh1:rgba(53,38,32,0.06);--sh2:rgba(53,38,32,0.08)">
+      <header class="dir__head"><h3><span class="pid">3B</span> Brick and bay</h3></header>
+      <ul class="sw"><li><span class="chip" style="background:#3389BE"></span><b>ocean</b><code>#3389BE</code></li><li><span class="chip" style="background:#D9E6CF"></span><b>mountain</b><code>#D9E6CF</code></li><li><span class="chip" style="background:#F8F1E6"></span><b>stucco</b><code>#F8F1E6</code></li><li><span class="chip" style="background:#A9432E"></span><b>roof</b><code>#A9432E</code></li><li><span class="chip" style="background:#E8A93C"></span><b>sun</b><code>#E8A93C</code></li><li><span class="chip" style="background:#352620"></span><b>ink</b><code>#352620</code></li></ul>
+      <figure class="logo"><img src="logos/web/3B-C4.png" alt="C4 logo in 3B Brick and bay colors" loading="lazy"></figure>
+      <div class="art">
+        <figure><img src="art/web/3B-day.jpg" alt="Day art: farmers market, 3B Brick and bay" loading="lazy"><figcaption>Day</figcaption></figure>
+        <figure><img src="art/web/3B-evening.jpg" alt="Evening art: wine on a patio at dusk, 3B Brick and bay" loading="lazy"><figcaption>Evening</figcaption></figure>
+      </div>
+      <div class="cards">
+      <article class="card">
+        <img class="card__pic" src="art/web/3B-day.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Thu 3 PM</p>
+          <h4 class="card__title">Carpinteria Certified Farmers’ Market</h4>
+          <p class="card__where"><span class="card__venue">Linden Avenue</span><span aria-hidden="true"> · </span>Carpinteria</p>
+        </div>
+      </article>
+      <article class="card">
+        <img class="card__pic" src="art/web/3B-evening.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Fri 6:30 PM</p>
+          <h4 class="card__title">California Wine Festival: Sunset Rare &amp; Reserve Tasting</h4>
+          <p class="card__where"><span class="card__venue">Hilton Santa Barbara Beachfront Resort</span><span aria-hidden="true"> · </span>Waterfront</p>
+        </div>
+      </article>
+      </div>
+    </article>
+    <article class="dir" id="d-3C" style="--g:#FDF7EF;--ink:#2C3F42;--acc:#237DAD;--muted:#677577;--rule:#E1E4E5;--sh1:rgba(44,63,66,0.06);--sh2:rgba(44,63,66,0.08)">
+      <header class="dir__head"><h3><span class="pid">3C</span> Coral and cerulean</h3></header>
+      <ul class="sw"><li><span class="chip" style="background:#2A95CF"></span><b>ocean</b><code>#2A95CF</code></li><li><span class="chip" style="background:#DDEED8"></span><b>mountain</b><code>#DDEED8</code></li><li><span class="chip" style="background:#FDF7EF"></span><b>stucco</b><code>#FDF7EF</code></li><li><span class="chip" style="background:#E2694F"></span><b>roof</b><code>#E2694F</code></li><li><span class="chip" style="background:#F7C352"></span><b>sun</b><code>#F7C352</code></li><li><span class="chip" style="background:#2C3F42"></span><b>ink</b><code>#2C3F42</code></li></ul>
+      <figure class="logo"><img src="logos/web/3C-C4.png" alt="C4 logo in 3C Coral and cerulean colors" loading="lazy"></figure>
+      <div class="art">
+        <figure><img src="art/web/3C-day.jpg" alt="Day art: farmers market, 3C Coral and cerulean" loading="lazy"><figcaption>Day</figcaption></figure>
+        <figure><img src="art/web/3C-evening.jpg" alt="Evening art: wine on a patio at dusk, 3C Coral and cerulean" loading="lazy"><figcaption>Evening</figcaption></figure>
+      </div>
+      <div class="cards">
+      <article class="card">
+        <img class="card__pic" src="art/web/3C-day.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Thu 3 PM</p>
+          <h4 class="card__title">Carpinteria Certified Farmers’ Market</h4>
+          <p class="card__where"><span class="card__venue">Linden Avenue</span><span aria-hidden="true"> · </span>Carpinteria</p>
+        </div>
+      </article>
+      <article class="card">
+        <img class="card__pic" src="art/web/3C-evening.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Fri 6:30 PM</p>
+          <h4 class="card__title">California Wine Festival: Sunset Rare &amp; Reserve Tasting</h4>
+          <p class="card__where"><span class="card__venue">Hilton Santa Barbara Beachfront Resort</span><span aria-hidden="true"> · </span>Waterfront</p>
+        </div>
+      </article>
+      </div>
+    </article>
+    <article class="dir" id="d-3D" style="--g:#FAF5EC;--ink:#403A36;--acc:#3C7BA3;--muted:#75716E;--rule:#E4E3E3;--sh1:rgba(64,58,54,0.06);--sh2:rgba(64,58,54,0.08)">
+      <header class="dir__head"><h3><span class="pid">3D</span> Soft terracotta</h3></header>
+      <ul class="sw"><li><span class="chip" style="background:#5A9AC2"></span><b>ocean</b><code>#5A9AC2</code></li><li><span class="chip" style="background:#E0EAD9"></span><b>mountain</b><code>#E0EAD9</code></li><li><span class="chip" style="background:#FAF5EC"></span><b>stucco</b><code>#FAF5EC</code></li><li><span class="chip" style="background:#C27A5D"></span><b>roof</b><code>#C27A5D</code></li><li><span class="chip" style="background:#E8BC6E"></span><b>sun</b><code>#E8BC6E</code></li><li><span class="chip" style="background:#403A36"></span><b>ink</b><code>#403A36</code></li></ul>
+      <figure class="logo"><img src="logos/web/3D-C4.png" alt="C4 logo in 3D Soft terracotta colors" loading="lazy"></figure>
+      <div class="art">
+        <figure><img src="art/web/3D-day.jpg" alt="Day art: farmers market, 3D Soft terracotta" loading="lazy"><figcaption>Day</figcaption></figure>
+        <figure><img src="art/web/3D-evening.jpg" alt="Evening art: wine on a patio at dusk, 3D Soft terracotta" loading="lazy"><figcaption>Evening</figcaption></figure>
+      </div>
+      <div class="cards">
+      <article class="card">
+        <img class="card__pic" src="art/web/3D-day.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Thu 3 PM</p>
+          <h4 class="card__title">Carpinteria Certified Farmers’ Market</h4>
+          <p class="card__where"><span class="card__venue">Linden Avenue</span><span aria-hidden="true"> · </span>Carpinteria</p>
+        </div>
+      </article>
+      <article class="card">
+        <img class="card__pic" src="art/web/3D-evening.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Fri 6:30 PM</p>
+          <h4 class="card__title">California Wine Festival: Sunset Rare &amp; Reserve Tasting</h4>
+          <p class="card__where"><span class="card__venue">Hilton Santa Barbara Beachfront Resort</span><span aria-hidden="true"> · </span>Waterfront</p>
+        </div>
+      </article>
+      </div>
+    </article>
+    <article class="dir" id="d-3E" style="--g:#FFF7EA;--ink:#3A241A;--acc:#1B7DB7;--muted:#7D6E68;--rule:#E3E0DF;--sh1:rgba(58,36,26,0.06);--sh2:rgba(58,36,26,0.08)">
+      <header class="dir__head"><h3><span class="pid">3E</span> Red tile bright</h3><span class="pick">Claude’s pick 3</span></header>
+      <ul class="sw"><li><span class="chip" style="background:#1D86C4"></span><b>ocean</b><code>#1D86C4</code></li><li><span class="chip" style="background:#D2E8C8"></span><b>mountain</b><code>#D2E8C8</code></li><li><span class="chip" style="background:#FFF7EA"></span><b>stucco</b><code>#FFF7EA</code></li><li><span class="chip" style="background:#D9512C"></span><b>roof</b><code>#D9512C</code></li><li><span class="chip" style="background:#FFB02E"></span><b>sun</b><code>#FFB02E</code></li><li><span class="chip" style="background:#3A241A"></span><b>ink</b><code>#3A241A</code></li></ul>
+      <figure class="logo"><img src="logos/web/3E-C4.png" alt="C4 logo in 3E Red tile bright colors" loading="lazy"></figure>
+      <div class="art">
+        <figure><img src="art/web/3E-day.jpg" alt="Day art: farmers market, 3E Red tile bright" loading="lazy"><figcaption>Day</figcaption></figure>
+        <figure><img src="art/web/3E-evening.jpg" alt="Evening art: wine on a patio at dusk, 3E Red tile bright" loading="lazy"><figcaption>Evening</figcaption></figure>
+      </div>
+      <div class="cards">
+      <article class="card">
+        <img class="card__pic" src="art/web/3E-day.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Thu 3 PM</p>
+          <h4 class="card__title">Carpinteria Certified Farmers’ Market</h4>
+          <p class="card__where"><span class="card__venue">Linden Avenue</span><span aria-hidden="true"> · </span>Carpinteria</p>
+        </div>
+      </article>
+      <article class="card">
+        <img class="card__pic" src="art/web/3E-evening.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Fri 6:30 PM</p>
+          <h4 class="card__title">California Wine Festival: Sunset Rare &amp; Reserve Tasting</h4>
+          <p class="card__where"><span class="card__venue">Hilton Santa Barbara Beachfront Resort</span><span aria-hidden="true"> · </span>Waterfront</p>
+        </div>
+      </article>
+      </div>
+    </article>
+    <article class="dir" id="d-3F" style="--g:#FBF4EE;--ink:#1F4644;--acc:#377DA1;--muted:#5E7A78;--rule:#E0E5E5;--sh1:rgba(31,70,68,0.06);--sh2:rgba(31,70,68,0.08)">
+      <header class="dir__head"><h3><span class="pid">3F</span> Rosy clay</h3></header>
+      <ul class="sw"><li><span class="chip" style="background:#3F8FB8"></span><b>ocean</b><code>#3F8FB8</code></li><li><span class="chip" style="background:#DFEBDA"></span><b>mountain</b><code>#DFEBDA</code></li><li><span class="chip" style="background:#FBF4EE"></span><b>stucco</b><code>#FBF4EE</code></li><li><span class="chip" style="background:#CC5F4E"></span><b>roof</b><code>#CC5F4E</code></li><li><span class="chip" style="background:#F2B556"></span><b>sun</b><code>#F2B556</code></li><li><span class="chip" style="background:#1F4644"></span><b>ink</b><code>#1F4644</code></li></ul>
+      <figure class="logo"><img src="logos/web/3F-C4.png" alt="C4 logo in 3F Rosy clay colors" loading="lazy"></figure>
+      <div class="art">
+        <figure><img src="art/web/3F-day.jpg" alt="Day art: farmers market, 3F Rosy clay" loading="lazy"><figcaption>Day</figcaption></figure>
+        <figure><img src="art/web/3F-evening.jpg" alt="Evening art: wine on a patio at dusk, 3F Rosy clay" loading="lazy"><figcaption>Evening</figcaption></figure>
+      </div>
+      <div class="cards">
+      <article class="card">
+        <img class="card__pic" src="art/web/3F-day.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Thu 3 PM</p>
+          <h4 class="card__title">Carpinteria Certified Farmers’ Market</h4>
+          <p class="card__where"><span class="card__venue">Linden Avenue</span><span aria-hidden="true"> · </span>Carpinteria</p>
+        </div>
+      </article>
+      <article class="card">
+        <img class="card__pic" src="art/web/3F-evening.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Fri 6:30 PM</p>
+          <h4 class="card__title">California Wine Festival: Sunset Rare &amp; Reserve Tasting</h4>
+          <p class="card__where"><span class="card__venue">Hilton Santa Barbara Beachfront Resort</span><span aria-hidden="true"> · </span>Waterfront</p>
+        </div>
+      </article>
+      </div>
+    </article>
+    </div>
+  </section>
+  <section class="family" id="family-4" data-sheet="family-4">
+    <h2><span class="fnum">4</span> Sage and stucco</h2>
+    <p class="lead">The lightest and airiest, light mountain green and white dominate.</p>
+    <div class="dirs">
+    <article class="dir" id="d-4A" style="--g:#FBF9F3;--ink:#33433C;--acc:#2F7DAB;--muted:#68746F;--rule:#E2E5E4;--sh1:rgba(51,67,60,0.06);--sh2:rgba(51,67,60,0.08)">
+      <header class="dir__head"><h3><span class="pid">4A</span> Sage and stucco</h3></header>
+      <ul class="sw"><li><span class="chip" style="background:#6AAED6"></span><b>ocean</b><code>#6AAED6</code></li><li><span class="chip" style="background:#DCEBD6"></span><b>mountain</b><code>#DCEBD6</code></li><li><span class="chip" style="background:#FBF9F3"></span><b>stucco</b><code>#FBF9F3</code></li><li><span class="chip" style="background:#D2785A"></span><b>roof</b><code>#D2785A</code></li><li><span class="chip" style="background:#F3C76A"></span><b>sun</b><code>#F3C76A</code></li><li><span class="chip" style="background:#33433C"></span><b>ink</b><code>#33433C</code></li></ul>
+      <figure class="logo"><img src="logos/web/4A-C4.png" alt="C4 logo in 4A Sage and stucco colors" loading="lazy"></figure>
+      <div class="art">
+        <figure><img src="art/web/4A-day.jpg" alt="Day art: farmers market, 4A Sage and stucco" loading="lazy"><figcaption>Day</figcaption></figure>
+        <figure><img src="art/web/4A-evening.jpg" alt="Evening art: wine on a patio at dusk, 4A Sage and stucco" loading="lazy"><figcaption>Evening</figcaption></figure>
+      </div>
+      <div class="cards">
+      <article class="card">
+        <img class="card__pic" src="art/web/4A-day.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Thu 3 PM</p>
+          <h4 class="card__title">Carpinteria Certified Farmers’ Market</h4>
+          <p class="card__where"><span class="card__venue">Linden Avenue</span><span aria-hidden="true"> · </span>Carpinteria</p>
+        </div>
+      </article>
+      <article class="card">
+        <img class="card__pic" src="art/web/4A-evening.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Fri 6:30 PM</p>
+          <h4 class="card__title">California Wine Festival: Sunset Rare &amp; Reserve Tasting</h4>
+          <p class="card__where"><span class="card__venue">Hilton Santa Barbara Beachfront Resort</span><span aria-hidden="true"> · </span>Waterfront</p>
+        </div>
+      </article>
+      </div>
+    </article>
+    <article class="dir" id="d-4B" style="--g:#FCFBF7;--ink:#3E4A45;--acc:#307CA8;--muted:#6C7572;--rule:#E4E6E5;--sh1:rgba(62,74,69,0.06);--sh2:rgba(62,74,69,0.08)">
+      <header class="dir__head"><h3><span class="pid">4B</span> Morning sage</h3></header>
+      <ul class="sw"><li><span class="chip" style="background:#7DB8DA"></span><b>ocean</b><code>#7DB8DA</code></li><li><span class="chip" style="background:#E2EFDD"></span><b>mountain</b><code>#E2EFDD</code></li><li><span class="chip" style="background:#FCFBF7"></span><b>stucco</b><code>#FCFBF7</code></li><li><span class="chip" style="background:#D98B6E"></span><b>roof</b><code>#D98B6E</code></li><li><span class="chip" style="background:#F5D27E"></span><b>sun</b><code>#F5D27E</code></li><li><span class="chip" style="background:#3E4A45"></span><b>ink</b><code>#3E4A45</code></li></ul>
+      <figure class="logo"><img src="logos/web/4B-C4.png" alt="C4 logo in 4B Morning sage colors" loading="lazy"></figure>
+      <div class="art">
+        <figure><img src="art/web/4B-day.jpg" alt="Day art: farmers market, 4B Morning sage" loading="lazy"><figcaption>Day</figcaption></figure>
+        <figure><img src="art/web/4B-evening.jpg" alt="Evening art: wine on a patio at dusk, 4B Morning sage" loading="lazy"><figcaption>Evening</figcaption></figure>
+      </div>
+      <div class="cards">
+      <article class="card">
+        <img class="card__pic" src="art/web/4B-day.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Thu 3 PM</p>
+          <h4 class="card__title">Carpinteria Certified Farmers’ Market</h4>
+          <p class="card__where"><span class="card__venue">Linden Avenue</span><span aria-hidden="true"> · </span>Carpinteria</p>
+        </div>
+      </article>
+      <article class="card">
+        <img class="card__pic" src="art/web/4B-evening.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Fri 6:30 PM</p>
+          <h4 class="card__title">California Wine Festival: Sunset Rare &amp; Reserve Tasting</h4>
+          <p class="card__where"><span class="card__venue">Hilton Santa Barbara Beachfront Resort</span><span aria-hidden="true"> · </span>Waterfront</p>
+        </div>
+      </article>
+      </div>
+    </article>
+    <article class="dir" id="d-4C" style="--g:#F9F8F2;--ink:#2E4440;--acc:#387D9B;--muted:#697875;--rule:#E2E5E4;--sh1:rgba(46,68,64,0.06);--sh2:rgba(46,68,64,0.08)">
+      <header class="dir__head"><h3><span class="pid">4C</span> Eucalyptus</h3></header>
+      <ul class="sw"><li><span class="chip" style="background:#5CA4C4"></span><b>ocean</b><code>#5CA4C4</code></li><li><span class="chip" style="background:#D4E7D3"></span><b>mountain</b><code>#D4E7D3</code></li><li><span class="chip" style="background:#F9F8F2"></span><b>stucco</b><code>#F9F8F2</code></li><li><span class="chip" style="background:#C8704F"></span><b>roof</b><code>#C8704F</code></li><li><span class="chip" style="background:#EDBE62"></span><b>sun</b><code>#EDBE62</code></li><li><span class="chip" style="background:#2E4440"></span><b>ink</b><code>#2E4440</code></li></ul>
+      <figure class="logo"><img src="logos/web/4C-C4.png" alt="C4 logo in 4C Eucalyptus colors" loading="lazy"></figure>
+      <div class="art">
+        <figure><img src="art/web/4C-day.jpg" alt="Day art: farmers market, 4C Eucalyptus" loading="lazy"><figcaption>Day</figcaption></figure>
+        <figure><img src="art/web/4C-evening.jpg" alt="Evening art: wine on a patio at dusk, 4C Eucalyptus" loading="lazy"><figcaption>Evening</figcaption></figure>
+      </div>
+      <div class="cards">
+      <article class="card">
+        <img class="card__pic" src="art/web/4C-day.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Thu 3 PM</p>
+          <h4 class="card__title">Carpinteria Certified Farmers’ Market</h4>
+          <p class="card__where"><span class="card__venue">Linden Avenue</span><span aria-hidden="true"> · </span>Carpinteria</p>
+        </div>
+      </article>
+      <article class="card">
+        <img class="card__pic" src="art/web/4C-evening.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Fri 6:30 PM</p>
+          <h4 class="card__title">California Wine Festival: Sunset Rare &amp; Reserve Tasting</h4>
+          <p class="card__where"><span class="card__venue">Hilton Santa Barbara Beachfront Resort</span><span aria-hidden="true"> · </span>Waterfront</p>
+        </div>
+      </article>
+      </div>
+    </article>
+    <article class="dir" id="d-4D" style="--g:#FAF4E8;--ink:#463A2F;--acc:#397CAA;--muted:#7A7169;--rule:#E5E3E2;--sh1:rgba(70,58,47,0.06);--sh2:rgba(70,58,47,0.08)">
+      <header class="dir__head"><h3><span class="pid">4D</span> Linen and sage</h3></header>
+      <ul class="sw"><li><span class="chip" style="background:#6FA8CF"></span><b>ocean</b><code>#6FA8CF</code></li><li><span class="chip" style="background:#DDE8CF"></span><b>mountain</b><code>#DDE8CF</code></li><li><span class="chip" style="background:#FAF4E8"></span><b>stucco</b><code>#FAF4E8</code></li><li><span class="chip" style="background:#CB7656"></span><b>roof</b><code>#CB7656</code></li><li><span class="chip" style="background:#EFBE68"></span><b>sun</b><code>#EFBE68</code></li><li><span class="chip" style="background:#463A2F"></span><b>ink</b><code>#463A2F</code></li></ul>
+      <figure class="logo"><img src="logos/web/4D-C4.png" alt="C4 logo in 4D Linen and sage colors" loading="lazy"></figure>
+      <div class="art">
+        <figure><img src="art/web/4D-day.jpg" alt="Day art: farmers market, 4D Linen and sage" loading="lazy"><figcaption>Day</figcaption></figure>
+        <figure><img src="art/web/4D-evening.jpg" alt="Evening art: wine on a patio at dusk, 4D Linen and sage" loading="lazy"><figcaption>Evening</figcaption></figure>
+      </div>
+      <div class="cards">
+      <article class="card">
+        <img class="card__pic" src="art/web/4D-day.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Thu 3 PM</p>
+          <h4 class="card__title">Carpinteria Certified Farmers’ Market</h4>
+          <p class="card__where"><span class="card__venue">Linden Avenue</span><span aria-hidden="true"> · </span>Carpinteria</p>
+        </div>
+      </article>
+      <article class="card">
+        <img class="card__pic" src="art/web/4D-evening.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Fri 6:30 PM</p>
+          <h4 class="card__title">California Wine Festival: Sunset Rare &amp; Reserve Tasting</h4>
+          <p class="card__where"><span class="card__venue">Hilton Santa Barbara Beachfront Resort</span><span aria-hidden="true"> · </span>Waterfront</p>
+        </div>
+      </article>
+      </div>
+    </article>
+    <article class="dir" id="d-4E" style="--g:#F9FAF7;--ink:#3D4447;--acc:#307BA4;--muted:#6F7577;--rule:#E4E5E5;--sh1:rgba(61,68,71,0.06);--sh2:rgba(61,68,71,0.08)">
+      <header class="dir__head"><h3><span class="pid">4E</span> Coastal mist</h3></header>
+      <ul class="sw"><li><span class="chip" style="background:#8BC0DD"></span><b>ocean</b><code>#8BC0DD</code></li><li><span class="chip" style="background:#E4F1E6"></span><b>mountain</b><code>#E4F1E6</code></li><li><span class="chip" style="background:#F9FAF7"></span><b>stucco</b><code>#F9FAF7</code></li><li><span class="chip" style="background:#DB8C73"></span><b>roof</b><code>#DB8C73</code></li><li><span class="chip" style="background:#F2D48A"></span><b>sun</b><code>#F2D48A</code></li><li><span class="chip" style="background:#3D4447"></span><b>ink</b><code>#3D4447</code></li></ul>
+      <figure class="logo"><img src="logos/web/4E-C4.png" alt="C4 logo in 4E Coastal mist colors" loading="lazy"></figure>
+      <div class="art">
+        <figure><img src="art/web/4E-day.jpg" alt="Day art: farmers market, 4E Coastal mist" loading="lazy"><figcaption>Day</figcaption></figure>
+        <figure><img src="art/web/4E-evening.jpg" alt="Evening art: wine on a patio at dusk, 4E Coastal mist" loading="lazy"><figcaption>Evening</figcaption></figure>
+      </div>
+      <div class="cards">
+      <article class="card">
+        <img class="card__pic" src="art/web/4E-day.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Thu 3 PM</p>
+          <h4 class="card__title">Carpinteria Certified Farmers’ Market</h4>
+          <p class="card__where"><span class="card__venue">Linden Avenue</span><span aria-hidden="true"> · </span>Carpinteria</p>
+        </div>
+      </article>
+      <article class="card">
+        <img class="card__pic" src="art/web/4E-evening.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Fri 6:30 PM</p>
+          <h4 class="card__title">California Wine Festival: Sunset Rare &amp; Reserve Tasting</h4>
+          <p class="card__where"><span class="card__venue">Hilton Santa Barbara Beachfront Resort</span><span aria-hidden="true"> · </span>Waterfront</p>
+        </div>
+      </article>
+      </div>
+    </article>
+    <article class="dir" id="d-4F" style="--g:#FCFAF3;--ink:#2F3B35;--acc:#277AAF;--muted:#6D7672;--rule:#E2E4E3;--sh1:rgba(47,59,53,0.06);--sh2:rgba(47,59,53,0.08)">
+      <header class="dir__head"><h3><span class="pid">4F</span> Bright sage</h3></header>
+      <ul class="sw"><li><span class="chip" style="background:#4FA3D8"></span><b>ocean</b><code>#4FA3D8</code></li><li><span class="chip" style="background:#D6EBCF"></span><b>mountain</b><code>#D6EBCF</code></li><li><span class="chip" style="background:#FCFAF3"></span><b>stucco</b><code>#FCFAF3</code></li><li><span class="chip" style="background:#D9643F"></span><b>roof</b><code>#D9643F</code></li><li><span class="chip" style="background:#F6C24A"></span><b>sun</b><code>#F6C24A</code></li><li><span class="chip" style="background:#2F3B35"></span><b>ink</b><code>#2F3B35</code></li></ul>
+      <figure class="logo"><img src="logos/web/4F-C4.png" alt="C4 logo in 4F Bright sage colors" loading="lazy"></figure>
+      <div class="art">
+        <figure><img src="art/web/4F-day.jpg" alt="Day art: farmers market, 4F Bright sage" loading="lazy"><figcaption>Day</figcaption></figure>
+        <figure><img src="art/web/4F-evening.jpg" alt="Evening art: wine on a patio at dusk, 4F Bright sage" loading="lazy"><figcaption>Evening</figcaption></figure>
+      </div>
+      <div class="cards">
+      <article class="card">
+        <img class="card__pic" src="art/web/4F-day.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Thu 3 PM</p>
+          <h4 class="card__title">Carpinteria Certified Farmers’ Market</h4>
+          <p class="card__where"><span class="card__venue">Linden Avenue</span><span aria-hidden="true"> · </span>Carpinteria</p>
+        </div>
+      </article>
+      <article class="card">
+        <img class="card__pic" src="art/web/4F-evening.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Fri 6:30 PM</p>
+          <h4 class="card__title">California Wine Festival: Sunset Rare &amp; Reserve Tasting</h4>
+          <p class="card__where"><span class="card__venue">Hilton Santa Barbara Beachfront Resort</span><span aria-hidden="true"> · </span>Waterfront</p>
+        </div>
+      </article>
+      </div>
+    </article>
+    </div>
+  </section>
+  <section class="family" id="family-5" data-sheet="family-5">
+    <h2><span class="fnum">5</span> Golden hour</h2>
+    <p class="lead">The four colors warmed by late sun, with peach or gold in the sky.</p>
+    <div class="dirs">
+    <article class="dir" id="d-5A" style="--g:#FCF1E2;--ink:#3F2A1E;--acc:#367CA9;--muted:#80726A;--rule:#E4E1DF;--sh1:rgba(63,42,30,0.06);--sh2:rgba(63,42,30,0.08)">
+      <header class="dir__head"><h3><span class="pid">5A</span> Golden hour</h3></header>
+      <ul class="sw"><li><span class="chip" style="background:#3D8DC0"></span><b>ocean</b><code>#3D8DC0</code></li><li><span class="chip" style="background:#E0E8C8"></span><b>mountain</b><code>#E0E8C8</code></li><li><span class="chip" style="background:#FCF1E2"></span><b>stucco</b><code>#FCF1E2</code></li><li><span class="chip" style="background:#CF5D3C"></span><b>roof</b><code>#CF5D3C</code></li><li><span class="chip" style="background:#F5A947"></span><b>sun</b><code>#F5A947</code></li><li><span class="chip" style="background:#3F2A1E"></span><b>ink</b><code>#3F2A1E</code></li></ul>
+      <figure class="logo"><img src="logos/web/5A-C4.png" alt="C4 logo in 5A Golden hour colors" loading="lazy"></figure>
+      <div class="art">
+        <figure><img src="art/web/5A-day.jpg" alt="Day art: farmers market, 5A Golden hour" loading="lazy"><figcaption>Day</figcaption></figure>
+        <figure><img src="art/web/5A-evening.jpg" alt="Evening art: wine on a patio at dusk, 5A Golden hour" loading="lazy"><figcaption>Evening</figcaption></figure>
+      </div>
+      <div class="cards">
+      <article class="card">
+        <img class="card__pic" src="art/web/5A-day.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Thu 3 PM</p>
+          <h4 class="card__title">Carpinteria Certified Farmers’ Market</h4>
+          <p class="card__where"><span class="card__venue">Linden Avenue</span><span aria-hidden="true"> · </span>Carpinteria</p>
+        </div>
+      </article>
+      <article class="card">
+        <img class="card__pic" src="art/web/5A-evening.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Fri 6:30 PM</p>
+          <h4 class="card__title">California Wine Festival: Sunset Rare &amp; Reserve Tasting</h4>
+          <p class="card__where"><span class="card__venue">Hilton Santa Barbara Beachfront Resort</span><span aria-hidden="true"> · </span>Waterfront</p>
+        </div>
+      </article>
+      </div>
+    </article>
+    <article class="dir" id="d-5B" style="--g:#FDF2E8;--ink:#43291F;--acc:#387BA6;--muted:#7F6D67;--rule:#E5E1E0;--sh1:rgba(67,41,31,0.06);--sh2:rgba(67,41,31,0.08)">
+      <header class="dir__head"><h3><span class="pid">5B</span> Peach sky</h3></header>
+      <ul class="sw"><li><span class="chip" style="background:#4A93C2"></span><b>ocean</b><code>#4A93C2</code></li><li><span class="chip" style="background:#E3EBCF"></span><b>mountain</b><code>#E3EBCF</code></li><li><span class="chip" style="background:#FDF2E8"></span><b>stucco</b><code>#FDF2E8</code></li><li><span class="chip" style="background:#D0644A"></span><b>roof</b><code>#D0644A</code></li><li><span class="chip" style="background:#F7A97E"></span><b>sun</b><code>#F7A97E</code></li><li><span class="chip" style="background:#43291F"></span><b>ink</b><code>#43291F</code></li></ul>
+      <figure class="logo"><img src="logos/web/5B-C4.png" alt="C4 logo in 5B Peach sky colors" loading="lazy"></figure>
+      <div class="art">
+        <figure><img src="art/web/5B-day.jpg" alt="Day art: farmers market, 5B Peach sky" loading="lazy"><figcaption>Day</figcaption></figure>
+        <figure><img src="art/web/5B-evening.jpg" alt="Evening art: wine on a patio at dusk, 5B Peach sky" loading="lazy"><figcaption>Evening</figcaption></figure>
+      </div>
+      <div class="cards">
+      <article class="card">
+        <img class="card__pic" src="art/web/5B-day.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Thu 3 PM</p>
+          <h4 class="card__title">Carpinteria Certified Farmers’ Market</h4>
+          <p class="card__where"><span class="card__venue">Linden Avenue</span><span aria-hidden="true"> · </span>Carpinteria</p>
+        </div>
+      </article>
+      <article class="card">
+        <img class="card__pic" src="art/web/5B-evening.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Fri 6:30 PM</p>
+          <h4 class="card__title">California Wine Festival: Sunset Rare &amp; Reserve Tasting</h4>
+          <p class="card__where"><span class="card__venue">Hilton Santa Barbara Beachfront Resort</span><span aria-hidden="true"> · </span>Waterfront</p>
+        </div>
+      </article>
+      </div>
+    </article>
+    <article class="dir" id="d-5C" style="--g:#FBF0DC;--ink:#3A2A18;--acc:#2F7DAC;--muted:#7D7267;--rule:#E3E1DF;--sh1:rgba(58,42,24,0.06);--sh2:rgba(58,42,24,0.08)">
+      <header class="dir__head"><h3><span class="pid">5C</span> Honey light</h3><span class="pick">Claude’s pick 2</span></header>
+      <ul class="sw"><li><span class="chip" style="background:#3286B8"></span><b>ocean</b><code>#3286B8</code></li><li><span class="chip" style="background:#DCE6C2"></span><b>mountain</b><code>#DCE6C2</code></li><li><span class="chip" style="background:#FBF0DC"></span><b>stucco</b><code>#FBF0DC</code></li><li><span class="chip" style="background:#C2522F"></span><b>roof</b><code>#C2522F</code></li><li><span class="chip" style="background:#F2B33A"></span><b>sun</b><code>#F2B33A</code></li><li><span class="chip" style="background:#3A2A18"></span><b>ink</b><code>#3A2A18</code></li></ul>
+      <figure class="logo"><img src="logos/web/5C-C4.png" alt="C4 logo in 5C Honey light colors" loading="lazy"></figure>
+      <div class="art">
+        <figure><img src="art/web/5C-day.jpg" alt="Day art: farmers market, 5C Honey light" loading="lazy"><figcaption>Day</figcaption></figure>
+        <figure><img src="art/web/5C-evening.jpg" alt="Evening art: wine on a patio at dusk, 5C Honey light" loading="lazy"><figcaption>Evening</figcaption></figure>
+      </div>
+      <div class="cards">
+      <article class="card">
+        <img class="card__pic" src="art/web/5C-day.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Thu 3 PM</p>
+          <h4 class="card__title">Carpinteria Certified Farmers’ Market</h4>
+          <p class="card__where"><span class="card__venue">Linden Avenue</span><span aria-hidden="true"> · </span>Carpinteria</p>
+        </div>
+      </article>
+      <article class="card">
+        <img class="card__pic" src="art/web/5C-evening.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Fri 6:30 PM</p>
+          <h4 class="card__title">California Wine Festival: Sunset Rare &amp; Reserve Tasting</h4>
+          <p class="card__where"><span class="card__venue">Hilton Santa Barbara Beachfront Resort</span><span aria-hidden="true"> · </span>Waterfront</p>
+        </div>
+      </article>
+      </div>
+    </article>
+    <article class="dir" id="d-5D" style="--g:#FDF0E3;--ink:#2A403E;--acc:#2A7EA6;--muted:#667574;--rule:#E1E4E4;--sh1:rgba(42,64,62,0.06);--sh2:rgba(42,64,62,0.08)">
+      <header class="dir__head"><h3><span class="pid">5D</span> Apricot and teal</h3></header>
+      <ul class="sw"><li><span class="chip" style="background:#2F8DBA"></span><b>ocean</b><code>#2F8DBA</code></li><li><span class="chip" style="background:#E2EBCF"></span><b>mountain</b><code>#E2EBCF</code></li><li><span class="chip" style="background:#FDF0E3"></span><b>stucco</b><code>#FDF0E3</code></li><li><span class="chip" style="background:#DB6A43"></span><b>roof</b><code>#DB6A43</code></li><li><span class="chip" style="background:#F9A05A"></span><b>sun</b><code>#F9A05A</code></li><li><span class="chip" style="background:#2A403E"></span><b>ink</b><code>#2A403E</code></li></ul>
+      <figure class="logo"><img src="logos/web/5D-C4.png" alt="C4 logo in 5D Apricot and teal colors" loading="lazy"></figure>
+      <div class="art">
+        <figure><img src="art/web/5D-day.jpg" alt="Day art: farmers market, 5D Apricot and teal" loading="lazy"><figcaption>Day</figcaption></figure>
+        <figure><img src="art/web/5D-evening.jpg" alt="Evening art: wine on a patio at dusk, 5D Apricot and teal" loading="lazy"><figcaption>Evening</figcaption></figure>
+      </div>
+      <div class="cards">
+      <article class="card">
+        <img class="card__pic" src="art/web/5D-day.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Thu 3 PM</p>
+          <h4 class="card__title">Carpinteria Certified Farmers’ Market</h4>
+          <p class="card__where"><span class="card__venue">Linden Avenue</span><span aria-hidden="true"> · </span>Carpinteria</p>
+        </div>
+      </article>
+      <article class="card">
+        <img class="card__pic" src="art/web/5D-evening.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Fri 6:30 PM</p>
+          <h4 class="card__title">California Wine Festival: Sunset Rare &amp; Reserve Tasting</h4>
+          <p class="card__where"><span class="card__venue">Hilton Santa Barbara Beachfront Resort</span><span aria-hidden="true"> · </span>Waterfront</p>
+        </div>
+      </article>
+      </div>
+    </article>
+    <article class="dir" id="d-5E" style="--g:#FAF2E6;--ink:#48403A;--acc:#407CA1;--muted:#78726D;--rule:#E5E4E3;--sh1:rgba(72,64,58,0.06);--sh2:rgba(72,64,58,0.08)">
+      <header class="dir__head"><h3><span class="pid">5E</span> Soft gold</h3></header>
+      <ul class="sw"><li><span class="chip" style="background:#5C98BE"></span><b>ocean</b><code>#5C98BE</code></li><li><span class="chip" style="background:#E1E8D0"></span><b>mountain</b><code>#E1E8D0</code></li><li><span class="chip" style="background:#FAF2E6"></span><b>stucco</b><code>#FAF2E6</code></li><li><span class="chip" style="background:#C57759"></span><b>roof</b><code>#C57759</code></li><li><span class="chip" style="background:#E8B967"></span><b>sun</b><code>#E8B967</code></li><li><span class="chip" style="background:#48403A"></span><b>ink</b><code>#48403A</code></li></ul>
+      <figure class="logo"><img src="logos/web/5E-C4.png" alt="C4 logo in 5E Soft gold colors" loading="lazy"></figure>
+      <div class="art">
+        <figure><img src="art/web/5E-day.jpg" alt="Day art: farmers market, 5E Soft gold" loading="lazy"><figcaption>Day</figcaption></figure>
+        <figure><img src="art/web/5E-evening.jpg" alt="Evening art: wine on a patio at dusk, 5E Soft gold" loading="lazy"><figcaption>Evening</figcaption></figure>
+      </div>
+      <div class="cards">
+      <article class="card">
+        <img class="card__pic" src="art/web/5E-day.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Thu 3 PM</p>
+          <h4 class="card__title">Carpinteria Certified Farmers’ Market</h4>
+          <p class="card__where"><span class="card__venue">Linden Avenue</span><span aria-hidden="true"> · </span>Carpinteria</p>
+        </div>
+      </article>
+      <article class="card">
+        <img class="card__pic" src="art/web/5E-evening.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Fri 6:30 PM</p>
+          <h4 class="card__title">California Wine Festival: Sunset Rare &amp; Reserve Tasting</h4>
+          <p class="card__where"><span class="card__venue">Hilton Santa Barbara Beachfront Resort</span><span aria-hidden="true"> · </span>Waterfront</p>
+        </div>
+      </article>
+      </div>
+    </article>
+    <article class="dir" id="d-5F" style="--g:#FCEEDD;--ink:#36221A;--acc:#2879B7;--muted:#7E726C;--rule:#E3E0DF;--sh1:rgba(54,34,26,0.06);--sh2:rgba(54,34,26,0.08)">
+      <header class="dir__head"><h3><span class="pid">5F</span> Sunset tile</h3></header>
+      <ul class="sw"><li><span class="chip" style="background:#2A7FBF"></span><b>ocean</b><code>#2A7FBF</code></li><li><span class="chip" style="background:#DDE6C3"></span><b>mountain</b><code>#DDE6C3</code></li><li><span class="chip" style="background:#FCEEDD"></span><b>stucco</b><code>#FCEEDD</code></li><li><span class="chip" style="background:#C8452E"></span><b>roof</b><code>#C8452E</code></li><li><span class="chip" style="background:#F59A3B"></span><b>sun</b><code>#F59A3B</code></li><li><span class="chip" style="background:#36221A"></span><b>ink</b><code>#36221A</code></li></ul>
+      <figure class="logo"><img src="logos/web/5F-C4.png" alt="C4 logo in 5F Sunset tile colors" loading="lazy"></figure>
+      <div class="art">
+        <figure><img src="art/web/5F-day.jpg" alt="Day art: farmers market, 5F Sunset tile" loading="lazy"><figcaption>Day</figcaption></figure>
+        <figure><img src="art/web/5F-evening.jpg" alt="Evening art: wine on a patio at dusk, 5F Sunset tile" loading="lazy"><figcaption>Evening</figcaption></figure>
+      </div>
+      <div class="cards">
+      <article class="card">
+        <img class="card__pic" src="art/web/5F-day.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Thu 3 PM</p>
+          <h4 class="card__title">Carpinteria Certified Farmers’ Market</h4>
+          <p class="card__where"><span class="card__venue">Linden Avenue</span><span aria-hidden="true"> · </span>Carpinteria</p>
+        </div>
+      </article>
+      <article class="card">
+        <img class="card__pic" src="art/web/5F-evening.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Fri 6:30 PM</p>
+          <h4 class="card__title">California Wine Festival: Sunset Rare &amp; Reserve Tasting</h4>
+          <p class="card__where"><span class="card__venue">Hilton Santa Barbara Beachfront Resort</span><span aria-hidden="true"> · </span>Waterfront</p>
+        </div>
+      </article>
+      </div>
+    </article>
+    </div>
+  </section>
+  <section class="family" id="family-6" data-sheet="family-6">
+    <h2><span class="fnum">6</span> Travel poster</h2>
+    <p class="lead">The most saturated and confident, like a mid-century California travel poster.</p>
+    <div class="dirs">
+    <article class="dir" id="d-6A" style="--g:#FBF3E3;--ink:#2B2119;--acc:#0A79C7;--muted:#77716C;--rule:#E1E0DF;--sh1:rgba(43,33,25,0.06);--sh2:rgba(43,33,25,0.08)">
+      <header class="dir__head"><h3><span class="pid">6A</span> Travel poster</h3></header>
+      <ul class="sw"><li><span class="chip" style="background:#0A7FD1"></span><b>ocean</b><code>#0A7FD1</code></li><li><span class="chip" style="background:#C8E6BE"></span><b>mountain</b><code>#C8E6BE</code></li><li><span class="chip" style="background:#FBF3E3"></span><b>stucco</b><code>#FBF3E3</code></li><li><span class="chip" style="background:#D9442A"></span><b>roof</b><code>#D9442A</code></li><li><span class="chip" style="background:#FFB21F"></span><b>sun</b><code>#FFB21F</code></li><li><span class="chip" style="background:#2B2119"></span><b>ink</b><code>#2B2119</code></li></ul>
+      <figure class="logo"><img src="logos/web/6A-C4.png" alt="C4 logo in 6A Travel poster colors" loading="lazy"></figure>
+      <div class="art">
+        <figure><img src="art/web/6A-day.jpg" alt="Day art: farmers market, 6A Travel poster" loading="lazy"><figcaption>Day</figcaption></figure>
+        <figure><img src="art/web/6A-evening.jpg" alt="Evening art: wine on a patio at dusk, 6A Travel poster" loading="lazy"><figcaption>Evening</figcaption></figure>
+      </div>
+      <div class="cards">
+      <article class="card">
+        <img class="card__pic" src="art/web/6A-day.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Thu 3 PM</p>
+          <h4 class="card__title">Carpinteria Certified Farmers’ Market</h4>
+          <p class="card__where"><span class="card__venue">Linden Avenue</span><span aria-hidden="true"> · </span>Carpinteria</p>
+        </div>
+      </article>
+      <article class="card">
+        <img class="card__pic" src="art/web/6A-evening.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Fri 6:30 PM</p>
+          <h4 class="card__title">California Wine Festival: Sunset Rare &amp; Reserve Tasting</h4>
+          <p class="card__where"><span class="card__venue">Hilton Santa Barbara Beachfront Resort</span><span aria-hidden="true"> · </span>Waterfront</p>
+        </div>
+      </article>
+      </div>
+    </article>
+    <article class="dir" id="d-6B" style="--g:#FFF6E6;--ink:#1E3B3F;--acc:#007DAA;--muted:#617679;--rule:#DFE4E4;--sh1:rgba(30,59,63,0.06);--sh2:rgba(30,59,63,0.08)">
+      <header class="dir__head"><h3><span class="pid">6B</span> Riviera poster</h3></header>
+      <ul class="sw"><li><span class="chip" style="background:#0093C9"></span><b>ocean</b><code>#0093C9</code></li><li><span class="chip" style="background:#C4E8C9"></span><b>mountain</b><code>#C4E8C9</code></li><li><span class="chip" style="background:#FFF6E6"></span><b>stucco</b><code>#FFF6E6</code></li><li><span class="chip" style="background:#E1502F"></span><b>roof</b><code>#E1502F</code></li><li><span class="chip" style="background:#FFC21A"></span><b>sun</b><code>#FFC21A</code></li><li><span class="chip" style="background:#1E3B3F"></span><b>ink</b><code>#1E3B3F</code></li></ul>
+      <figure class="logo"><img src="logos/web/6B-C4.png" alt="C4 logo in 6B Riviera poster colors" loading="lazy"></figure>
+      <div class="art">
+        <figure><img src="art/web/6B-day.jpg" alt="Day art: farmers market, 6B Riviera poster" loading="lazy"><figcaption>Day</figcaption></figure>
+        <figure><img src="art/web/6B-evening.jpg" alt="Evening art: wine on a patio at dusk, 6B Riviera poster" loading="lazy"><figcaption>Evening</figcaption></figure>
+      </div>
+      <div class="cards">
+      <article class="card">
+        <img class="card__pic" src="art/web/6B-day.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Thu 3 PM</p>
+          <h4 class="card__title">Carpinteria Certified Farmers’ Market</h4>
+          <p class="card__where"><span class="card__venue">Linden Avenue</span><span aria-hidden="true"> · </span>Carpinteria</p>
+        </div>
+      </article>
+      <article class="card">
+        <img class="card__pic" src="art/web/6B-evening.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Fri 6:30 PM</p>
+          <h4 class="card__title">California Wine Festival: Sunset Rare &amp; Reserve Tasting</h4>
+          <p class="card__where"><span class="card__venue">Hilton Santa Barbara Beachfront Resort</span><span aria-hidden="true"> · </span>Waterfront</p>
+        </div>
+      </article>
+      </div>
+    </article>
+    <article class="dir" id="d-6C" style="--g:#FAF5EA;--ink:#2E2E30;--acc:#1F64D6;--muted:#757576;--rule:#E2E2E2;--sh1:rgba(46,46,48,0.06);--sh2:rgba(46,46,48,0.08)">
+      <header class="dir__head"><h3><span class="pid">6C</span> Cobalt poster</h3></header>
+      <ul class="sw"><li><span class="chip" style="background:#1F64D6"></span><b>ocean</b><code>#1F64D6</code></li><li><span class="chip" style="background:#CDE7C3"></span><b>mountain</b><code>#CDE7C3</code></li><li><span class="chip" style="background:#FAF5EA"></span><b>stucco</b><code>#FAF5EA</code></li><li><span class="chip" style="background:#D84A2B"></span><b>roof</b><code>#D84A2B</code></li><li><span class="chip" style="background:#FFB520"></span><b>sun</b><code>#FFB520</code></li><li><span class="chip" style="background:#2E2E30"></span><b>ink</b><code>#2E2E30</code></li></ul>
+      <figure class="logo"><img src="logos/web/6C-C4.png" alt="C4 logo in 6C Cobalt poster colors" loading="lazy"></figure>
+      <div class="art">
+        <figure><img src="art/web/6C-day.jpg" alt="Day art: farmers market, 6C Cobalt poster" loading="lazy"><figcaption>Day</figcaption></figure>
+        <figure><img src="art/web/6C-evening.jpg" alt="Evening art: wine on a patio at dusk, 6C Cobalt poster" loading="lazy"><figcaption>Evening</figcaption></figure>
+      </div>
+      <div class="cards">
+      <article class="card">
+        <img class="card__pic" src="art/web/6C-day.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Thu 3 PM</p>
+          <h4 class="card__title">Carpinteria Certified Farmers’ Market</h4>
+          <p class="card__where"><span class="card__venue">Linden Avenue</span><span aria-hidden="true"> · </span>Carpinteria</p>
+        </div>
+      </article>
+      <article class="card">
+        <img class="card__pic" src="art/web/6C-evening.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Fri 6:30 PM</p>
+          <h4 class="card__title">California Wine Festival: Sunset Rare &amp; Reserve Tasting</h4>
+          <p class="card__where"><span class="card__venue">Hilton Santa Barbara Beachfront Resort</span><span aria-hidden="true"> · </span>Waterfront</p>
+        </div>
+      </article>
+      </div>
+    </article>
+    <article class="dir" id="d-6D" style="--g:#FCF4E4;--ink:#2A2620;--acc:#008381;--muted:#777470;--rule:#E1E1E0;--sh1:rgba(42,38,32,0.06);--sh2:rgba(42,38,32,0.08)">
+      <header class="dir__head"><h3><span class="pid">6D</span> Teal poster</h3></header>
+      <ul class="sw"><li><span class="chip" style="background:#009C9A"></span><b>ocean</b><code>#009C9A</code></li><li><span class="chip" style="background:#C9EAD2"></span><b>mountain</b><code>#C9EAD2</code></li><li><span class="chip" style="background:#FCF4E4"></span><b>stucco</b><code>#FCF4E4</code></li><li><span class="chip" style="background:#E35A35"></span><b>roof</b><code>#E35A35</code></li><li><span class="chip" style="background:#FFBE2E"></span><b>sun</b><code>#FFBE2E</code></li><li><span class="chip" style="background:#2A2620"></span><b>ink</b><code>#2A2620</code></li></ul>
+      <figure class="logo"><img src="logos/web/6D-C4.png" alt="C4 logo in 6D Teal poster colors" loading="lazy"></figure>
+      <div class="art">
+        <figure><img src="art/web/6D-day.jpg" alt="Day art: farmers market, 6D Teal poster" loading="lazy"><figcaption>Day</figcaption></figure>
+        <figure><img src="art/web/6D-evening.jpg" alt="Evening art: wine on a patio at dusk, 6D Teal poster" loading="lazy"><figcaption>Evening</figcaption></figure>
+      </div>
+      <div class="cards">
+      <article class="card">
+        <img class="card__pic" src="art/web/6D-day.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Thu 3 PM</p>
+          <h4 class="card__title">Carpinteria Certified Farmers’ Market</h4>
+          <p class="card__where"><span class="card__venue">Linden Avenue</span><span aria-hidden="true"> · </span>Carpinteria</p>
+        </div>
+      </article>
+      <article class="card">
+        <img class="card__pic" src="art/web/6D-evening.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Fri 6:30 PM</p>
+          <h4 class="card__title">California Wine Festival: Sunset Rare &amp; Reserve Tasting</h4>
+          <p class="card__where"><span class="card__venue">Hilton Santa Barbara Beachfront Resort</span><span aria-hidden="true"> · </span>Waterfront</p>
+        </div>
+      </article>
+      </div>
+    </article>
+    <article class="dir" id="d-6E" style="--g:#FFF4E8;--ink:#33261F;--acc:#0F7AB7;--muted:#78706B;--rule:#E2E1E0;--sh1:rgba(51,38,31,0.06);--sh2:rgba(51,38,31,0.08)">
+      <header class="dir__head"><h3><span class="pid">6E</span> Coral poster</h3></header>
+      <ul class="sw"><li><span class="chip" style="background:#1290D8"></span><b>ocean</b><code>#1290D8</code></li><li><span class="chip" style="background:#CBEBC9"></span><b>mountain</b><code>#CBEBC9</code></li><li><span class="chip" style="background:#FFF4E8"></span><b>stucco</b><code>#FFF4E8</code></li><li><span class="chip" style="background:#F05A45"></span><b>roof</b><code>#F05A45</code></li><li><span class="chip" style="background:#FFC33A"></span><b>sun</b><code>#FFC33A</code></li><li><span class="chip" style="background:#33261F"></span><b>ink</b><code>#33261F</code></li></ul>
+      <figure class="logo"><img src="logos/web/6E-C4.png" alt="C4 logo in 6E Coral poster colors" loading="lazy"></figure>
+      <div class="art">
+        <figure><img src="art/web/6E-day.jpg" alt="Day art: farmers market, 6E Coral poster" loading="lazy"><figcaption>Day</figcaption></figure>
+        <figure><img src="art/web/6E-evening.jpg" alt="Evening art: wine on a patio at dusk, 6E Coral poster" loading="lazy"><figcaption>Evening</figcaption></figure>
+      </div>
+      <div class="cards">
+      <article class="card">
+        <img class="card__pic" src="art/web/6E-day.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Thu 3 PM</p>
+          <h4 class="card__title">Carpinteria Certified Farmers’ Market</h4>
+          <p class="card__where"><span class="card__venue">Linden Avenue</span><span aria-hidden="true"> · </span>Carpinteria</p>
+        </div>
+      </article>
+      <article class="card">
+        <img class="card__pic" src="art/web/6E-evening.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Fri 6:30 PM</p>
+          <h4 class="card__title">California Wine Festival: Sunset Rare &amp; Reserve Tasting</h4>
+          <p class="card__where"><span class="card__venue">Hilton Santa Barbara Beachfront Resort</span><span aria-hidden="true"> · </span>Waterfront</p>
+        </div>
+      </article>
+      </div>
+    </article>
+    <article class="dir" id="d-6F" style="--g:#FDF6E3;--ink:#24352F;--acc:#0D7CBA;--muted:#6A7672;--rule:#E0E3E2;--sh1:rgba(36,53,47,0.06);--sh2:rgba(36,53,47,0.08)">
+      <header class="dir__head"><h3><span class="pid">6F</span> Citrus poster</h3></header>
+      <ul class="sw"><li><span class="chip" style="background:#0E86C8"></span><b>ocean</b><code>#0E86C8</code></li><li><span class="chip" style="background:#D0EAB8"></span><b>mountain</b><code>#D0EAB8</code></li><li><span class="chip" style="background:#FDF6E3"></span><b>stucco</b><code>#FDF6E3</code></li><li><span class="chip" style="background:#CF3F25"></span><b>roof</b><code>#CF3F25</code></li><li><span class="chip" style="background:#FF9F1C"></span><b>sun</b><code>#FF9F1C</code></li><li><span class="chip" style="background:#24352F"></span><b>ink</b><code>#24352F</code></li></ul>
+      <figure class="logo"><img src="logos/web/6F-C4.png" alt="C4 logo in 6F Citrus poster colors" loading="lazy"></figure>
+      <div class="art">
+        <figure><img src="art/web/6F-day.jpg" alt="Day art: farmers market, 6F Citrus poster" loading="lazy"><figcaption>Day</figcaption></figure>
+        <figure><img src="art/web/6F-evening.jpg" alt="Evening art: wine on a patio at dusk, 6F Citrus poster" loading="lazy"><figcaption>Evening</figcaption></figure>
+      </div>
+      <div class="cards">
+      <article class="card">
+        <img class="card__pic" src="art/web/6F-day.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Thu 3 PM</p>
+          <h4 class="card__title">Carpinteria Certified Farmers’ Market</h4>
+          <p class="card__where"><span class="card__venue">Linden Avenue</span><span aria-hidden="true"> · </span>Carpinteria</p>
+        </div>
+      </article>
+      <article class="card">
+        <img class="card__pic" src="art/web/6F-evening.jpg" alt="" width="100" height="100" loading="lazy">
+        <div class="card__body">
+          <p class="card__when">Fri 6:30 PM</p>
+          <h4 class="card__title">California Wine Festival: Sunset Rare &amp; Reserve Tasting</h4>
+          <p class="card__where"><span class="card__venue">Hilton Santa Barbara Beachfront Resort</span><span aria-hidden="true"> · </span>Waterfront</p>
+        </div>
+      </article>
+      </div>
+    </article>
+    </div>
+  </section>
+  
+  <section class="five" id="five-logos" data-sheet="five-logos">
+    <h2>Your five favorite logos in color</h2>
+    <p class="lead">C4, C3, D3, D4 and E3 in one palette from each of families 1, 2, 3 and 6. Shapes and letters are the round 1 drawings, unchanged.</p>
+    <div class="fives">
+      <article class="fiverow" style="--g:#FFF8EC;--ink:#33261D">
+        <h3><span class="pid">1D</span> Bright postcard</h3>
+        <div class="fivelogos"><figure><img src="logos/web/1D-C4.png" alt="C4 logo in 1D Bright postcard colors" loading="lazy"><figcaption>C4</figcaption></figure><figure><img src="logos/web/1D-C3.png" alt="C3 logo in 1D Bright postcard colors" loading="lazy"><figcaption>C3</figcaption></figure><figure><img src="logos/web/1D-D3.png" alt="D3 logo in 1D Bright postcard colors" loading="lazy"><figcaption>D3</figcaption></figure><figure><img src="logos/web/1D-D4.png" alt="D4 logo in 1D Bright postcard colors" loading="lazy"><figcaption>D4</figcaption></figure><figure><img src="logos/web/1D-E3.png" alt="E3 logo in 1D Bright postcard colors" loading="lazy"><figcaption>E3</figcaption></figure></div>
+      </article>
+      <article class="fiverow" style="--g:#F8F6EF;--ink:#1D3B3D">
+        <h3><span class="pid">2B</span> Teal harbor</h3>
+        <div class="fivelogos"><figure><img src="logos/web/2B-C4.png" alt="C4 logo in 2B Teal harbor colors" loading="lazy"><figcaption>C4</figcaption></figure><figure><img src="logos/web/2B-C3.png" alt="C3 logo in 2B Teal harbor colors" loading="lazy"><figcaption>C3</figcaption></figure><figure><img src="logos/web/2B-D3.png" alt="D3 logo in 2B Teal harbor colors" loading="lazy"><figcaption>D3</figcaption></figure><figure><img src="logos/web/2B-D4.png" alt="D4 logo in 2B Teal harbor colors" loading="lazy"><figcaption>D4</figcaption></figure><figure><img src="logos/web/2B-E3.png" alt="E3 logo in 2B Teal harbor colors" loading="lazy"><figcaption>E3</figcaption></figure></div>
+      </article>
+      <article class="fiverow" style="--g:#FFF7EA;--ink:#3A241A">
+        <h3><span class="pid">3E</span> Red tile bright</h3>
+        <div class="fivelogos"><figure><img src="logos/web/3E-C4.png" alt="C4 logo in 3E Red tile bright colors" loading="lazy"><figcaption>C4</figcaption></figure><figure><img src="logos/web/3E-C3.png" alt="C3 logo in 3E Red tile bright colors" loading="lazy"><figcaption>C3</figcaption></figure><figure><img src="logos/web/3E-D3.png" alt="D3 logo in 3E Red tile bright colors" loading="lazy"><figcaption>D3</figcaption></figure><figure><img src="logos/web/3E-D4.png" alt="D4 logo in 3E Red tile bright colors" loading="lazy"><figcaption>D4</figcaption></figure><figure><img src="logos/web/3E-E3.png" alt="E3 logo in 3E Red tile bright colors" loading="lazy"><figcaption>E3</figcaption></figure></div>
+      </article>
+      <article class="fiverow" style="--g:#FBF3E3;--ink:#2B2119">
+        <h3><span class="pid">6A</span> Travel poster</h3>
+        <div class="fivelogos"><figure><img src="logos/web/6A-C4.png" alt="C4 logo in 6A Travel poster colors" loading="lazy"><figcaption>C4</figcaption></figure><figure><img src="logos/web/6A-C3.png" alt="C3 logo in 6A Travel poster colors" loading="lazy"><figcaption>C3</figcaption></figure><figure><img src="logos/web/6A-D3.png" alt="D3 logo in 6A Travel poster colors" loading="lazy"><figcaption>D3</figcaption></figure><figure><img src="logos/web/6A-D4.png" alt="D4 logo in 6A Travel poster colors" loading="lazy"><figcaption>D4</figcaption></figure><figure><img src="logos/web/6A-E3.png" alt="E3 logo in 6A Travel poster colors" loading="lazy"><figcaption>E3</figcaption></figure></div>
+      </article>
+    </div>
+  </section>
+  <footer>Made December 3, 2026. Palettes: palettes.json. Art: art/ (full size), art/attempts (every try). Logos: logos/ (full size PNG).</footer>
+</main>
+<script>
+  (function () {
+    var s = new URLSearchParams(location.search).get("sheet");
+    if (!s) return;
+    var sec = document.querySelector('section[data-sheet="' + s + '"]');
+    if (!sec) return;
+    document.body.classList.add("sheet");
+    sec.classList.add("on");
+    document.querySelectorAll("img").forEach(function (i) { i.loading = "eager"; });
+  })();
+</script>
+</body>
+</html>
