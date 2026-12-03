@@ -1,0 +1,41 @@
+# S06 full set: Gemini prompts
+
+Design exploration only, December 3, 2026. Nothing in the live app, its tokens or its art changed.
+
+Jim chose the S06 Mission fresco style and is making the full picture set with Gemini (Nano Banana Pro) in its chat app. This folder holds everything needed to do that and to bring the results back.
+
+## The set
+
+- **Size:** the site shows 182 pictures, a day and a night version of each of the 91 subjects in `public/art/manifest.json`.
+  - `lib/art/pick.ts` picks the subject from the event, the variant from its id, and night from one hour before sunset.
+  - The 91 subjects come from `scripts/art/full-set.json` plus the six Gate B samples in `scripts/art/gate-b.json`.
+- **`subjects.json`:** every subject's scene, plus what changes between its day and night pictures.
+  - Scenes keep the live descriptions. A few are reworded where the old one was dark (film, cellar, club) or could invite lettering (books, bottles, banners, the courthouse clock).
+- **Night pictures:** these follow the color round's feedback: a warm, light dusk with glowing lamps and a peach and lavender sky, never navy or dark.
+
+## Already made
+
+- **`made/`:** 15 of Jim's S06 test paintings already fill one picture of a subject each. They are saved under their slot names, unchanged.
+- **The theater painting:** `theater-2-night` has a blank strip below y=872 that finishing will crop.
+- **Their partner pictures:** the prompts describe each made picture's partner with the made picture's own scene, so the pair matches.
+
+## The prompts
+
+- **`prompts.md`:** 22 standalone prompts that make the other 167 pictures.
+  - Each prompt has 4 to 8 pictures, and a subject's day and night always share a batch.
+  - Each one repeats the full style, colors, day and night rules and the card rules, and tells Gemini to finish the batch in one reply and label every picture with its file name.
+- **Phone page:** https://claude.ai/artifact/31wp7zNZjmYMQ1zGWeXPVr has the same prompts with a copy button, a done checkbox per batch, and the three reference paintings to attach every time:
+  - `farmers-market-1-day`
+  - `wine-1-night`
+  - `band-1-night`
+
+Rebuild with `python3 -B scripts/s06-full-set/build_prompts.py --images <folder with 1.jpg to 15.jpg> [--page <dir>]`. The script checks that the subjects match the live manifest exactly.
+
+## Next
+
+When pictures come back, they still need these steps before they can replace the live art:
+
+1. Name each picture after its label.
+2. Trim it with `scripts/art/finish.py`.
+3. Size it to 1024 and 256 webp.
+4. Check it for faces, lettering and frames.
