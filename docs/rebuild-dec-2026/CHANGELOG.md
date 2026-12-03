@@ -50,10 +50,13 @@ One short entry per wave (spec section 1, rule 9).
 - A stated date with no clock time is stored as all-day (`things.all_day`), up to 14 days long. Cards say "All day Sat" or "Sat to Sun"; event pages "Saturday, Dec 12, All day". Search data, page titles, the plan, Saved, the email and the cockpit all read it. A time is still never guessed.
 
 **More sources (D1, D5, tasks 3 to 6)**
-- 54 new pages for the AI reader, so it reads 64 sites: theaters, tasting rooms, bars with music, galleries, museums, a bookstore, gardens and historic sites, the film festival's theatres, the Granada's resident companies (Symphony, CAMA, State Street Ballet), community and district calendars (the Independent past page one, Downtown SB, Patch, AllEvents) and Eventbrite's Santa Barbara listing pages. Busy calendars are read nightly, the rest weekly; unchanged pages are skipped.
+- 60 new pages for the AI reader, so it reads 70 sites: theaters, tasting rooms, bars with music, galleries, museums, a bookstore, gardens and historic sites, the film festival's theatres, the Granada's resident companies (Symphony, CAMA, State Street Ballet), community and district calendars (Downtown SB, Patch, AllEvents), Eventbrite's Santa Barbara listing pages, and the Independent's calendar for each of the next six days (a `{day+N}` placeholder in the address is filled in at read time). Busy calendars are read nightly, the rest weekly; unchanged pages are skipped.
 - Blocked and left out: Edhat (its robots file disallows our reader), Visit Santa Barbara (challenge page), Noozhawk (JavaScript calendar, rate limited), UCSB Arts and Lectures (waiting room), Opera Santa Barbara (JavaScript only). Their events reach us through the calendars above.
 - The AI reader keeps only South Coast events (Santa Barbara to Carpinteria) and leaves out Ventura, Ojai and other towns that listing pages mix in.
 - Ticketmaster is on and publishing. The old Eventbrite reader, which found nothing, is retired in favor of its listing pages.
+
+**Side by side (task 7)**
+- Eight hand-built page readers (Arlington, Lobero, SOhO, SBMA, Natural History, SB Bowl, New Vic, the Independent) now run next to an AI-read copy of the same page, and Downtown SB's new AI row is compared with its old reader. The copy is read every night and never published; each night's match rate is kept in `reader_shadow`. After three counted nights in a row at 90% or better the old reader retires and the AI row goes live. Feeds, APIs and fixed schedules stay as they are.
 
 **Ranking and grouping (D4, task 8)**
 - One quality score (`things.quality_score`) orders events inside each day: venue, ticketed, rarity, number of sources, source trust. `editorial_weight` stays as an optional nudge. Library and class programs fold into one row per day that opens on tap.
@@ -73,4 +76,7 @@ One short entry per wave (spec section 1, rule 9).
 **Restore links (task A)**
 - A restore request now always makes a new saved copy under a new link and never overwrites an earlier one, and the link goes only to the address by email: the response no longer carries it when an email was sent.
 
-**Database (wave-2.sql):** `things.all_day`, `verify_method`, `quality_score`; funnel columns on `source_runs`; new table `nightly_metrics`; `create_save_restore` made insert-only; 54 new `sources` rows; the old Eventbrite row retired.
+**Art (Wave 4 groundwork)**
+- The full illustrated set is in `public/art`: 91 variants across 51 subjects and areas, each in day and night, as WebP at 1024 and 256 pixels with a `manifest.json`. Every picture passed the face, lettering, logo and corner-mark check; frames the model drew are trimmed off by `scripts/art/finish.py`, and pictures set on a field or floating on a blank background were redrawn. Cost about $32 including the Gate B samples.
+
+**Database (wave-2.sql):** `things.all_day`, `verify_method`, `quality_score`; funnel columns on `source_runs`; new tables `nightly_metrics` and `reader_shadow`; `sources.shadow_of`; `create_save_restore` made insert-only; 60 new `sources` rows and 8 side-by-side rows; the old Eventbrite row retired. Applied by Claude in two parts: the schema before merge, the source rows once the new code is live.

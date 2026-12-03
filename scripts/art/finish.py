@@ -26,25 +26,61 @@ REJECT_FLAGS = ("face", "lettering", "logo", "corner_mark")
 SIZES = (1024, 256)
 
 
-def band_uniform(im, box, tol=7):
-    st = ImageStat.Stat(im.crop(box).convert("L"))
-    return st.stddev[0] < tol
+FLAT = 7         # a strip is flat when its brightness varies less than this
+SAME = 12        # two strips are one mat when their brightness differs less than this
+LIGHTEST_ART = 120  # mats the model draws are paper colored; dark edges are night art
+
+
+def strip(L, box):
+    st = ImageStat.Stat(L.crop(box))
+    return st.mean[0], st.stddev[0]
+
+
+def mat_color(L, box):
+    """The color of a mat running round all four edges of box, or None.
+
+    A frame is one even, light color on every side. A picture that is merely
+    plain at the top (a cream sky) or bottom (a blue foreground) fails this,
+    so it is left whole instead of being cropped into."""
+    l, t, r, b = box
+    sides = [strip(L, s) for s in ((l, t, l + 1, b), (r - 1, t, r, b), (l, t, r, t + 1), (l, b - 1, r, b))]
+    if any(sd >= FLAT for _, sd in sides):
+        return None
+    means = [m for m, _ in sides]
+    if max(means) - min(means) > SAME or min(means) < LIGHTEST_ART:
+        return None
+    return sum(means) / 4
 
 
 def trim_square(path):
-    """Remove a flat border on any side, then crop a centered square."""
+    """Remove a drawn frame, mat by mat, then crop a centered square."""
     im = Image.open(path).convert("RGB")
+    L = im.convert("L")
     W, H = im.size
     l, t, r, b = 0, 0, W, H
-    step = 2
-    while l < W * 0.3 and band_uniform(im, (l, t, l + step, b)):
-        l += step
-    while r > W * 0.7 and band_uniform(im, (r - step, t, r, b)):
-        r -= step
-    while t < H * 0.3 and band_uniform(im, (l, t, r, t + step)):
-        t += step
-    while b > H * 0.7 and band_uniform(im, (l, b - step, r, b)):
-        b -= step
+    # Up to three mats (often a gray outer one and a cream inner one). Each
+    # side is peeled one pixel at a time while it is still that mat's color,
+    # so a wider margin on one side comes off too.
+    for _ in range(3):
+        c = mat_color(L, (l, t, r, b))
+        if c is None:
+            break
+
+        def mat(box):
+            m, sd = strip(L, box)
+            return sd < FLAT and abs(m - c) <= SAME
+
+        while l < W * 0.3 and mat((l, t, l + 1, b)):
+            l += 1
+        while r > W * 0.7 and mat((r - 1, t, r, b)):
+            r -= 1
+        while t < H * 0.3 and mat((l, t, r, t + 1)):
+            t += 1
+        while b > H * 0.7 and mat((l, b - 1, r, b)):
+            b -= 1
+        # Step over the blended seam where this mat meets the next one, which
+        # matches neither color.
+        l, t, r, b = l + 3, t + 3, r - 3, b - 3
     trimmed = (l, t, r, b) != (0, 0, W, H)
     if trimmed:  # shave the soft inner edge of the frame
         l, t, r, b = l + 4, t + 4, r - 4, b - 4
