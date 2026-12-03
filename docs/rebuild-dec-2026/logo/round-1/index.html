@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logo Round 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+  --ground: #F4F7FA; --surface: #FFFFFF; --ink: #0E2238; --muted: #5B6B7C;
+  --rule: #E1E7EE; --accent: #0B6BCB; --danger: #B42318; --danger-soft: #FDECEA;
+  --font: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--ground); color: var(--ink); font-family: var(--font); line-height: 1.5; }
+  main { max-width: 560px; margin: 0 auto; padding: 20px 16px 64px; }
+  h1 { font-size: 1.5rem; line-height: 1.2; margin: 0 0 8px; }
+  .lede { color: var(--muted); font-size: 0.875rem; margin: 0 0 12px; }
+  .legend { list-style: none; padding: 0; margin: 0 0 12px; font-size: 0.875rem; }
+  .legend li { padding: 2px 0; }
+  .legend b { display: inline-block; width: 1.25em; }
+  .status { font-size: 0.875rem; background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 10px 12px; margin: 0 0 16px; }
+  .status a { color: var(--accent); }
+  nav.jump { position: sticky; top: 0; z-index: 2; display: flex; gap: 8px; padding: 8px 0; background: var(--ground); overflow-x: auto; }
+  nav.jump a { flex: 0 0 auto; min-width: 44px; min-height: 44px; display: grid; place-items: center; border: 1px solid var(--rule); border-radius: 999px; background: var(--surface); color: var(--ink); font-weight: 700; text-decoration: none; }
+  .territory { padding-top: 16px; scroll-margin-top: 60px; }
+  h2 { font-size: 1.25rem; margin: 8px 0 4px; display: flex; align-items: center; gap: 10px; }
+  .letter { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: var(--ink); color: var(--surface); font-size: 1rem; }
+  .brief { color: var(--muted); font-size: 0.875rem; margin: 0 0 12px; }
+  .card { background: var(--surface); border: 1px solid var(--rule); border-radius: 16px; padding: 14px; margin: 0 0 16px; scroll-margin-top: 60px; }
+  .card.is-fail { border-color: var(--danger); }
+  .card-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .id { font-size: 1.5rem; font-weight: 700; line-height: 1; }
+  .meta { font-size: 0.875rem; color: var(--muted); line-height: 1.35; }
+  .meta strong { color: var(--ink); font-weight: 600; }
+  .flag { margin: 0 0 10px; padding: 8px 10px; border-radius: 8px; background: var(--danger-soft); color: var(--danger); font-size: 0.875rem; font-weight: 600; }
+  .note { margin: 0 0 10px; color: var(--muted); font-size: 0.875rem; }
+  img.large { display: block; width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 8px; }
+  .sizes { display: flex; align-items: flex-end; gap: 20px; margin: 12px 0; }
+  .sizes figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .sizes img { display: block; border: 1px solid var(--rule); }
+  figcaption, .caption { font-size: 0.75rem; color: var(--muted); }
+  /* White on navy: invert turns the art white on black, then screen blends the
+     black away into the navy ground. No second image file is needed. */
+  .navy { background: var(--ink); border-radius: 8px; overflow: hidden; isolation: isolate; }
+  .navy img { display: block; width: 100%; height: auto; filter: invert(1); mix-blend-mode: screen; }
+  .caption { margin: 6px 0 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>SB Daymaker logo, round 1</h1>
+  <p class="lede">24 concepts from Nano Banana Pro (gemini-3-pro-image-preview), black on white, 1024px. Each one shows large, then at 64px and 32px, then white on navy.</p>
+  <ul class="legend">
+    <li><b>1</b>Geometric, short name</li><li><b>2</b>Geometric, long name</li><li><b>3</b>Hand-made, short name</li><li><b>4</b>Hand-made, long name</li>
+  </ul>
+  <p class="status">19 of 24 pass. Still failing: <a href="#D1">D1</a>, <a href="#D4">D4</a>, <a href="#E4">E4</a>, <a href="#F3">F3</a>, <a href="#F4">F4</a>. Image spend so far: $3.89 (29 images at $0.134). <a href="round-1-sheet.png">One-picture sheet</a></p>
+  <nav class="jump" aria-label="Territories">
+    <a href="#t-A" title="Horizon">A</a><a href="#t-B" title="The day's path">B</a><a href="#t-C" title="Ridge and wave">C</a><a href="#t-D" title="The pier">D</a><a href="#t-E" title="Day made">E</a><a href="#t-F" title="The D">F</a>
+  </nav>
+  
+  <section class="territory" id="t-A">
+    <h2><span class="letter">A</span> Horizon</h2>
+    <p class="brief">A plain sun disc half set on a flat ocean horizon line.</p>
+    
+    <article class="card" id="A1">
+      <header class="card-head">
+        <span class="id">A1</span>
+        <span class="meta"><strong>Horizon</strong><br>Geometric, short name</span>
+      </header>
+      
+      <img class="large" src="A1.png" alt="A1, Horizon, Geometric, short name" width="1024" height="1024" loading="lazy">
+      <div class="sizes">
+        <figure><img src="A1.png" width="64" height="64" alt="" loading="lazy"><figcaption>64px</figcaption></figure>
+        <figure><img src="A1.png" width="32" height="32" alt="" loading="lazy"><figcaption>32px</figcaption></figure>
+      </div>
+      <div class="navy" aria-label="A1 white on navy">
+        <img src="A1.png" alt="" loading="lazy">
+      </div>
+      <p class="caption">White on navy #0E2238 (CSS invert, no new image)</p>
+    </article>
+    <article class="card" id="A2">
+      <header class="card-head">
+        <span class="id">A2</span>
+        <span class="meta"><strong>Horizon</strong><br>Geometric, long name</span>
+      </header>
+      
+      <img class="large" src="A2.png" alt="A2, Horizon, Geometric, long name" width="1024" height="1024" loading="lazy">
+      <div class="sizes">
+        <figure><img src="A2.png" width="64" height="64" alt="" loading="lazy"><figcaption>64px</figcaption></figure>
+        <figure><img src="A2.png" width="32" height="32" alt="" loading="lazy"><figcaption>32px</figcaption></figure>
+      </div>
+      <div class="navy" aria-label="A2 white on navy">
+        <img src="A2.png" alt="" loading="lazy">
+      </div>
+      <p class="caption">White on navy #0E2238 (CSS invert, no new image)</p>
+    </article>
+    <article class="card" id="A3">
+      <header class="card-head">
+        <span class="id">A3</span>
+        <span class="meta"><strong>Horizon</strong><br>Hand-made, short name</span>
+      </header>
+      
+      <img class="large" src="A3.png" alt="A3, Horizon, Hand-made, short name" width="1024" height="1024" loading="lazy">
+      <div class="sizes">
+        <figure><img src="A3.png" width="64" height="64" alt="" loading="lazy"><figcaption>64px</figcaption></figure>
+        <figure><img src="A3.png" width="32" height="32" alt="" loading="lazy"><figcaption>32px</figcaption></figure>
+      </div>
+      <div class="navy" aria-label="A3 white on navy">
+        <img src="A3.png" alt="" loading="lazy">
+      </div>
+      <p class="caption">White on navy #0E2238 (CSS invert, no new image)</p>
+    </article>
+    <article class="card" id="A4">
+      <header class="card-head">
+        <span class="id">A4</span>
+        <span class="meta"><strong>Horizon</strong><br>Hand-made, long name</span>
+      </header>
+      
+      <img class="large" src="A4.png" alt="A4, Horizon, Hand-made, long name" width="1024" height="1024" loading="lazy">
+      <div class="sizes">
+        <figure><img src="A4.png" width="64" height="64" alt="" loading="lazy"><figcaption>64px</figcaption></figure>
+        <figure><img src="A4.png" width="32" height="32" alt="" loading="lazy"><figcaption>32px</figcaption></figure>
+      </div>
+      <div class="navy" aria-label="A4 white on navy">
+        <img src="A4.png" alt="" loading="lazy">
+      </div>
+      <p class="caption">White on navy #0E2238 (CSS invert, no new image)</p>
+    </article>
+  </section>
+  <section class="territory" id="t-B">
+    <h2><span class="letter">B</span> The day's path</h2>
+    <p class="brief">An open, thin, asymmetrical curved path with a single dot traveling along it from morning to evening. It must not look like an architectural arch or a doorway.</p>
+    
+    <article class="card" id="B1">
+      <header class="card-head">
+        <span class="id">B1</span>
+        <span class="meta"><strong>The day's path</strong><br>Geometric, short name</span>
+      </header>
+      <p class="note">Reads more as a loose loop than a path.</p>
+      <img class="large" src="B1.png" alt="B1, The day's path, Geometric, short name" width="1024" height="1024" loading="lazy">
+      <div class="sizes">
+        <figure><img src="B1.png" width="64" height="64" alt="" loading="lazy"><figcaption>64px</figcaption></figure>
+        <figure><img src="B1.png" width="32" height="32" alt="" loading="lazy"><figcaption>32px</figcaption></figure>
+      </div>
+      <div class="navy" aria-label="B1 white on navy">
+        <img src="B1.png" alt="" loading="lazy">
+      </div>
+      <p class="caption">White on navy #0E2238 (CSS invert, no new image)</p>
+    </article>
+    <article class="card" id="B2">
+      <header class="card-head">
+        <span class="id">B2</span>
+        <span class="meta"><strong>The day's path</strong><br>Geometric, long name</span>
+      </header>
+      
+      <img class="large" src="B2.png" alt="B2, The day's path, Geometric, long name" width="1024" height="1024" loading="lazy">
+      <div class="sizes">
+        <figure><img src="B2.png" width="64" height="64" alt="" loading="lazy"><figcaption>64px</figcaption></figure>
+        <figure><img src="B2.png" width="32" height="32" alt="" loading="lazy"><figcaption>32px</figcaption></figure>
+      </div>
+      <div class="navy" aria-label="B2 white on navy">
+        <img src="B2.png" alt="" loading="lazy">
+      </div>
+      <p class="caption">White on navy #0E2238 (CSS invert, no new image)</p>
+    </article>
+    <article class="card" id="B3">
+      <header class="card-head">
+        <span class="id">B3</span>
+        <span class="meta"><strong>The day's path</strong><br>Hand-made, short name</span>
+      </header>
+      <p class="note">Try 1 drew a half-circle arch over a road.</p>
+      <img class="large" src="B3.png" alt="B3, The day's path, Hand-made, short name" width="1024" height="1024" loading="lazy">
+      <div class="sizes">
+        <figure><img src="B3.png" width="64" height="64" alt="" loading="lazy"><figcaption>64px</figcaption></figure>
+        <figure><img src="B3.png" width="32" height="32" alt="" loading="lazy"><figcaption>32px</figcaption></figure>
+      </div>
+      <div class="navy" aria-label="B3 white on navy">
+        <img src="B3.png" alt="" loading="lazy">
+      </div>
+      <p class="caption">White on navy #0E2238 (CSS invert, no new image)</p>
+    </article>
+    <article class="card" id="B4">
+      <header class="card-head">
+        <span class="id">B4</span>
+        <span class="meta"><strong>The day's path</strong><br>Hand-made, long name</span>
+      </header>
+      
+      <img class="large" src="B4.png" alt="B4, The day's path, Hand-made, long name" width="1024" height="1024" loading="lazy">
+      <div class="sizes">
+        <figure><img src="B4.png" width="64" height="64" alt="" loading="lazy"><figcaption>64px</figcaption></figure>
+        <figure><img src="B4.png" width="32" height="32" alt="" loading="lazy"><figcaption>32px</figcaption></figure>
+      </div>
+      <div class="navy" aria-label="B4 white on navy">
+        <img src="B4.png" alt="" loading="lazy">
+      </div>
+      <p class="caption">White on navy #0E2238 (CSS invert, no new image)</p>
+    </article>
+  </section>
+  <section class="territory" id="t-C">
+    <h2><span class="letter">C</span> Ridge and wave</h2>
+    <p class="brief">One mountain ridge line above one wave line, where coastal mountains meet the sea.</p>
+    
+    <article class="card" id="C1">
+      <header class="card-head">
+        <span class="id">C1</span>
+        <span class="meta"><strong>Ridge and wave</strong><br>Geometric, short name</span>
+      </header>
+      
+      <img class="large" src="C1.png" alt="C1, Ridge and wave, Geometric, short name" width="1024" height="1024" loading="lazy">
+      <div class="sizes">
+        <figure><img src="C1.png" width="64" height="64" alt="" loading="lazy"><figcaption>64px</figcaption></figure>
+        <figure><img src="C1.png" width="32" height="32" alt="" loading="lazy"><figcaption>32px</figcaption></figure>
+      </div>
+      <div class="navy" aria-label="C1 white on navy">
+        <img src="C1.png" alt="" loading="lazy">
+      </div>
+      <p class="caption">White on navy #0E2238 (CSS invert, no new image)</p>
+    </article>
+    <article class="card" id="C2">
+      <header class="card-head">
+        <span class="id">C2</span>
+        <span class="meta"><strong>Ridge and wave</strong><br>Geometric, long name</span>
+      </header>
+      
+      <img class="large" src="C2.png" alt="C2, Ridge and wave, Geometric, long name" width="1024" height="1024" loading="lazy">
+      <div class="sizes">
+        <figure><img src="C2.png" width="64" height="64" alt="" loading="lazy"><figcaption>64px</figcaption></figure>
+        <figure><img src="C2.png" width="32" height="32" alt="" loading="lazy"><figcaption>32px</figcaption></figure>
+      </div>
+      <div class="navy" aria-label="C2 white on navy">
+        <img src="C2.png" alt="" loading="lazy">
+      </div>
+      <p class="caption">White on navy #0E2238 (CSS invert, no new image)</p>
+    </article>
+    <article class="card" id="C3">
+      <header class="card-head">
+        <span class="id">C3</span>
+        <span class="meta"><strong>Ridge and wave</strong><br>Hand-made, short name</span>
+      </header>
+      
+      <img class="large" src="C3.png" alt="C3, Ridge and wave, Hand-made, short name" width="1024" height="1024" loading="lazy">
+      <div class="sizes">
+        <figure><img src="C3.png" width="64" height="64" alt="" loading="lazy"><figcaption>64px</figcaption></figure>
+        <figure><img src="C3.png" width="32" height="32" alt="" loading="lazy"><figcaption>32px</figcaption></figure>
+      </div>
+      <div class="navy" aria-label="C3 white on navy">
+        <img src="C3.png" alt="" loading="lazy">
+      </div>
+      <p class="caption">White on navy #0E2238 (CSS invert, no new image)</p>
+    </article>
+    <article class="card" id="C4">
+      <header class="card-head">
+        <span class="id">C4</span>
+        <span class="meta"><strong>Ridge and wave</strong><br>Hand-made, long name</span>
+      </header>
+      
+      <img class="large" src="C4.png" alt="C4, Ridge and wave, Hand-made, long name" width="1024" height="1024" loading="lazy">
+      <div class="sizes">
+        <figure><img src="C4.png" width="64" height="64" alt="" loading="lazy"><figcaption>64px</figcaption></figure>
+        <figure><img src="C4.png" width="32" height="32" alt="" loading="lazy"><figcaption>32px</figcaption></figure>
+      </div>
+      <div class="navy" aria-label="C4 white on navy">
+        <img src="C4.png" alt="" loading="lazy">
+      </div>
+      <p class="caption">White on navy #0E2238 (CSS invert, no new image)</p>
+    </article>
+  </section>
+  <section class="territory" id="t-D">
+    <h2><span class="letter">D</span> The pier</h2>
+    <p class="brief">A simple wooden pier seen side on, running out toward a small sun disc on the horizon.</p>
+    
+    <article class="card is-fail" id="D1">
+      <header class="card-head">
+        <span class="id">D1</span>
+        <span class="meta"><strong>The pier</strong><br>Geometric, short name</span>
+      </header>
+      <p class="flag">Still fails: Thin black frame around the whole image. Try 1 boxed the pier in a frame.</p>
+      <img class="large" src="D1.png" alt="D1, The pier, Geometric, short name" width="1024" height="1024" loading="lazy">
+      <div class="sizes">
+        <figure><img src="D1.png" width="64" height="64" alt="" loading="lazy"><figcaption>64px</figcaption></figure>
+        <figure><img src="D1.png" width="32" height="32" alt="" loading="lazy"><figcaption>32px</figcaption></figure>
+      </div>
+      <div class="navy" aria-label="D1 white on navy">
+        <img src="D1.png" alt="" loading="lazy">
+      </div>
+      <p class="caption">White on navy #0E2238 (CSS invert, no new image)</p>
+    </article>
+    <article class="card" id="D2">
+      <header class="card-head">
+        <span class="id">D2</span>
+        <span class="meta"><strong>The pier</strong><br>Geometric, long name</span>
+      </header>
+      <p class="note">Pier reads like stacked benches.</p>
+      <img class="large" src="D2.png" alt="D2, The pier, Geometric, long name" width="1024" height="1024" loading="lazy">
+      <div class="sizes">
+        <figure><img src="D2.png" width="64" height="64" alt="" loading="lazy"><figcaption>64px</figcaption></figure>
+        <figure><img src="D2.png" width="32" height="32" alt="" loading="lazy"><figcaption>32px</figcaption></figure>
+      </div>
+      <div class="navy" aria-label="D2 white on navy">
+        <img src="D2.png" alt="" loading="lazy">
+      </div>
+      <p class="caption">White on navy #0E2238 (CSS invert, no new image)</p>
+    </article>
+    <article class="card" id="D3">
+      <header class="card-head">
+        <span class="id">D3</span>
+        <span class="meta"><strong>The pier</strong><br>Hand-made, short name</span>
+      </header>
+      <p class="note">Pier drawn in perspective, not side on.</p>
+      <img class="large" src="D3.png" alt="D3, The pier, Hand-made, short name" width="1024" height="1024" loading="lazy">
+      <div class="sizes">
+        <figure><img src="D3.png" width="64" height="64" alt="" loading="lazy"><figcaption>64px</figcaption></figure>
+        <figure><img src="D3.png" width="32" height="32" alt="" loading="lazy"><figcaption>32px</figcaption></figure>
+      </div>
+      <div class="navy" aria-label="D3 white on navy">
+        <img src="D3.png" alt="" loading="lazy">
+      </div>
+      <p class="caption">White on navy #0E2238 (CSS invert, no new image)</p>
+    </article>
+    <article class="card is-fail" id="D4">
+      <header class="card-head">
+        <span class="id">D4</span>
+        <span class="meta"><strong>The pier</strong><br>Hand-made, long name</span>
+      </header>
+      <p class="flag">Still fails: Name set in all caps. Try 1 read as a four-legged animal.</p>
+      <img class="large" src="D4.png" alt="D4, The pier, Hand-made, long name" width="1024" height="1024" loading="lazy">
+      <div class="sizes">
+        <figure><img src="D4.png" width="64" height="64" alt="" loading="lazy"><figcaption>64px</figcaption></figure>
+        <figure><img src="D4.png" width="32" height="32" alt="" loading="lazy"><figcaption>32px</figcaption></figure>
+      </div>
+      <div class="navy" aria-label="D4 white on navy">
+        <img src="D4.png" alt="" loading="lazy">
+      </div>
+      <p class="caption">White on navy #0E2238 (CSS invert, no new image)</p>
+    </article>
+  </section>
+  <section class="territory" id="t-E">
+    <h2><span class="letter">E</span> Day made</h2>
+    <p class="brief">A checkmark whose rising stroke also reads as a hillside or a wave, with one small dot as the sun.</p>
+    
+    <article class="card" id="E1">
+      <header class="card-head">
+        <span class="id">E1</span>
+        <span class="meta"><strong>Day made</strong><br>Geometric, short name</span>
+      </header>
+      <p class="note">Dot over the check reads a little like a person.</p>
+      <img class="large" src="E1.png" alt="E1, Day made, Geometric, short name" width="1024" height="1024" loading="lazy">
+      <div class="sizes">
+        <figure><img src="E1.png" width="64" height="64" alt="" loading="lazy"><figcaption>64px</figcaption></figure>
+        <figure><img src="E1.png" width="32" height="32" alt="" loading="lazy"><figcaption>32px</figcaption></figure>
+      </div>
+      <div class="navy" aria-label="E1 white on navy">
+        <img src="E1.png" alt="" loading="lazy">
+      </div>
+      <p class="caption">White on navy #0E2238 (CSS invert, no new image)</p>
+    </article>
+    <article class="card" id="E2">
+      <header class="card-head">
+        <span class="id">E2</span>
+        <span class="meta"><strong>Day made</strong><br>Geometric, long name</span>
+      </header>
+      
+      <img class="large" src="E2.png" alt="E2, Day made, Geometric, long name" width="1024" height="1024" loading="lazy">
+      <div class="sizes">
+        <figure><img src="E2.png" width="64" height="64" alt="" loading="lazy"><figcaption>64px</figcaption></figure>
+        <figure><img src="E2.png" width="32" height="32" alt="" loading="lazy"><figcaption>32px</figcaption></figure>
+      </div>
+      <div class="navy" aria-label="E2 white on navy">
+        <img src="E2.png" alt="" loading="lazy">
+      </div>
+      <p class="caption">White on navy #0E2238 (CSS invert, no new image)</p>
+    </article>
+    <article class="card" id="E3">
+      <header class="card-head">
+        <span class="id">E3</span>
+        <span class="meta"><strong>Day made</strong><br>Hand-made, short name</span>
+      </header>
+      
+      <img class="large" src="E3.png" alt="E3, Day made, Hand-made, short name" width="1024" height="1024" loading="lazy">
+      <div class="sizes">
+        <figure><img src="E3.png" width="64" height="64" alt="" loading="lazy"><figcaption>64px</figcaption></figure>
+        <figure><img src="E3.png" width="32" height="32" alt="" loading="lazy"><figcaption>32px</figcaption></figure>
+      </div>
+      <div class="navy" aria-label="E3 white on navy">
+        <img src="E3.png" alt="" loading="lazy">
+      </div>
+      <p class="caption">White on navy #0E2238 (CSS invert, no new image)</p>
+    </article>
+    <article class="card is-fail" id="E4">
+      <header class="card-head">
+        <span class="id">E4</span>
+        <span class="meta"><strong>Day made</strong><br>Hand-made, long name</span>
+      </header>
+      <p class="flag">Still fails: Name set in all caps.</p>
+      <img class="large" src="E4.png" alt="E4, Day made, Hand-made, long name" width="1024" height="1024" loading="lazy">
+      <div class="sizes">
+        <figure><img src="E4.png" width="64" height="64" alt="" loading="lazy"><figcaption>64px</figcaption></figure>
+        <figure><img src="E4.png" width="32" height="32" alt="" loading="lazy"><figcaption>32px</figcaption></figure>
+      </div>
+      <div class="navy" aria-label="E4 white on navy">
+        <img src="E4.png" alt="" loading="lazy">
+      </div>
+      <p class="caption">White on navy #0E2238 (CSS invert, no new image)</p>
+    </article>
+  </section>
+  <section class="territory" id="t-F">
+    <h2><span class="letter">F</span> The D</h2>
+    <p class="brief">A capital letter D whose rounded bowl doubles as a half sun resting on a horizon line.</p>
+    
+    <article class="card" id="F1">
+      <header class="card-head">
+        <span class="id">F1</span>
+        <span class="meta"><strong>The D</strong><br>Geometric, short name</span>
+      </header>
+      
+      <img class="large" src="F1.png" alt="F1, The D, Geometric, short name" width="1024" height="1024" loading="lazy">
+      <div class="sizes">
+        <figure><img src="F1.png" width="64" height="64" alt="" loading="lazy"><figcaption>64px</figcaption></figure>
+        <figure><img src="F1.png" width="32" height="32" alt="" loading="lazy"><figcaption>32px</figcaption></figure>
+      </div>
+      <div class="navy" aria-label="F1 white on navy">
+        <img src="F1.png" alt="" loading="lazy">
+      </div>
+      <p class="caption">White on navy #0E2238 (CSS invert, no new image)</p>
+    </article>
+    <article class="card" id="F2">
+      <header class="card-head">
+        <span class="id">F2</span>
+        <span class="meta"><strong>The D</strong><br>Geometric, long name</span>
+      </header>
+      <p class="note">Small top line set in caps; Daymaker itself is right.</p>
+      <img class="large" src="F2.png" alt="F2, The D, Geometric, long name" width="1024" height="1024" loading="lazy">
+      <div class="sizes">
+        <figure><img src="F2.png" width="64" height="64" alt="" loading="lazy"><figcaption>64px</figcaption></figure>
+        <figure><img src="F2.png" width="32" height="32" alt="" loading="lazy"><figcaption>32px</figcaption></figure>
+      </div>
+      <div class="navy" aria-label="F2 white on navy">
+        <img src="F2.png" alt="" loading="lazy">
+      </div>
+      <p class="caption">White on navy #0E2238 (CSS invert, no new image)</p>
+    </article>
+    <article class="card is-fail" id="F3">
+      <header class="card-head">
+        <span class="id">F3</span>
+        <span class="meta"><strong>The D</strong><br>Hand-made, short name</span>
+      </header>
+      <p class="flag">Still fails: Thin black frame around the whole image.</p>
+      <img class="large" src="F3.png" alt="F3, The D, Hand-made, short name" width="1024" height="1024" loading="lazy">
+      <div class="sizes">
+        <figure><img src="F3.png" width="64" height="64" alt="" loading="lazy"><figcaption>64px</figcaption></figure>
+        <figure><img src="F3.png" width="32" height="32" alt="" loading="lazy"><figcaption>32px</figcaption></figure>
+      </div>
+      <div class="navy" aria-label="F3 white on navy">
+        <img src="F3.png" alt="" loading="lazy">
+      </div>
+      <p class="caption">White on navy #0E2238 (CSS invert, no new image)</p>
+    </article>
+    <article class="card is-fail" id="F4">
+      <header class="card-head">
+        <span class="id">F4</span>
+        <span class="meta"><strong>The D</strong><br>Hand-made, long name</span>
+      </header>
+      <p class="flag">Still fails: Name set in all caps. Try 2 lost the D's upright and became an arch.</p>
+      <img class="large" src="F4.png" alt="F4, The D, Hand-made, long name" width="1024" height="1024" loading="lazy">
+      <div class="sizes">
+        <figure><img src="F4.png" width="64" height="64" alt="" loading="lazy"><figcaption>64px</figcaption></figure>
+        <figure><img src="F4.png" width="32" height="32" alt="" loading="lazy"><figcaption>32px</figcaption></figure>
+      </div>
+      <div class="navy" aria-label="F4 white on navy">
+        <img src="F4.png" alt="" loading="lazy">
+      </div>
+      <p class="caption">White on navy #0E2238 (CSS invert, no new image)</p>
+    </article>
+  </section>
+</main>
+</body>
+</html>
