@@ -18,6 +18,7 @@ export function DetailActions({
   title,
   path,
   directionsHref,
+  calendarHref = null,
 }: {
   id: string;
   title: string;
@@ -26,6 +27,8 @@ export function DetailActions({
    *  the id, which meant sharing a slug page still sent a UUID. */
   path: string;
   directionsHref: string | null;
+  /** Rebuild Wave 3 (X14). The event's calendar file, for dated events only. */
+  calendarHref?: string | null;
 }) {
   const { isSaved, toggle } = useSaves();
   const [pop, setPop] = useState(false);
@@ -51,8 +54,8 @@ export function DetailActions({
           name="heart"
           size={20}
           strokeWidth={2}
-          fill={saved ? "var(--terracotta)" : "none"}
-          stroke={saved ? "var(--terracotta)" : "currentColor"}
+          fill={saved ? "var(--accent)" : "none"}
+          stroke={saved ? "var(--accent)" : "currentColor"}
         />
         <span>{saved ? "Saved" : "Save"}</span>
       </button>
@@ -80,6 +83,12 @@ export function DetailActions({
         >
           <SBIcon name="pin" size={20} strokeWidth={2} />
           <span>Directions</span>
+        </a>
+      ) : null}
+      {calendarHref ? (
+        <a className="sbd-detailact" href={calendarHref} download>
+          <SBIcon name="calendar" size={20} strokeWidth={2} />
+          <span>Add to calendar</span>
         </a>
       ) : null}
       {sheet}

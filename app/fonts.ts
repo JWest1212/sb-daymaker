@@ -1,27 +1,14 @@
-import { Fraunces, Inter, JetBrains_Mono } from "next/font/google";
+import { Figtree } from "next/font/google";
 
-// Brand type per CLAUDE.md §5: Fraunces (display), Inter (body/UI), JetBrains Mono (data).
+// Rebuild Wave 3 (V2). Figtree throughout, 400 to 800. The serif (Fraunces) and
+// the coding typeface (JetBrains Mono) are retired on every surface.
 // Declared once here and imported by app/layout.tsx and app/global-error.tsx:
-// declaring the same fonts a second time in global-error broke `next build`
+// declaring the same font a second time in global-error broke `next build`
 // (Rebuild Wave 1, task 12).
 
-export const fraunces = Fraunces({
-  variable: "--font-fraunces",
+export const figtree = Figtree({
+  variable: "--font-figtree",
   subsets: ["latin"],
-  weight: ["400", "600", "700", "900"],
-  display: "swap",
-});
-
-export const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
-
-export const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-jetbrains",
-  subsets: ["latin"],
-  weight: ["400", "500"],
+  weight: ["400", "500", "600", "700", "800"],
   display: "swap",
 });

@@ -4,6 +4,7 @@ import { sizedPhoto } from "@/lib/photoSize";
 
 import { Fragment, useEffect } from "react";
 import Link from "next/link";
+import { Wordmark } from "@/components/brand/Mark";
 import { shortStamp } from "@/lib/plan/dates";
 import { BLOCK_LABEL } from "@/lib/plan/labels";
 import { trackEvent } from "@/lib/analytics";
@@ -41,9 +42,8 @@ export function SharedPlanView({ payload }: { payload: SharedPlanPayload }) {
       {/* Sticky header */}
       <header className="sbd-shplan__hd">
         <div className="sbd-shplan__hd-inner">
-          <Link href="/plan" className="sbd-shplan__brand" aria-label="SB Daymaker, make your own day">
-            <span className="sbd-shplan__mark" aria-hidden="true">SB</span>
-            <span className="sbd-shplan__wordmark">Daymaker</span>
+          <Link href="/" className="sbd-bar__home" aria-label="Daymaker, home">
+            <Wordmark />
           </Link>
           <span className="sbd-shplan__lock" aria-label="View-only shared plan">
             🔒 View-only
@@ -163,7 +163,7 @@ export function SharedPlanView({ payload }: { payload: SharedPlanPayload }) {
             recorded as an open item. */}
         <nav className="sbd-shplan__footnav" aria-label="SB Daymaker">
           <Link href="/" className="sbd-shplan__footlink">Open SB Daymaker →</Link>
-          <Link href="/plan" className="sbd-shplan__footlink">Make your own day →</Link>
+          <Link href="/" className="sbd-shplan__footlink">See what&rsquo;s happening →</Link>
         </nav>
       </footer>
     </div>

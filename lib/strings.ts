@@ -12,6 +12,10 @@ import { CADENCE_LINE } from "./edition/cadence";
 
 // --- Explore doors ---------------------------------------------------------
 /** The where-concept. The word "Place" is retired from the UI. */
+/** Rebuild Wave 3 (S3). The product promise: the home page's title and
+ *  description, and once in the footer. Never a hero. */
+export const PROMISE = "What's happening in Santa Barbara today, this weekend, and this month.";
+
 export const AREA = "Area";
 export const AREA_SHEET_TITLE = "Which part of town?";
 /** The detail page's field label for the same concept. */

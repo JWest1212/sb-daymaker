@@ -80,3 +80,46 @@ One short entry per wave (spec section 1, rule 9).
 - The full illustrated set is in `public/art`: 91 variants across 51 subjects and areas, each in day and night, as WebP at 1024 and 256 pixels with a `manifest.json`. Every picture passed the face, lettering, logo and corner-mark check; frames the model drew are trimmed off by `scripts/art/finish.py`, and pictures set on a field or floating on a blank background were redrawn. Cost about $32 including the Gate B samples.
 
 **Database (wave-2.sql):** `things.all_day`, `verify_method`, `quality_score`; funnel columns on `source_runs`; new tables `nightly_metrics` and `reader_shadow`; `sources.shadow_of`; `create_save_restore` made insert-only; 60 new `sources` rows and 8 side-by-side rows; the old Eventbrite row retired. Applied by Claude in two parts: the schema before merge, the source rows once the new code is live.
+
+## Wave 3 · Look and experience, part 1 to Gate C (December 2026)
+
+**Tokens and type (V1, V2, V5, V6, task 1)**
+- Pacific light: ground, surface, ink, muted, rule, accent, accent soft, warm, warm soft and danger, ten colors in all. Seven type sizes, two shadows, 18px corners on cards and pictures, 12px on buttons and chips. The old names point at the new values so nothing breaks while the rest is rolled out.
+- Figtree is the only typeface. The serif and the coding typeface are gone from every stylesheet; Tailwind's reset is kept as a copy in `app/tw-preflight.css` with one rule changed so its coding font fallback does not ship.
+- The shared stylesheet lost every rule nothing uses any more: 8,003 lines down to 4,261, gradients from 41 to 11 (the rest belong to guides and share pages, restyled after Gate C). Fourteen retired components went with it (the old hero, discovery doors and sheet, one perfect day card, the old header, the skeleton shimmer and others). Every public page was screenshotted at 375px before and after and compared pixel by pixel: nothing changed apart from the signup box, flattened to the card look on purpose.
+
+**Mark and icons (V10, V19, task 2)**
+- The arch with the sun beside a Figtree 700 "Daymaker", drawn as SVG. It replaces the old logo everywhere, including share pages, the public frame and the error screen. The app icons (192, 512, maskable, Apple, favicon) are the arch on ink, generated from the mark's own geometry by `scripts/gen-icons.mjs`.
+
+**The card (V3, V5, V6, V14, X8, task 3)**
+- One card everywhere: square picture on the left, the when line in the accent color (never cut off), the title, venue and area, a heart at the lower right. No category pills. The description shows only when it adds something; otherwise price, age limit or "Free".
+- Pictures come from the illustrated set in `public/art` (Gate B), picked by rules in `lib/art/pick.ts`: the title's subject first, then the first sentence of the description for a small set of subjects (classical, jazz, comedy, dance, film, latin, acoustic), then category, then area. Day or night by start time. Two neighbouring cards do not show the same picture when the subject has another to offer.
+- Venue names come from the address by rules in `lib/venueResolve.ts` (a known venue's street, a named place in the address, or a source that reads one venue's own calendar), so a card says "Lobero Theatre" rather than a street.
+
+**Home (V7, V8, V9, V12, V13, X3, X5, X11, X13, S3, tasks 4 and 5)**
+- Compact brand bar, three counted tabs (Today, This weekend, This month), one row of category chips with Area first. "Happening now" leads when anything is live; after 3 PM Today reads "Tonight" with "Earlier today" folded. "New since your last visit" and "New" tags from the on-device last visit. Headings read "Tonight · 14 things happening". When nothing else starts tonight, the page says so and offers This weekend.
+- The promise line is the title tag and meta description and sits once in the footer.
+- Delivery (T6): home is cached and rebuilt every five minutes and after each nightly run, carries Today and This weekend in the first response (about 72 KB of HTML, was about 230 KB), and loads This month on demand from `/api/home/month`.
+
+**Event page (X12, X14, E8, task 6)**
+- When and where lead, under the card's picture drawn large. The venue name links to the venue page. "Add to calendar" downloads a standard calendar file for that one event (`/api/calendar/[id]`). The signup block closes the page.
+
+**Venue pages (X12, task 7)**
+- `/venue/[key]`, one per venue: what is coming up there as cards, weekly regulars, the address, the venue's own website and directions. The live photo block arrives with Wave 4.
+
+**Saved and My day (X7, P1, P2, P3, tasks 8 and 9)**
+- Saved is one heart list, grouped by day, with weekly regulars, places, "No longer listed" and past saves kept (never removed for you). A day with two or more saves offers "See it as a day". The offline and "could not reach" states from Wave 1 are kept. "Been" and the recap are hidden.
+- My day (`/day/[date]`) lists that day's saves in time order with an "about" travel time between stops: straight-line distance between venue coordinates, a road allowance, a walk up to 1.2 km by road, driving beyond with town and freeway speeds and five minutes to park. "Open route in Maps" builds one standard directions link with the stops in order. "Share this day" uses the existing `/p/` link.
+- The seven-question planner and the concierge builder are removed with their tests. `/plan` redirects to Saved. "Build your day" is gone from the home list.
+- How it works is three steps: what a card says, the heart, and a day out of two saves.
+
+**Navigation, guide card, motion and voice (X9, G6, V15, V9, tasks 10 to 12, Gate C pages)**
+- Bottom navigation: Happening · Saved · Guides. A guide card appears in the list only when the chosen area matches a guide.
+- Motion is press feedback, the sheet slide, the heart fill and the slow live dot, all stopped under reduced motion. No wide-tracked uppercase labels on the Gate C pages (checked by computed style on every element).
+
+**Checks at Gate C**
+- At 375px no sideways scroll on home, an event, a venue, Saved, My day and a guide. Home's first HTML is under 80 KB and links every Today and This weekend event. Every card on all three tabs shows a when and a venue or area, and none repeats its title. Tab counts equal the lists. `/plan` answers 308 to `/saved` and no link to it remains.
+- The bundle has no retired color and no serif or coding typeface from our code. One string remains inside Next.js's own fallback error screen, which never shows because the site has its own.
+- Lighthouse itself could not be installed in the build session. The same measures were taken with throttled Chromium on a phone profile (4x CPU, 150 ms, 1.6 Mbps) and axe-core, the engine behind Lighthouse's accessibility score: home and an event page score about 99 to 100 on performance, with no accessibility violations.
+
+**Database (wave-3.sql):** one read-only function, `public_venue_sources()`, that hands the site the address, name and calendar page of sources that read one venue's own calendar. Nothing dropped or changed. Applied by Claude.

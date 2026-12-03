@@ -4,17 +4,20 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import {getNearbyThings, type Thing } from "@/lib/things";
 import { getGuidesFeaturingThing } from "@/lib/guides";
-import { OCCASION_BY_KEY } from "@/lib/occasions";
 import { areaLabelForThing, areaShortForThing } from "@/lib/areas";
 import { AREA_FIELD, nearbyIn } from "@/lib/strings";
-import { priceLabel, imageAlt } from "@/components/explore/derive";
-import { Tag } from "@/components/ui";
 import { DetailActions } from "@/components/detail/DetailActions";
 import { FlagButton } from "@/components/detail/FlagButton";
 import { OpenNow } from "@/components/detail/OpenNow";
 import { BackButton } from "@/components/detail/BackButton";
 import { ArchivedBanner } from "@/components/detail/ArchivedBanner";
-import { DetailPhoto } from "@/components/detail/DetailPhoto";
+import { EmailSignup } from "@/components/signup/EmailSignup";
+import { getVenueIndex } from "@/lib/venueIndexServer";
+import { addressName, normStreet, resolveVenue } from "@/lib/venueResolve";
+import { pictureFor, pictureSrc } from "@/lib/home/picture";
+import { regularWhen } from "@/lib/home/regular";
+import { whereWord } from "@/lib/home/feed";
+import { cleanText } from "@/lib/text/stripEmDash";
 import { detailWhen } from "@/lib/format/eventTime";
 import { eventPageTitle } from "@/lib/seo/pageMeta";
 import { resolveOutbound } from "@/lib/links/outbound";
@@ -37,13 +40,6 @@ export const revalidate = 300; // R1 W1.6, ISR safety net behind /api/revalidate
 export async function generateStaticParams() {
   return [];
 }
-
-const TONE_BY_TYPE: Record<string, string> = {
-  event: "gold",
-  happyhour: "gold",
-  firstlook: "pacific",
-  place: "sage",
-};
 
 const SETTING_LABEL: Record<NonNullable<Thing["setting"]>, string> = {
   indoor: "Indoor",
@@ -162,149 +158,153 @@ export default async function ThingPage({
     notFound();
   }
 
-  // G1.3, the human-readable neighborhood/zone, granular first (Riviera, Funk
-  // Zone), coarse zone as a fallback. Never render the literal placeholder
-  // "other" (G0.7): if the area is genuinely unknown, omit the row.
-  // R1 W4.1 (DET-009). One label from lib/areas.ts, identical to the Explore
-  // door, the Plan area step, Saved's Near Me and the digest. Unknown renders as
+  // R1 W4.1 (DET-009). One area label from lib/areas.ts. Unknown renders as
   // nothing: never "other", never the city name standing in for an answer.
   const neighborhoodLabel = areaLabelForThing(t);
+  const areaShort = whereWord(t);
+
+  // Rebuild Wave 3, task 6 (X12). Where it is: the venue (linked to its page),
+  // then the area, then the street address on a line of its own.
+  const venue = t.type === "event" || t.type === "happyhour" ? resolveVenue(t, await getVenueIndex()) : null;
+  // A town alone ("Santa Barbara, Santa Barbara, CA") says nothing the area
+  // does not, so it is shown only when it has a street or a place name.
+  const rawAddress = t.address?.trim() || null;
+  const address = rawAddress && (normStreet(rawAddress) || addressName(rawAddress)) ? rawAddress : null;
+  const whereText = areaShort && areaShort !== venue?.name ? areaShort : null;
 
   // G1.3, the Directions destination: a real address, else stored coordinates.
-  const directionsDest = t.address?.trim()
-    ? t.address.trim()
-    : t.lat != null && t.lng != null
-      ? `${t.lat},${t.lng}`
-      : null;
+  const directionsDest = address ?? (t.lat != null && t.lng != null ? `${t.lat},${t.lng}` : null);
   const directionsHref = directionsDest
     ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(directionsDest)}`
     : null;
 
-  // G1.3 facts, address FIRST, neighborhood directly beneath it.
-  const facts: { k: string; v: string }[] = [];
-  if (t.address?.trim()) facts.push({ k: "Address", v: t.address.trim() });
-  if (neighborhoodLabel) facts.push({ k: AREA_FIELD, v: neighborhoodLabel }); // R1 W8.1
-  if (t.type === "event" && t.starts_at)
-    facts.push({ k: "When", v: detailWhen(t) }); // D2: "Saturday, Dec 12, All day"
-  // G0.7, never a bare separator in the price slot. Free / a real band / a
-  // ticketed event with an outbound ("Check site") / else omit the row entirely.
-  // R1 W5.5 (DET-011). One price rule, shared with the card. Never blank.
-  facts.push({ k: "Price", v: priceLabel(t) });
-  // G1.3, restore the Setting row from the real `setting` enum (Gate 0 had
-  // suppressed the old default-false `indoor` bit that couldn't say "both").
-  if (t.setting) facts.push({ k: "Setting", v: SETTING_LABEL[t.setting] });
-  if (t.is_21_plus) facts.push({ k: "Note", v: "21+" });
+  // When it is, said first (X8: facts first). A weekly regular reads
+  // "Every Wednesday · 6:35 PM"; a dated event "Saturday, Dec 12, 8 PM".
+  const regular = t.happening_tier === 2;
+  const when = regular ? regularWhen(t) : t.starts_at ? detailWhen(t) : "";
 
-  // G1.4, the outbound link label adapts to type/price/destination.
+  // The remaining facts. Price only when it is known: the outbound button
+  // covers the rest, so the page never says "Check site".
+  const facts: { k: string; v: string }[] = [];
+  const price = t.price_note?.trim() || (t.free ? "Free" : t.price_band);
+  if (price) facts.push({ k: "Price", v: price });
+  if (t.is_21_plus) facts.push({ k: "Age", v: "21+" });
+  if (t.setting) facts.push({ k: "Setting", v: SETTING_LABEL[t.setting] });
+  if (!address && neighborhoodLabel && neighborhoodLabel !== areaShort) facts.push({ k: AREA_FIELD, v: neighborhoodLabel });
+
+  // G1.4, the outbound link label adapts to type, price and destination.
   const outbound = resolveOutbound(t);
 
-  // G1.6, the verification stamp: Tier 1 shows a dated "Verified" stamp (from
-  // verified_at, else last_confirmed); Tier 2 shows a quieter "Listed".
   // R1 W8.2 (XC-004). "Verified" means a person checked it: verified_at only.
-  // last_confirmed is the scraper seeing the listing again, which is not that.
-  const stamp = verifiedLabel(t.verified_at);
+  const stamp = t.quality_tier === 1 ? verifiedLabel(t.verified_at) : null;
 
-  // G1.8, render Local's Secret only when it's a genuine secret (not the entry's
-  // own marketing said another way).
+  // G1.8, Local's Secret only when it is a genuine secret.
   const showSecret = t.local_note ? isRealSecret(t.local_note, t) : false;
 
-  const body = t.blurb_long ?? t.blurb;
+  const body = cleanText(t.blurb_long ?? t.blurb ?? null);
+  const reason = cleanText(t.reason_to_go ?? null);
+
+  // The same picture as the card, drawn larger (lib/art/pick.ts).
+  const pic = pictureFor(t);
 
   // G2.5, Event / LocalBusiness + Breadcrumb JSON-LD for crawlers.
   // "<" escaped (Next's JSON-LD guide) so a scraped title can never close the tag.
   const jsonLd = JSON.stringify(thingJsonLd(t, absoluteUrl(thingPath(t)), thingPath(t))).replace(/</g, "\\u003c");
 
   return (
-    <div className="sbd-detail">
+    <div className="sbd-page sbd-ev">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLd }}
       />
       <BackButton />
 
-      {/* R1 W2.2, said before anything else on the page, so the visitor never
-          reads a finished event as an upcoming one. */}
-      {/* R1 W7.3. The same rule as every card: archived, or over. */}
-      {isOver(t, renderedAt) ? (
-        <ArchivedBanner startsAt={t.starts_at} />
-      ) : null}
+      {/* R1 W2.2 and W7.3. Said before anything else, so a finished event is
+          never read as an upcoming one. */}
+      {isOver(t, renderedAt) ? <ArchivedBanner startsAt={t.starts_at} /> : null}
 
-      <DetailPhoto photoUrl={t.photo_url} tone={TONE_BY_TYPE[t.type] ?? "gold"} alt={imageAlt(t)}>
-        {/* G1.6, Verified stamp anchored to the image top-right. Shown ONLY for
-            Tier-1 entries; nothing is shown otherwise (no "Listed"). The freshness
-            dot pulses but stops under prefers-reduced-motion (static). */}
-        {t.quality_tier === 1 && stamp ? (
-          <span className="sbd-detail__stamp">
-            <span className="sbd-detail__stamp-dot" aria-hidden="true" />
-            {stamp}
-          </span>
+      <img
+        className="sbd-ev__pic"
+        src={pictureSrc(pic, 1024)}
+        srcSet={`${pictureSrc(pic, 256)} 256w, ${pictureSrc(pic, 1024)} 1024w`}
+        sizes="(max-width: 600px) calc(100vw - 32px), 560px"
+        alt=""
+        width={1024}
+        height={1024}
+        fetchPriority="high"
+        decoding="async"
+      />
+
+      <div className="sbd-ev__lead">
+        {when ? <p className="sbd-ev__when">{when}</p> : null}
+        <h1 className="sbd-page__h1">{cleanText(t.title) ?? t.title}</h1>
+        {venue || whereText || address ? (
+          <p className="sbd-ev__where">
+            {venue ? <Link href={`/venue/${venue.key}`}>{venue.name}</Link> : null}
+            {venue && whereText ? <span aria-hidden="true"> · </span> : null}
+            {whereText ? <span>{whereText}</span> : null}
+            {address && address !== venue?.name ? <span className="sbd-ev__addr">{address}</span> : null}
+          </p>
         ) : null}
-      </DetailPhoto>
-      {t.photo_url && t.photo_source !== "owned" && t.photo_attribution ? (
-        <p className="sbd-detail__attribution">{t.photo_attribution}</p>
+      </div>
+
+      {/* G1.5, open now, from stored hours; nothing when hours are unknown. */}
+      <OpenNow hours={t.hours} />
+
+      <div className="sbd-ev__actions">
+        {outbound ? (
+          <a className="sbd-btn2 sbd-btn2--block" href={outbound.href} target="_blank" rel="noopener noreferrer">
+            {outbound.label}
+          </a>
+        ) : null}
+        <DetailActions
+          id={t.id}
+          title={t.title}
+          path={thingPath(t)}
+          directionsHref={directionsHref}
+          calendarHref={t.starts_at && !regular && !isOver(t, renderedAt) ? `/api/calendar/${t.id}` : null}
+        />
+      </div>
+
+      {facts.length > 0 ? (
+        <dl className="sbd-facts sbd-section">
+          {facts.map((f) => (
+            <div key={f.k} className="sbd-facts__row">
+              <dt>{f.k}</dt>
+              <dd>{f.v}</dd>
+            </div>
+          ))}
+        </dl>
       ) : null}
 
-      <h1 className="sbd-detail__title">{t.title}</h1>
-
-      {t.tags.length > 0 ? (
-        <div className="sbd-detail__tags">
-          {/* G1.9, up to 3 occasion chips, in confidence order (tags is sorted in
-              mapThing); the card shows only tags[0], the detail's top chip. */}
-          {t.tags.slice(0, 3).map((k) => {
-            const o = OCCASION_BY_KEY[k];
-            return o ? (
-              <Tag key={k} color="neutral">
-                {o.label}
-              </Tag>
-            ) : null;
-          })}
+      {reason || body ? (
+        <div className="sbd-prose sbd-section">
+          {reason && reason !== body ? <p className="sbd-ev__reason">{reason}</p> : null}
+          {body ? <p>{body}</p> : null}
         </div>
       ) : null}
 
-      {t.reason_to_go ? (
-        <p className="sbd-detail__reason">{t.reason_to_go}</p>
-      ) : null}
-      {body ? <p className="sbd-detail__body">{body}</p> : null}
-
-      <dl className="sbd-detail__facts">
-        {facts.map((f) => (
-          <div key={f.k} className="sbd-detail__fact">
-            <dt>{f.k}</dt>
-            <dd>{f.v}</dd>
-          </div>
-        ))}
-      </dl>
-
-      {/* R1 W5.5 (DET-011). A tiny key, shown only when the price is a band, so
-          "$$" means something to someone seeing it for the first time. */}
-      {!t.price_note?.trim() && !t.free && t.price_band ? (
-        <p className="sbd-detail__pricekey">$ under 15 &middot; $$ 15 to 40 &middot; $$$ over 40</p>
-      ) : null}
-
-      {/* G1.5, open-now computed client-side from stored hours; renders nothing
-          when hours are unknown. */}
-      <OpenNow hours={t.hours} />
-
-      {/* G1.7, the outdoor "Before you go" practical note; rendered only when
-          present (hide, don't fill). */}
+      {/* G1.7, the outdoor "Before you go" note, only when present. */}
       {t.practical_note ? (
-        <aside className="sbd-detail__practical">
-          <div className="sbd-detail__practical-k">Before you go</div>
-          <p>{t.practical_note}</p>
+        <aside className="sbd-panel sbd-section">
+          <h2 className="sbd-section__h">Before you go</h2>
+          <p className="sbd-prose">{t.practical_note}</p>
         </aside>
       ) : null}
 
       {showSecret ? (
-        <aside className="sbd-detail__secret">
-          <div className="sbd-detail__secret-k">Local&rsquo;s secret</div>
-          <p>{t.local_note}</p>
+        <aside className="sbd-panel sbd-section">
+          <h2 className="sbd-section__h">Local&rsquo;s secret</h2>
+          <p className="sbd-prose">{t.local_note}</p>
         </aside>
       ) : null}
 
-      {/* G3.5, Thing -> Guide: this thing stars in a published guide. */}
+      {stamp ? <p className="sbd-ev__stamp">{stamp}</p> : null}
+
+      {/* G3.5, Thing to Guide: this thing is in a published guide. */}
       {guidesFeaturing.length > 0 ? (
-        <p className="sbd-detail__featured">
-          Featured in{" "}
+        <p className="sbd-ev__featured">
+          In the guide{guidesFeaturing.length > 1 ? "s" : ""}{" "}
           {guidesFeaturing.map((g, i) => (
             <span key={g.id}>
               {i > 0 ? ", " : ""}
@@ -314,42 +314,27 @@ export default async function ThingPage({
         </p>
       ) : null}
 
-      <div className="sbd-detail__actions">
-        {outbound ? (
-          <a
-            className="sbd-btn sbd-btn--cta sbd-btn--block"
-            href={outbound.href}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {outbound.label}
-          </a>
-        ) : null}
-        {/* G1.3, the Save / Share / Directions action row. */}
-        <DetailActions id={t.id} title={t.title} path={thingPath(t)} directionsHref={directionsHref} />
-      </div>
-
-      {/* G3.5, Nearby / pairs-with: 2-3 same-zone things, Tier-1 first. */}
+      {/* G3.5, nearby: a few same-area things. */}
       {nearby.length > 0 && t.nearby_zone ? (
-        <section className="sbd-detail__nearby">
-          <h2 className="sbd-detail__nearby-h">{nearbyIn(areaShortForThing(t) ?? neighborhoodLabel ?? "")}</h2>
-          <ul className="sbd-detail__nearby-list">
+        <section className="sbd-section">
+          <h2 className="sbd-section__h">{nearbyIn(areaShortForThing(t) ?? neighborhoodLabel ?? "")}</h2>
+          <ul className="sbd-ev__nearby">
             {nearby.map((n) => (
               <li key={n.id}>
-                <Link href={thingPath(n)} className="sbd-detail__nearby-link">
-                  <span className="sbd-detail__nearby-name">{n.title}</span>
-                  <span className="sbd-detail__nearby-meta">
-                    {n.free ? "Free" : (n.price_band ?? "")}
-                  </span>
-                </Link>
+                <Link href={thingPath(n)}>{cleanText(n.title) ?? n.title}</Link>
               </li>
             ))}
           </ul>
         </section>
       ) : null}
 
-      {/* G3.6, one-tap correction flag (no PII). */}
-      <div className="sbd-detail__flag">
+      {/* Rebuild Wave 3 (E8). The signup block closes the page. */}
+      <section className="sbd-section sbd-signupslot">
+        <EmailSignup />
+      </section>
+
+      {/* G3.6, one-tap correction flag (no personal data). */}
+      <div className="sbd-ev__flag">
         <FlagButton thingId={t.id} />
       </div>
     </div>

@@ -33,7 +33,7 @@ export default async function SharedPlanPage({
     return (
       <PublicFrame
         explainer="A friend's day plan from SB Daymaker, what's worth doing in Santa Barbara."
-        wayIn={{ href: "/plan", label: "Make your own day" }}
+        wayIn={{ href: "/", label: "See what\u2019s happening" }}
       >
         <h1 className="sbd-public__title">Plan not found</h1>
         <p className="sbd-public__desc">

@@ -136,9 +136,8 @@ describe("searchThings, tags (G3.2 re-synced vocabularies)", () => {
   const findTag = (q: string, label: string, door: string) =>
     tags(q).find((t) => t.label === label && t.door === door);
 
-  it("matches an occasion label with the Occasion door + vibe filter", () => {
-    const t = findTag("date night", "Date Night", "Occasion");
-    expect(t).toMatchObject({ kind: "tag", door: "Occasion", filter: { dimension: "vibe", key: "date_night" } });
+  it("offers no Occasion tags (Rebuild Wave 3, X3: home filters by Area and category)", () => {
+    expect(tags("date night").some((t) => t.door === "Occasion")).toBe(false);
   });
   it("matches a place label with the Place door + place filter", () => {
     const t = findTag("funk", "Funk Zone", "Area");
@@ -149,14 +148,6 @@ describe("searchThings, tags (G3.2 re-synced vocabularies)", () => {
     expect(t).toMatchObject({ kind: "tag", door: "Activity", filter: { dimension: "activity", key: "live-music" } });
   });
 
-  it("Occasion vocabulary is exactly the 8 live labels (dog friendly in, stale out)", () => {
-    const OCC_8 = ["Date Night", "Family Day", "Nightlife", "Hosting Visitors", "Solo", "Free in SB", "Rainy Day", "Dog Friendly"];
-    for (const label of OCC_8) expect(findTag(label.toLowerCase(), label, "Occasion")).toBeTruthy();
-    // The four labels that moved to the Activity door are gone from Occasion.
-    for (const stale of ["Wine & Food", "Catch a Show", "Arts & Culture", "Outdoors & Active"]) {
-      expect(tags(stale.toLowerCase()).some((t) => t.door === "Occasion" && t.label === stale)).toBe(false);
-    }
-  });
   it("Place vocabulary is the 8 areas, using the module's labels verbatim", () => {
     // R1 W4.1. Read from lib/areas.ts rather than restated here, so search can
     // never drift from Explore, Plan, Saved and the digest on what an area is
@@ -169,11 +160,10 @@ describe("searchThings, tags (G3.2 re-synced vocabularies)", () => {
     for (const label of ACT_10) expect(findTag(label.toLowerCase(), label, "Activity")).toBeTruthy();
   });
 
-  it("returns two door-labeled rows for an overlapping label (Nightlife)", () => {
+  it("returns one Nightlife row, the Activity one", () => {
     const nl = tags("nightlife").filter((t) => t.label === "Nightlife");
-    expect(nl).toHaveLength(2);
-    expect(nl.map((t) => t.door).sort()).toEqual(["Activity", "Occasion"]);
-    expect(nl.map((t) => t.filter?.dimension).sort()).toEqual(["activity", "vibe"]);
+    expect(nl).toHaveLength(1);
+    expect(nl[0].filter?.dimension).toBe("activity");
   });
 });
 

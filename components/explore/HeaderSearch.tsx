@@ -1,9 +1,6 @@
 "use client";
 
-import { exploreQuery } from "@/lib/exploreParams";
-
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { SearchButton } from "./SearchButton";
 import { SearchPanel } from "./SearchPanel";
 import type { SearchHit } from "@/lib/search";
@@ -21,17 +18,12 @@ export function HeaderSearch() {
   // click handler, not an effect); once mounted it stays, so the slide transition
   // still runs. SSR (everOpened=false) emits no panel and no "Cancel".
   const [everOpened, setEverOpened] = useState(false);
-  const router = useRouter();
-
   const handleTagSelect = (filter: NonNullable<SearchHit["filter"]>) => {
-    // R1 W8.1 (review of W6.1). The params Explore reads: `area`, `occasion`,
-    // `activity`. This pushed ?place= and ?vibe=, which W6.1's parser ignores,
-    // so tapping an Area or Occasion result in search did nothing.
-    const state = { horizon: "today" as const, area: null, occasion: null, activity: null };
-    if (filter.dimension === "place") Object.assign(state, { area: filter.key });
-    else if (filter.dimension === "vibe") Object.assign(state, { occasion: filter.key });
-    else Object.assign(state, { activity: filter.key });
-    router.push(`/${exploreQuery(state)}`);
+    // Rebuild Wave 3 (X3). Home filters by Area and category, named in the
+    // address as ?area= and ?cat=. A full load, so the stored home page reads
+    // them whichever page the search was opened from.
+    const qs = filter.dimension === "place" ? `?area=${filter.key}` : filter.dimension === "activity" ? `?cat=${filter.key}` : "";
+    window.location.assign(`/${qs}`);
   };
 
   const openPanel = () => {
