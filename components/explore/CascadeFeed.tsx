@@ -439,21 +439,6 @@ export function CascadeFeed({
         />
       )}
 
-      {/* Build your day CTA, Today only */}
-      {horizon === "today" && (
-        <Link href="/plan" className="sbd-build-cta" aria-label="Build your day">
-          <div className="sbd-build-cta__icon" aria-hidden="true">
-            <SBIcon name="sun" size={22} stroke="#fff" strokeWidth={1.8} />
-          </div>
-          <div className="sbd-build-cta__body">
-            <span className="sbd-build-cta__title">Build your day</span>
-            <span className="sbd-build-cta__sub">
-              Tell us the shape, we&rsquo;ll draft it, you tweak it.
-            </span>
-          </div>
-          <span className="sbd-build-cta__arrow" aria-hidden="true">→</span>
-        </Link>
-      )}
 
       {/* Every week, Tier 2, collapsed by default */}
       {tier2.length > 0 && (

@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { figtree } from "./fonts";
 import { SavesProvider } from "@/components/saves/SavesProvider";
-import { ItinerariesProvider } from "@/components/plan/ItinerariesProvider";
 import { TourProvider } from "@/components/tour/TourProvider";
 import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
 import { SvgDefs } from "@/components/visuals";
@@ -61,9 +60,7 @@ export default function RootLayout({
           {/* R1 W8.3. Here, not in the (app) group: now that the tour never
               opens itself, every page's "How it works" can offer it, Plan and
               the not-found page included. */}
-          <ItinerariesProvider>
-            <TourProvider>{children}</TourProvider>
-          </ItinerariesProvider>
+          <TourProvider>{children}</TourProvider>
         </SavesProvider>
         <ServiceWorkerRegister />
         <Analytics />

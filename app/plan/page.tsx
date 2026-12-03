@@ -1,17 +1,8 @@
-import { getPublishedThingsCached } from "@/lib/cachedData";
-import type { Metadata } from "next";
-import { PlanClient } from "@/components/plan/PlanClient";
-import { pageMeta } from "@/lib/seo/pageMeta";
+import { permanentRedirect } from "next/navigation";
 
-export const metadata: Metadata = pageMeta({
-  title: "Build Your Santa Barbara Day · SB Daymaker",
-  description:
-    "Tell us the shape of your day and we'll draft a Santa Barbara plan you can tweak: clustered stops, hours where we know them, meals, and a shareable link.",
-  path: "/plan",
-});
-export const revalidate = 300; // R1 W1.6, ISR safety net, the pool the planner slots from
-
-export default async function PlanPage() {
-  const things = await getPublishedThingsCached();
-  return <PlanClient things={things} />;
+// Rebuild Wave 3, task 8. The day generator is retired: a day is now built from
+// what you saved (Saved, then "See it as a day"). Old links and bookmarks to
+// /plan land on Saved. Shared plans (/p/[token]) still open as they did.
+export default function PlanPage(): never {
+  permanentRedirect("/saved");
 }

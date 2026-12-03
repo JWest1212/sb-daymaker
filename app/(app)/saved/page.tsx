@@ -5,7 +5,7 @@ import { pageMeta } from "@/lib/seo/pageMeta";
 export const metadata: Metadata = pageMeta({
   title: "Saved · SB Daymaker", // R1 W8.1, the page's one name
   // R1 W7.1 (SHR-004). Names what exists. There is no sort control.
-  description: "Save what you want to do, mark what you did, share a list, or build a day from it.",
+  description: "Everything you saved, by day. See a day in time order, open the route, share the list.",
   path: "/saved",
 });
 // R1 W1.6. Lowered from 600 as a safety net until the ingest revalidate hook is

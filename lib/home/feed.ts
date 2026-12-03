@@ -72,6 +72,16 @@ export function townOf(address: string | null | undefined): string | null {
     .replace(/\b[a-z]/g, (c) => c.toUpperCase());
 }
 
+/** The card's area word: the area's short label, except that the combined
+ *  Montecito, Summerland and Carpinteria area names the town the address
+ *  gives, and a row with no area names its town. */
+export function whereWord(t: Pick<Thing, "neighborhood" | "nearby_zone" | "address">): string | null {
+  const area = areaForThing(t);
+  const town = townOf(t.address);
+  if (area === "montecito_carpinteria" && town && town !== "Santa Barbara") return town;
+  return area ? AREA_BY_KEY[area].short : town;
+}
+
 const NEXT_FMT = new Intl.DateTimeFormat("en-US", {
   timeZone: "America/Los_Angeles",
   month: "short",
@@ -92,7 +102,7 @@ export function toFeedItem(
 ): FeedItem {
   const venue = t.type === "event" || t.type === "happyhour" ? resolveVenue(t, venues) : null;
   const area = areaForThing(t);
-  const where = area ? AREA_BY_KEY[area].short : townOf(t.address);
+  const where = whereWord(t);
   const regular = t.happening_tier === 2;
   let when = "";
   if (regular) {

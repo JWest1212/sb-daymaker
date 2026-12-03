@@ -16,7 +16,7 @@ import { getVenueIndex } from "@/lib/venueIndexServer";
 import { addressName, normStreet, resolveVenue } from "@/lib/venueResolve";
 import { pictureFor, pictureSrc } from "@/lib/home/picture";
 import { regularWhen } from "@/lib/home/regular";
-import { townOf } from "@/lib/home/feed";
+import { whereWord } from "@/lib/home/feed";
 import { cleanText } from "@/lib/text/stripEmDash";
 import { detailWhen } from "@/lib/format/eventTime";
 import { eventPageTitle } from "@/lib/seo/pageMeta";
@@ -161,7 +161,7 @@ export default async function ThingPage({
   // R1 W4.1 (DET-009). One area label from lib/areas.ts. Unknown renders as
   // nothing: never "other", never the city name standing in for an answer.
   const neighborhoodLabel = areaLabelForThing(t);
-  const areaShort = areaShortForThing(t) ?? townOf(t.address);
+  const areaShort = whereWord(t);
 
   // Rebuild Wave 3, task 6 (X12). Where it is: the venue (linked to its page),
   // then the area, then the street address on a line of its own.

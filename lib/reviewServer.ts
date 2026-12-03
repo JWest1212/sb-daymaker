@@ -28,11 +28,13 @@ export function revalidatePublic() {
   revalidatePath("/");
   revalidatePath("/discover");
   revalidatePath("/saved");
-  // R1 W1.6. /plan reads the same pool and is ISR-cached, so it went stale after
-  // an ingest exactly like the others. It was simply missing from this list.
-  revalidatePath("/plan");
+  revalidatePath("/weekend");
   revalidatePath("/discover/[id]", "page");
   revalidatePath("/thing/[id]", "page");
+  // Rebuild Wave 3: venue pages and the This month list are built from the
+  // same catalog.
+  revalidatePath("/venue/[key]", "page");
+  revalidatePath("/api/home/month");
 }
 
 /** Rebuild Wave 1 task 5 (R05). The cockpit access decision for this request:

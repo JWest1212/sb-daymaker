@@ -7,11 +7,7 @@ import { describe, it, expect } from "vitest";
 import { thing } from "./plan/_fixture";
 import { withinHorizon, isPickable, pickAutoHero } from "./explore";
 import { isPastEvent } from "./savedView";
-import { rankCandidates } from "./plan/rankCandidates";
-import { violationReason } from "./plan/hardFilter";
-import { resolveParams } from "./plan/params";
 import { cardMeta, cardFacts, heroTime } from "@/components/explore/derive";
-import type { PlanAnswers } from "./plan/types";
 
 // Saturday Dec 12 and Sunday Dec 13, 2026 (PST, -08:00).
 const fair = thing({
@@ -73,20 +69,6 @@ describe("Saved", () => {
   it("is not 'past' on its own day", () => {
     expect(isPastEvent(market, SAT_3PM)).toBe(false);
     expect(isPastEvent(market, SUN_3PM)).toBe(true);
-  });
-});
-
-describe("Plan", () => {
-  const answers = (over: Partial<PlanAnswers> = {}): PlanAnswers => ({
-    dateISO: "2026-12-13", periods: ["afternoon"], who: "friends", vibes: [], zone: null, ...over,
-  });
-  it("fits any block on any day of its range", () => {
-    for (const block of ["morning", "afternoon", "night"] as const) {
-      expect(rankCandidates(block, answers({ periods: [block] }), [fair], () => null).map((r) => r.thing.id)).toEqual(["fair"]);
-      const params = resolveParams(answers({ periods: [block] }));
-      expect(violationReason(fair, { params, block, anchorZone: null })).toBeNull();
-    }
-    expect(rankCandidates("afternoon", answers({ dateISO: "2026-12-14" }), [fair], () => null)).toEqual([]);
   });
 });
 
