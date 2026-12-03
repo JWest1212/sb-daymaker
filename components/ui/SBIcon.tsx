@@ -14,7 +14,8 @@ export type IconName =
   | "check"
   | "compass"
   | "close"
-  | "plus";
+  | "plus"
+  | "calendar";
 
 const PATHS: Record<IconName, React.ReactNode> = {
   // R1 W7.5. The icon-set check, for the submit form's success state.
@@ -58,6 +59,13 @@ const PATHS: Record<IconName, React.ReactNode> = {
   ),
   close: <path d="M6 6l12 12M18 6L6 18" />,
   plus: <path d="M12 5v14M5 12h14" />,
+  // Rebuild Wave 3 (X14). "Add to calendar".
+  calendar: (
+    <>
+      <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" />
+      <path d="M3.5 10h17M8 3v4M16 3v4M12 13v5M9.5 15.5h5" />
+    </>
+  ),
   search: (
     <>
       <circle cx="11" cy="11" r="7" />

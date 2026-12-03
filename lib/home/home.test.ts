@@ -193,3 +193,12 @@ describe("art pick", () => {
     expect(artFor(ev("Rock show", { starts_at: "2026-12-03T04:00:00Z" }))).toMatch(/^band-[1-5]-night$/);
   });
 });
+
+describe("art pick from the description", () => {
+  it("reads a performance from the first sentence when the title is only a name", () => {
+    expect(subjectFor({ id: "x", title: "Hilary Hahn - Santa Barbara", happening_category: "arts", blurb: "Hilary Hahn, violin virtuoso, evening performance." })).toBe("classical");
+  });
+  it("never lets a later sentence decide", () => {
+    expect(subjectFor({ id: "x", title: "Open House", blurb: "Tour the grounds. Jazz on the patio." })).not.toBe("jazz");
+  });
+});

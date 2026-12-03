@@ -106,27 +106,27 @@ const TOWNS = new Set([
  * month's events. The key is the venue registry's key where it has one, so a
  * venue page is the same page whichever rule found it.
  */
-export const KNOWN_VENUES: { key: string; name: string; street: string; address: string }[] = [
-  { key: "granada-theatre", name: "Granada Theatre", street: "1214 State St", address: "1214 State St, Santa Barbara, CA 93101" },
-  { key: "arlington-theatre", name: "Arlington Theatre", street: "1317 State St", address: "1317 State St, Santa Barbara, CA 93101" },
-  { key: "lobero-theatre", name: "Lobero Theatre", street: "33 E Canon Perdido St", address: "33 E Canon Perdido St, Santa Barbara, CA 93101" },
-  { key: "soho-restaurant-music-club", name: "SOhO Restaurant and Music Club", street: "1221 State St", address: "1221 State St #205, Santa Barbara, CA 93101" },
-  { key: "new-vic", name: "The New Vic", street: "33 W Victoria St", address: "33 W Victoria St, Santa Barbara, CA 93101" },
-  { key: "center-stage-theater", name: "Center Stage Theater", street: "751 Paseo Nuevo", address: "751 Paseo Nuevo, Santa Barbara, CA 93101" },
-  { key: "marjorie-luke-theatre", name: "Marjorie Luke Theatre", street: "721 E Cota St", address: "721 E Cota St, Santa Barbara, CA 93103" },
-  { key: "music-academy", name: "Music Academy of the West", street: "1070 Fairway Rd", address: "1070 Fairway Rd, Santa Barbara, CA 93108" },
-  { key: "carpinteria-arts-center", name: "Carpinteria Arts Center", street: "855 Linden Ave", address: "855 Linden Ave, Carpinteria, CA 93013" },
+export const KNOWN_VENUES: { key: string; name: string; street: string; address: string; site?: string }[] = [
+  { key: "granada-theatre", name: "Granada Theatre", street: "1214 State St", address: "1214 State St, Santa Barbara, CA 93101", site: "https://www.granadasb.org" },
+  { key: "arlington-theatre", name: "Arlington Theatre", street: "1317 State St", address: "1317 State St, Santa Barbara, CA 93101", site: "https://thearlingtontheatre.com" },
+  { key: "lobero-theatre", name: "Lobero Theatre", street: "33 E Canon Perdido St", address: "33 E Canon Perdido St, Santa Barbara, CA 93101", site: "https://www.lobero.org" },
+  { key: "soho-restaurant-music-club", name: "SOhO Restaurant and Music Club", street: "1221 State St", address: "1221 State St #205, Santa Barbara, CA 93101", site: "https://sohosb.com" },
+  { key: "new-vic", name: "The New Vic", street: "33 W Victoria St", address: "33 W Victoria St, Santa Barbara, CA 93101", site: "https://etcsb.org" },
+  { key: "center-stage-theater", name: "Center Stage Theater", street: "751 Paseo Nuevo", address: "751 Paseo Nuevo, Santa Barbara, CA 93101", site: "https://centerstagetheater.org" },
+  { key: "marjorie-luke-theatre", name: "Marjorie Luke Theatre", street: "721 E Cota St", address: "721 E Cota St, Santa Barbara, CA 93103", site: "https://www.luketheatre.org" },
+  { key: "music-academy", name: "Music Academy of the West", street: "1070 Fairway Rd", address: "1070 Fairway Rd, Santa Barbara, CA 93108", site: "https://musicacademy.org" },
+  { key: "carpinteria-arts-center", name: "Carpinteria Arts Center", street: "855 Linden Ave", address: "855 Linden Ave, Carpinteria, CA 93013", site: "https://carpinteriaartscenter.org" },
   { key: "carrillo-recreation-center", name: "Carrillo Recreation Center", street: "100 E Carrillo St", address: "100 E Carrillo St, Santa Barbara, CA 93101" },
-  { key: "unitarian-society", name: "Unitarian Society of Santa Barbara", street: "1535 Santa Barbara St", address: "1535 Santa Barbara St, Santa Barbara, CA 93101" },
-  { key: "the-alcazar-theatre", name: "The Alcazar Theatre", street: "4916 Carpinteria Ave", address: "4916 Carpinteria Ave, Carpinteria, CA 93013" },
-  { key: "carr-winery", name: "Carr Winery", street: "414 N Salsipuedes St", address: "414 N Salsipuedes St, Santa Barbara, CA 93103" },
+  { key: "unitarian-society", name: "Unitarian Society of Santa Barbara", street: "1535 Santa Barbara St", address: "1535 Santa Barbara St, Santa Barbara, CA 93101", site: "https://ussb.org" },
+  { key: "the-alcazar-theatre", name: "The Alcazar Theatre", street: "4916 Carpinteria Ave", address: "4916 Carpinteria Ave, Carpinteria, CA 93013", site: "https://www.thealcazar.org" },
+  { key: "carr-winery", name: "Carr Winery", street: "414 N Salsipuedes St", address: "414 N Salsipuedes St, Santa Barbara, CA 93103", site: "https://carrwinery.com" },
   { key: "community-arts-workshop", name: "Community Arts Workshop", street: "631 Garden St", address: "631 Garden St, Santa Barbara, CA 93101" },
-  { key: "sb-bowl", name: "Santa Barbara Bowl", street: "1122 N Milpas St", address: "1122 N Milpas St, Santa Barbara, CA 93103" },
-  { key: "sb-museum-of-art", name: "Santa Barbara Museum of Art", street: "1130 State St", address: "1130 State St, Santa Barbara, CA 93101" },
-  { key: "sb-public-library", name: "Santa Barbara Public Library", street: "40 E Anapamu St", address: "40 E Anapamu St, Santa Barbara, CA 93101" },
-  { key: "island-brewing-company", name: "Island Brewing Company", street: "5049 6th St", address: "5049 6th St, Carpinteria, CA 93013" },
-  { key: "trinity-episcopal-church", name: "Trinity Episcopal Church", street: "1500 State St", address: "1500 State St, Santa Barbara, CA 93101" },
-  { key: "uc-santa-barbara", name: "UC Santa Barbara", street: "552 University Rd", address: "552 University Rd, Santa Barbara, CA 93106" },
+  { key: "sb-bowl", name: "Santa Barbara Bowl", street: "1122 N Milpas St", address: "1122 N Milpas St, Santa Barbara, CA 93103", site: "https://sbbowl.com" },
+  { key: "sb-museum-of-art", name: "Santa Barbara Museum of Art", street: "1130 State St", address: "1130 State St, Santa Barbara, CA 93101", site: "https://www.sbma.net" },
+  { key: "sb-public-library", name: "Santa Barbara Public Library", street: "40 E Anapamu St", address: "40 E Anapamu St, Santa Barbara, CA 93101", site: "https://library.santabarbaraca.gov" },
+  { key: "island-brewing-company", name: "Island Brewing Company", street: "5049 6th St", address: "5049 6th St, Carpinteria, CA 93013", site: "https://www.islandbrewingcompany.com" },
+  { key: "trinity-episcopal-church", name: "Trinity Episcopal Church", street: "1500 State St", address: "1500 State St, Santa Barbara, CA 93101", site: "https://www.trinitysb.org" },
+  { key: "uc-santa-barbara", name: "UC Santa Barbara", street: "552 University Rd", address: "552 University Rd, Santa Barbara, CA 93106", site: "https://www.ucsb.edu" },
 ];
 
 /** Lowercase, accents and punctuation gone, "&" read as "and", one space. */

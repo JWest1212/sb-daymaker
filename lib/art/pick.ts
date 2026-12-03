@@ -129,7 +129,13 @@ export interface ArtInput {
   area?: AreaKey | null;
   starts_at?: string | null;
   all_day?: boolean | null;
+  /** The short description. Only its first sentence is read, and only for
+   *  the performance subjects a bare name cannot show ("Hilary Hahn"). */
+  blurb?: string | null;
 }
+
+/** Subjects the description's first sentence may decide, when the title does not. */
+const LEAD_SUBJECTS = new Set(["classical", "jazz", "comedy", "dance", "film", "latin", "acoustic"]);
 
 function plain(s: string): string {
   return s
@@ -150,6 +156,10 @@ function plain(s: string): string {
 export function subjectFor(t: ArtInput): string {
   const title = plain(t.title ?? "");
   for (const [subject, re] of RULES) if (re.test(title) && SUBJECTS[subject]) return subject;
+  const lead = plain(t.blurb ?? "").split(/[.!?](?:\s|$)/)[0] ?? "";
+  if (lead) {
+    for (const [subject, re] of RULES) if (LEAD_SUBJECTS.has(subject) && re.test(lead) && SUBJECTS[subject]) return subject;
+  }
   const cat = t.happening_category ? BY_CATEGORY[t.happening_category] : undefined;
   if (cat && SUBJECTS[cat]) return cat;
   const placeCat = t.type === "place" && t.category ? BY_PLACE_CATEGORY[t.category] : undefined;
