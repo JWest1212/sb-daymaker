@@ -45,12 +45,18 @@ Jim switched from the Gemini app to the Gemini API on Dec 3. He stocked $30 for 
 - **Sample first:** at Jim's request, a sample of 25 ran before the rest, for $3.89 including 4 remakes. Review page: https://claude.ai/artifact/3642FBmg51bnRrKGEPwqd8
   - **Rules tightened:** two tries came back as a photo of a canvas, one had a plaster border, and one had a half-visible face. The rules now forbid canvas edges, plaster borders and unasked-for people.
   - **One crop in code:** `farmers-market-3-day` came back as a canvas photo twice, so its second try is cropped to the painted face (`MANUAL_CROPS`).
+- **Jim's notes on the sample, Dec 3:**
+  - The beer garden at night and the food festival were too symmetrical.
+  - The beer and the Mesa were cartoonish. The Mesa should be Shoreline Park with the cliffs behind.
+  - The band pictures need subtle Santa Barbara arches and palms behind the stage.
+  - Every picture should carry at least one Santa Barbara element.
+- **What changed:**
+  - Every subject in `subjects.json` now has an `sb` field, its Santa Barbara touch, which goes into its prompt.
+  - The rules ask for an off-center, painted-from-life view, never mirror symmetrical or cartoonish.
+  - The flagged scenes were rewritten. `wine-2` read as Tuscany and `theater-4` as any theater, so they were rewritten too.
+- **18 of the 25 remade:** every sample picture without a clear Santa Barbara element was remade with the new prompts.
+- **Automatic check:** `scripts/s06-full-set/check.mjs` asks a Gemini vision model about each finished picture: faces, lettering, frames, dark night, symmetry, cartoonishness and its Santa Barbara element. Results go in `checks.jsonl`, and Claude still looks at every picture.
 
 ## Next
 
-When pictures come back, they still need these steps before they can replace the live art:
-
-1. Name each picture after its label.
-2. Trim it with `scripts/art/finish.py`.
-3. Size it to 1024 and 256 webp.
-4. Check it for faces, lettering and frames.
+The API run does the naming, trimming, sizing and checking itself (`generate.mjs`, `finish.py`, `check.mjs`). The finished set in `art/` is laid out like `public/art`, but it goes into the live app only when Jim approves.

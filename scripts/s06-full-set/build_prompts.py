@@ -73,7 +73,17 @@ DAY_NIGHT = [
 ]
 RULES = [
     "Premium and refined, like art commissioned for a boutique hotel or a beautifully made city guide.",
-    "One clear subject, centered, that still reads when the image is shrunk to a small thumbnail about 100 pixels wide.",
+    # Jim's notes on the sample, Dec 3: the beer garden and the food festival were too symmetrical, the beer and
+    # the Mesa lighthouse cartoonish, and every picture needs something that says Santa Barbara.
+    "Painterly and believable, like a fine-art painting made from life: natural proportions, real materials and soft, "
+    "observed light. Never cartoonish, never a flat illustration or clip art, no outlines, nothing glossy or plastic.",
+    "One clear subject that still reads when the image is shrunk to a small thumbnail about 100 pixels wide. Compose it "
+    "the way a painter working on location would: a natural, slightly off-center view with depth. Never mirror "
+    "symmetrical, never a straight-on view with things lined up evenly on both sides.",
+    "Every painting carries at least one unmistakable Santa Barbara element, worked in naturally (red tile roofs and "
+    "white stucco, Spanish Colonial arches, tall palms, the green Santa Ynez Mountains close behind the coast, the "
+    "Channel Islands on the horizon, Stearns Wharf, the Mesa's sandstone cliffs, bougainvillea). Each scene names its "
+    "Santa Barbara touch: include it.",
     "Square 1:1, at the highest resolution you can make, full detail.",
     # Tightened Dec 3 after the 25-picture sample: two came back as a photo of a canvas with its edge and the
     # wall showing, one with a white plaster border, and one with a half-visible face.
@@ -95,7 +105,7 @@ def prompt(n, batch):
     k = sum(len(t) for _, t in batch)
     lines, i, names = [], 0, []
     for s, todo in batch:
-        head = f"{s['name']} ({s['id']}). Scene: {s['scene']}."
+        head = f"{s['name']} ({s['id']}). Scene: {s['scene']}. Santa Barbara touch: {s['sb']}."
         if len(todo) == 1:
             other = "night" if todo[0] == "day" else "day"
             head += f" The {other} version already exists, so make only the {todo[0]} version."
@@ -156,7 +166,7 @@ def image_prompt(s, light):
         f"COLORS: {COLORS}",
         f"LIGHT: {LIGHT_RULE[light]}",
         "RULES: " + " ".join(RULES),
-        f"THE PAINTING: {s['name']}. Scene: {s['scene']}. Light: {s[light]}.",
+        f"THE PAINTING: {s['name']}. Scene: {s['scene']}. Santa Barbara touch: {s['sb']}. Light: {s[light]}.",
     ])
 
 
