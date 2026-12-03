@@ -148,8 +148,8 @@ export function HomeClient({
 
   // After load: the browser's own clock, this device's last visit, and any view
   // named in the address (a shared link opens on the same tab and filters).
-  // eslint-disable-next-line react-hooks/set-state-in-effect -- reads the clock, storage and the URL, which only exist after hydration
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reads the clock, storage and the URL, which only exist after hydration
     setNowMs(Date.now());
     setLastVisit(getPreviousVisit());
     const u = readUrl();
@@ -235,8 +235,17 @@ export function HomeClient({
     writeUrl({ area: null, cat: null });
   };
 
-  let cardsSoFar = 0;
-  let signupShown = false;
+  // The signup block follows the section in which the list passes
+  // SIGNUP_AFTER cards; with fewer, it closes the list.
+  const signupSection = (() => {
+    let n = 0;
+    if (!active) return -1;
+    for (let i = 0; i < active.sections.length; i++) {
+      n += active.sections[i].rows.length;
+      if (n >= SIGNUP_AFTER) return i;
+    }
+    return -1;
+  })();
   const showDay = (sectionKey: string) => tab !== "today" && (sectionKey === "live" || sectionKey === "new" || sectionKey === "regulars");
 
   return (
@@ -324,27 +333,33 @@ export function HomeClient({
           ) : (
             <p className="sbd-feed__note" role="status">Loading this month</p>
           )
-        ) : active.count === 0 && active.earlier.length === 0 ? (
-          <div className="sbd-empty2">
-            <p>Nothing matches that {tab === "today" ? "today" : tab === "weekend" ? "this weekend" : "this month"}.</p>
-            {area || cat ? (
-              <button type="button" className="sbd-btn2" onClick={reset}>
-                Show everything
-              </button>
-            ) : null}
-          </div>
         ) : (
           <>
-            {active.sections.map((s) => {
-              const rows = s.rows.map((row) => {
-                const node = (
-                  <RowView key={row.kind === "card" ? row.item.id : row.key} row={row} view={active} nowMs={nowMs} showDay={tab === "today" ? true : showDay(s.key)} />
-                );
-                cardsSoFar += 1;
-                return node;
-              });
-              const placeSignup = !signupShown && cardsSoFar >= SIGNUP_AFTER;
-              if (placeSignup) signupShown = true;
+            {active.count === 0 ? (
+              <div className="sbd-empty2">
+                <p>
+                  {area || cat
+                    ? `Nothing matches that ${tab === "today" ? "today" : tab === "weekend" ? "this weekend" : "this month"}.`
+                    : tab === "today"
+                      ? `Nothing else starts ${active.title === "Tonight" ? "tonight" : "today"}.`
+                      : `Nothing listed ${tab === "weekend" ? "this weekend" : "this month"} yet.`}
+                </p>
+                {area || cat ? (
+                  <button type="button" className="sbd-btn2" onClick={reset}>
+                    Show everything
+                  </button>
+                ) : tab === "today" && counts.weekend > 0 ? (
+                  <button type="button" className="sbd-btn2" onClick={() => chooseTab("weekend")}>
+                    See this weekend · {counts.weekend}
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
+            {active.sections.map((s, si) => {
+              const rows = s.rows.map((row) => (
+                <RowView key={row.kind === "card" ? row.item.id : row.key} row={row} view={active} nowMs={nowMs} showDay={tab === "today" ? true : showDay(s.key)} />
+              ));
+              const placeSignup = si === signupSection;
               return (
                 <div key={s.key} className="sbd-group">
                   {s.heading ? (
@@ -375,7 +390,7 @@ export function HomeClient({
                 </div>
               </details>
             ) : null}
-            {!signupShown ? (
+            {signupSection === -1 ? (
               <div className="sbd-signupslot">
                 <EmailSignup />
               </div>

@@ -54,6 +54,12 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Rebuild Wave 3, task 8. The day generator is retired; a day is built from
+  // what you saved. Old links and bookmarks to /plan land on Saved, with a
+  // permanent redirect so search engines drop the old page too.
+  async redirects() {
+    return [{ source: "/plan", destination: "/saved", permanent: true }];
+  },
   async headers() {
     const rules = [{ source: "/:path*", headers: securityHeaders }];
     // Dev only: Turbopack chunk URLs are stable and the dev server returns a

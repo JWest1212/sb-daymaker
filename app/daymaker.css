@@ -902,3 +902,155 @@ body {
   font-size: var(--text-sm);
   color: var(--muted);
 }
+
+/* ---- How it works (the tour) ---------------------------------------------- */
+.sbd-tour {
+  display: flex;
+  flex-direction: column;
+}
+.sbd-tour__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.sbd-tour__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-1);
+}
+/* R1 W6.9: the dot's own box is a 24px target; ::before widens it to 44px. */
+.sbd-tour__dots {
+  display: flex;
+  gap: 2px;
+}
+.sbd-tour__dot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+.sbd-tour__dot::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--rule);
+}
+.sbd-tour__dot.is-active::after {
+  width: 20px;
+  border-radius: 4px;
+  background: var(--accent);
+}
+.sbd-tour__dot::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--tap-min);
+  height: var(--tap-min);
+  transform: translate(-50%, -50%);
+}
+.sbd-tour__dot:focus-visible,
+.sbd-tour__skip:focus-visible,
+.sbd-tour__back:focus-visible,
+.sbd-howitworks:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.sbd-tour__skip,
+.sbd-tour__back {
+  min-height: var(--tap-min);
+  padding: 0 var(--space-2);
+  border: none;
+  background: none;
+  font: inherit;
+  font-weight: var(--weight-semi);
+  cursor: pointer;
+}
+.sbd-tour__skip {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.sbd-tour__back {
+  color: var(--accent);
+}
+.sbd-tour__panel {
+  display: none;
+}
+.sbd-tour__panel.is-active {
+  display: block;
+}
+.sbd-tour__title {
+  margin: var(--space-1) 0 var(--space-2);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
+  color: var(--ink);
+}
+.sbd-tour__body {
+  margin: 0;
+  color: var(--muted);
+  line-height: var(--leading-body);
+}
+.sbd-tour__body b {
+  color: var(--ink);
+  font-weight: var(--weight-semi);
+}
+.sbd-tour__art {
+  margin-top: var(--space-4);
+  padding: var(--space-3);
+  border-radius: var(--radius-card);
+  background: var(--ground);
+}
+.sbd-tour__card .sbd-card2__heart {
+  cursor: default;
+}
+.sbd-tour__day {
+  margin: var(--space-4) 0 0;
+  padding: var(--space-3) var(--space-4);
+  list-style: none;
+  border-radius: var(--radius-card);
+  background: var(--ground);
+  color: var(--ink);
+  font-weight: var(--weight-semi);
+}
+.sbd-tour__day li {
+  padding: var(--space-1) 0;
+}
+.sbd-tour__day-when {
+  display: inline-block;
+  min-width: 4.5em;
+  color: var(--accent);
+  font-weight: var(--weight-bold);
+}
+.sbd-tour__day .sbd-tour__day-leg {
+  padding-left: 4.5em;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+}
+.sbd-tour__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+.sbd-tour__note {
+  margin: var(--space-3) 0 0;
+  color: var(--muted);
+  font-size: var(--text-xs);
+  text-align: center;
+}

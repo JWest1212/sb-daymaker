@@ -1,4 +1,9 @@
-@import "tailwindcss";
+/* Tailwind in its three parts, so the reset can be the copy in
+   tw-preflight.css (one rule changed for V2; see that file). */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "./tw-preflight.css" layer(base);
+@import "tailwindcss/utilities.css" layer(utilities);
 
 /* NOTE: the design tokens (sbdaymaker_tokens.css) and the component layer
    (components.css) are imported as CSS modules in app/layout.tsx, in order,
@@ -6,7 +11,15 @@
    CSS @import here breaks Tailwind v4's dev pipeline under Turbopack.) */
 
 /* Fonts: the tokens name Figtree (--font-body) through --font-figtree, which
-   next/font sets on <html> in app/layout.tsx. Nothing to map here. */
+   next/font sets on <html> in app/layout.tsx. */
+
+/* V2: Figtree is the only typeface. Tailwind's default serif and coding
+   stacks are pointed at it so neither ships. */
+@theme {
+  --font-sans: var(--font-body);
+  --font-serif: var(--font-body);
+  --font-mono: var(--font-body);
+}
 
 /* Mirror the semantic color tokens into Tailwind's theme so future phases can
    use utilities like `bg-bg`, `text-accent`, `border-border`. Kept to colors

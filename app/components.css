@@ -706,219 +706,6 @@
   margin: 0 0 var(--space-4);
 }
 
-/* ============================= WELCOME TOUR ============================= */
-.sbd-tour { display: flex; flex-direction: column; }
-
-/* visually-hidden step announcer */
-.sbd-tour__sr {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-/* top row */
-.sbd-tour__top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: var(--space-1);
-}
-/* R1 W6.9. The dot's own box is now the tap target.
-   It used to be a 7px button with a 44px invisible ::before over it. The hit
-   area was real, but only a human clicking could discover that: an audit reads
-   the element's box and reported a 7x7 target, and so would any tool a reviewer
-   ran. The button is now 24px square (the WCAG 2.2 floor) with the visual dot
-   drawn inside it, and ::before still widens the comfortable area to 44px.
-   Nothing about how it looks changes. */
-.sbd-tour__dots { display: flex; gap: 2px; }
-.sbd-tour__dot {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  background: none;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-}
-.sbd-tour__dot::after {
-  content: "";
-  width: 7px;
-  height: 7px;
-  border-radius: var(--radius-pill);
-  background: var(--border);
-  transition: all var(--dur-fast) var(--ease-out);
-}
-.sbd-tour__dot.is-active::after { background: var(--pacific); width: 20px; border-radius: 4px; }
-/* The comfortable thumb area, wider than the audited box. */
-.sbd-tour__dot::before {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: var(--tap-min);
-  height: var(--tap-min);
-  transform: translate(-50%, -50%);
-}
-.sbd-tour__dot:focus-visible,
-.sbd-tour__skip:focus-visible,
-.sbd-tour__back:focus-visible,
-.sbd-howitworks:focus-visible {
-  outline: 2px solid var(--pacific);
-  outline-offset: 2px;
-}
-.sbd-tour__skip {
-  border: none;
-  background: none;
-  cursor: pointer;
-  padding: var(--space-2);
-  font: 600 var(--text-sm)/1 var(--font-body);
-  color: var(--text-muted);
-  min-height: var(--tap-min);
-}
-
-/* panels */
-.sbd-tour__panel { display: none; }
-.sbd-tour__panel.is-active { display: block; animation: sbdTourIn var(--dur-base) var(--ease-out); }
-.sbd-tour__kick {
-  font: 600 var(--text-xs)/1 var(--font-mono);
-  letter-spacing: 1.2px;
-  text-transform: uppercase;
-  color: var(--terra-text);
-}
-.sbd-tour__title {
-  font: 600 var(--text-2xl)/var(--leading-tight) var(--font-display);
-  color: var(--text);
-  margin: var(--space-1) 0 var(--space-2);
-  letter-spacing: -0.4px;
-}
-/* Panel 3's title is a touch longer than the other two and wraps to a lonely
-   "did." on a real iPhone at --text-2xl; sized down just enough to clear a
-   375px-wide screen (iPhone SE and up) on one line. */
-.sbd-tour__title--remember { font-size: 26px; }
-.sbd-tour__body {
-  font: 400 var(--text-base)/var(--leading-body) var(--font-body);
-  color: var(--text-muted);
-  max-width: 32ch;
-}
-.sbd-tour__body b { color: var(--text); font-weight: var(--weight-semi); }
-
-/* Panel 1 illustration frame (SVG ships its own tokenized fills) */
-.sbd-tour__art-frame { margin: 14px 0 2px; }
-
-/* illustration frames (panels 2 + 3): right-sized to read as a genuine
-   miniature of a real feed card (compare .sbd-listcard: 108px rail, 18px
-   title, 44px heart) rather than dominate the panel on a real phone. */
-.sbd-tour__art {
-  border-radius: var(--radius-md);
-  overflow: hidden;
-  margin-bottom: var(--space-4);
-  min-height: 170px;
-  display: grid;
-  place-items: center;
-}
-.sbd-tour__art--save { background: var(--plaster-2); }
-.sbd-tour__art--been { background: linear-gradient(160deg, var(--pacific-dark), var(--pacific)); }
-
-/* Panel 2: mini save card */
-.sbd-tour__save-card {
-  width: 82%;
-  background: var(--surface);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-card);
-  display: flex;
-  overflow: hidden;
-  position: relative;
-}
-.sbd-tour__save-img {
-  width: 72px;
-  flex-shrink: 0;
-  background: linear-gradient(150deg, #7a3f2a, var(--terracotta) 70%, var(--tile-light));
-}
-.sbd-tour__save-body { padding: var(--space-2) var(--space-3); flex: 1; min-width: 0; }
-.sbd-tour__save-title {
-  font: 600 17px/1.2 var(--font-display);
-  color: var(--text);
-  /* Always one line (never wrap "Trombone Shorty"); reserves clearance from
-     the heart badge and ellipsizes instead of colliding with it. */
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: calc(100% - 40px);
-}
-.sbd-tour__save-meta { font: 600 13px/1 var(--font-mono); color: var(--pacific); margin-top: 4px; }
-.sbd-tour__heart {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: var(--terracotta);
-  color: var(--surface);
-  display: grid;
-  place-items: center;
-  font-size: 15px;
-  animation: sbdHeartPop var(--dur-pulse) var(--ease-spring) infinite;
-}
-
-/* Panel 3: want-to-been flow */
-.sbd-tour__flow {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-3);
-  color: var(--surface);
-}
-.sbd-tour__chip {
-  background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  border-radius: var(--radius-pill);
-  padding: var(--space-2) var(--space-4);
-  font: 600 16px/1 var(--font-body);
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  white-space: nowrap;
-}
-.sbd-tour__chip--been { background: var(--sage); border-color: transparent; color: var(--ink); }
-.sbd-tour__flow-arrow {
-  color: var(--surface);
-  font-size: 20px;
-  opacity: 0.7;
-}
-
-/* footer */
-.sbd-tour__foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: var(--space-4);
-  gap: var(--space-3);
-}
-.sbd-tour__back {
-  border: none;
-  background: none;
-  cursor: pointer;
-  min-height: var(--tap-min);
-  padding: 0 var(--space-2);
-  font: 600 var(--text-base)/1 var(--font-body);
-  color: var(--pacific);
-}
-.sbd-tour__note {
-  font: 400 var(--text-xs)/1.4 var(--font-body);
-  color: var(--text-muted);
-  text-align: center;
-  margin-top: var(--space-3);
-}
-
 /* replay entry links (footer + empty-saved) */
 .sbd-howitworks {
   display: inline-flex;
@@ -934,14 +721,6 @@
   text-underline-offset: 2px;
 }
 
-@keyframes sbdTourIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes sbdHeartPop { 0%, 88%, 100% { transform: scale(1); } 92% { transform: scale(1.25); } }
-
-@media (prefers-reduced-motion: reduce) {
-  .sbd-tour__panel.is-active { animation: none; }
-  .sbd-tour__heart { animation: none; }
-}
-/* =================================================================== */
 
 /* ---- SWAP SHEET (Plan Phase 5) ------------------------------------------ */
 /* Section label: "From your saved list" / "More ideas for the afternoon" */
@@ -1050,8 +829,6 @@
   place-items: center;
   flex-shrink: 0;
   text-decoration: none;
-  font-style: italic;
-  font-family: Georgia, serif;
   font-weight: var(--weight-bold);
   font-size: var(--text-sm);
   line-height: 1;
@@ -1168,8 +945,6 @@
   place-items: center;
   flex-shrink: 0;
   text-decoration: none;
-  font-style: italic;
-  font-family: Georgia, serif;
   font-weight: var(--weight-bold);
   font-size: var(--text-sm);
   line-height: 1;
@@ -2812,8 +2587,6 @@
   place-items: center;
   flex-shrink: 0;
   text-decoration: none;
-  font-style: italic;
-  font-family: Georgia, serif;
   font-weight: var(--weight-bold);
   font-size: var(--text-sm);
   line-height: 1;
@@ -8197,15 +7970,6 @@ section.sbd-foot {
 .sbd-welcome__close:focus-visible {
   outline: 3px solid var(--pacific);
   outline-offset: 2px;
-}
-/* MAP-003. The tour's card is an illustration; say so. */
-.sbd-tour__example {
-  margin: 0 0 var(--space-1);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink-2);
 }
 
 /* R1 W8.4 (DET-012). Icons sit in a line of text like the glyphs they replace.
