@@ -6,6 +6,7 @@ One short entry per wave (spec section 1, rule 9).
 
 **Nightly job and alarms**
 - Nightly intake moved to 07:00 UTC, with a keepalive step that re-enables the workflow so GitHub's 60-day rule cannot switch it off. Node actions updated.
+- Follow-up, Dec 3: the 07:00 UTC run never started (GitHub drops scheduled runs at the top of the hour under load), so the nightly cron moved to 07:17 UTC and the Wed/Sat edition drafter to 13:23 UTC, with the drafter's step conditions updated to match.
 - Heartbeat (daily, 20:00 UTC) now fails loudly when `ALERT_TO` is missing, and emails once per condition per day when: no successful run in 36 hours, a normally productive source returns nothing three nights running, or nightly volume drops below half its 14-night median. Sends are recorded in `alert_log`.
 - Monday note (Mondays 07:00 Pacific): last run, events live in the next 7 days against the 150 to 250 target, sources working, site errors this week, latest backup.
 - Daily housekeeping (16:00 UTC): expires edition drafts whose date passed, sends one reminder to signups pending 7 days, expires signups unconfirmed after 14 days.

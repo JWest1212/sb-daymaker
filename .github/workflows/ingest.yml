@@ -2,18 +2,20 @@ name: nightly-ingest
 
 # Runs automatically every night, plus the manual "Run workflow" button.
 # Rebuild Wave 1 task 1 (R01, T1): GitHub keeps the schedule. The nightly cron
-# is 07:00 UTC (11 PM Pacific standard time, midnight daylight time) so even
-# GitHub's usual delay of several hours finishes before morning. The keepalive
+# is 07:17 UTC (11:17 PM Pacific standard time, 12:17 AM daylight time) so even
+# GitHub's usual delay of several hours finishes before morning. It sits off the
+# top of the hour because GitHub drops scheduled runs when load peaks there
+# (the 07:00 run of Dec 3, 2026 never started). The keepalive
 # job below re-enables this workflow on every run so GitHub's 60-day inactivity
 # rule can never switch the schedule off, and the heartbeat alarm
 # (/api/cron/heartbeat) emails ALERT_TO if no run succeeds for 36 hours.
 on:
   schedule:
-    - cron: '0 7 * * *'
-    # Edition drafter: 13:00 UTC Wed/Sat (06:00 PDT, 05:00 PST). Runs
+    - cron: '17 7 * * *'
+    # Edition drafter: 13:23 UTC Wed/Sat (06:23 PDT, 05:23 PST). Runs
     # draftEdition.ts INSTEAD of the regular ingest (see the steps' `if:`
     # conditions below). Wave 5 moves this to the Wednesday-only schedule.
-    - cron: '0 13 * * 3,6'
+    - cron: '23 13 * * 3,6'
   workflow_dispatch:
     inputs:
       draft_edition:
@@ -106,7 +108,7 @@ jobs:
           NEXT_PUBLIC_SITE_URL: ${{ secrets.NEXT_PUBLIC_SITE_URL }}
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
       - name: Nightly ingest
-        if: github.event.schedule != '0 13 * * 3,6' && inputs.publish_gate_now != true
+        if: github.event.schedule != '23 13 * * 3,6' && inputs.publish_gate_now != true
         run: npx tsx ingest/run.ts
         env:
           ENRICH_BACKFILL: ${{ inputs.enrich_backfill == true && '1' || '' }}
@@ -146,7 +148,7 @@ jobs:
           # Wave 4: SeatGeek backstop (free client_id; omit to skip)
           SEATGEEK_CLIENT_ID: ${{ secrets.SEATGEEK_CLIENT_ID }}
       - name: Draft the edition
-        if: github.event.schedule == '0 13 * * 3,6' || inputs.draft_edition == true
+        if: github.event.schedule == '23 13 * * 3,6' || inputs.draft_edition == true
         run: npx tsx ingest/draftEdition.ts
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
