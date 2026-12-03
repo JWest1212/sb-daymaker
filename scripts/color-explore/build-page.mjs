@@ -239,7 +239,7 @@ const html = `<!doctype html>
 </html>
 `;
 
-if (/[–—]/.test(html)) throw new Error("an en or em dash slipped into the page");
+if (/[\u2013\u2014]/.test(html)) throw new Error("an en or em dash slipped into the page");
 await writeFile(join(ROOT, "index.html"), html);
 console.log(`wrote ${ROOT}/index.html (${(html.length / 1024).toFixed(0)} KB)`);
 
