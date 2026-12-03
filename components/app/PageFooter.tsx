@@ -5,7 +5,7 @@ import { SBIcon } from "@/components/ui/SBIcon";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTour } from "@/components/tour/useTour";
-import { HOW_IT_WORKS, SUGGEST } from "@/lib/strings";
+import { HOW_IT_WORKS, PROMISE, SUGGEST } from "@/lib/strings";
 
 /**
  * R1 W7.8 (A11Y-005). The same landmark set on every page.
@@ -21,6 +21,8 @@ export function PageFooter({ showTour = true }: { showTour?: boolean }) {
   const { openTour } = useTour();
   return (
     <footer className="sbd-pagefoot">
+      {/* S3. The promise, said once on the page, here. */}
+      <p className="sbd-pagefoot__promise">{PROMISE}</p>
       <p className="sbd-foot__trust">No accounts, no login wall. Saves live on your device.</p>
       <nav className="sbd-pagefoot__nav" aria-label="More">
         {pathname !== "/submit" ? (

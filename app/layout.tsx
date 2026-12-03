@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { fraunces, inter, jetbrainsMono } from "./fonts";
+import { figtree } from "./fonts";
 import { SavesProvider } from "@/components/saves/SavesProvider";
 import { ItinerariesProvider } from "@/components/plan/ItinerariesProvider";
 import { TourProvider } from "@/components/tour/TourProvider";
@@ -11,6 +11,7 @@ import { Analytics } from "@vercel/analytics/react";
 import "./sbdaymaker_tokens.css";
 import "./globals.css";
 import "./components.css";
+import "./daymaker.css";
 
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.sbdaymaker.com";
@@ -21,8 +22,7 @@ export const metadata: Metadata = {
     default: "SB Daymaker",
     template: "%s",
   },
-  description:
-    "Find what's worth doing in Santa Barbara, daily. Find it, save it, share it.",
+  description: "What's happening in Santa Barbara today, this weekend, and this month.",
   applicationName: "SB Daymaker",
   appleWebApp: {
     capable: true,
@@ -35,15 +35,14 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: "SB Daymaker",
-    description:
-      "Find what's worth doing in Santa Barbara, daily. Find it, save it, share it.",
+    description: "What's happening in Santa Barbara today, this weekend, and this month.",
     siteName: "SB Daymaker",
     type: "website",
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#F6F1E7",
+  themeColor: "#F4F7FA",
 };
 
 export default function RootLayout({
@@ -54,7 +53,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${fraunces.variable} ${inter.variable} ${jetbrainsMono.variable} h-full`}
+      className={`${figtree.variable} h-full`}
     >
       <body className="min-h-full">
         <SvgDefs />

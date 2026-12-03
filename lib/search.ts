@@ -14,7 +14,7 @@
 
 import type { Thing } from "./things";
 import { eventShortDate } from "./format/eventTime";
-import { DOOR_OCCASIONS, OCCASION_BY_KEY, type OccasionKey } from "./occasions";
+import type { OccasionKey } from "./occasions";
 import { DOOR_ZONES, DOOR_ZONE_BY_KEY, doorZoneForNeighborhood, type DoorZoneKey } from "./doorZones";
 import { ACTIVITIES, type ActivityKey } from "./activities";
 import { ZONE_LABEL } from "./zones";
@@ -212,17 +212,11 @@ function searchVenues(
   return splitCap(ranked);
 }
 
-// The three tag vocabularies, read from the SAME sources the doors render from
-// (lib/tiles.ts uses these exact arrays), so search can never drift from the live
-// doors again. Occasion = the 8 live labels (DOOR_OCCASIONS + Dog Friendly);
-// Place = 8 door zones; Activity = 10.
+// The tag vocabularies, read from the SAME sources the filters use, so search
+// can never drift from them. Area = the 8 areas; Activity = 10.
 const TAG_VOCAB: { door: TagDoor; id: string; label: string; filter: NonNullable<SearchHit["filter"]> }[] = [
-  ...[...DOOR_OCCASIONS, OCCASION_BY_KEY.dog_friendly].map((o) => ({
-    door: "Occasion" as const,
-    id: `vibe-${o.key}`,
-    label: o.label,
-    filter: { dimension: "vibe" as const, key: o.key },
-  })),
+  // Rebuild Wave 3 (X3). Home filters by Area and category only, so search
+  // offers those two vocabularies. Occasion tags had nowhere to land.
   ...DOOR_ZONES.map((z) => ({
     door: "Area" as const,
     id: `place-${z.key}`,

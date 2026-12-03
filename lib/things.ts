@@ -115,6 +115,9 @@ export interface Thing {
   slug: string | null;
   /** Gate 2 · G2.7, drives sitemap lastModified. */
   updated_at: string | null;
+  /** Rebuild Wave 3 (X11). When the row joined the catalog, for the home page's
+   *  "New since your last visit". Optional: fixtures and the fallback select. */
+  created_at?: string | null;
   time_of_day_fit: string[] | null;
   is_21_plus: boolean;
   indoor: boolean;
@@ -152,7 +155,7 @@ const BASE_COLS = `id, type, title, blurb, blurb_long, reason_to_go, status, ven
 // fallback select) so a DB that somehow lacks them still renders a degraded feed
 // rather than 400ing both the primary and the fallback. Same "prefer the richer
 // select, fall back if it 400s" posture the activities/local_note columns use.
-const G1_COLS = `quality_tier, hours, verified_at, verified_by, last_confirmed, setting, address, lat, lng, practical_note, slug, updated_at, hero_eligible, is_civic, source, all_day, quality_score`;
+const G1_COLS = `quality_tier, hours, verified_at, verified_by, last_confirmed, setting, address, lat, lng, practical_note, slug, updated_at, hero_eligible, is_civic, source, all_day, quality_score, created_at`;
 // G1.9, `confidence` now comes back with each tag so the read path can order the
 // card/detail chips by it (the card shows the single highest-confidence tag).
 const RELATIONS = `thing_tags ( tag, confidence ),
@@ -233,6 +236,7 @@ function mapThing(row: Record<string, unknown>, dogFriendlyVenueIds: Set<string>
     practical_note: cleanText((row.practical_note as string) ?? null),
     slug: (row.slug as string) ?? null,
     updated_at: (row.updated_at as string) ?? null,
+    created_at: (row.created_at as string) ?? null,
     time_of_day_fit: (row.time_of_day_fit as string[]) ?? null,
     is_21_plus: (row.is_21_plus as boolean) ?? false,
     indoor,
