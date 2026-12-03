@@ -238,6 +238,10 @@ async function generate(model, prompt) {
         signal: ctrl.signal,
       });
       const text = await res.text();
+      if (res.status === 429 && text.includes("per_day")) {
+        // A daily quota does not clear in minutes; stop instead of waiting.
+        return { ok: false, error: `HTTP 429 daily quota: ${text.slice(0, 600)}` };
+      }
       if (res.status === 429 || res.status === 503) {
         lastErr = `HTTP ${res.status}: ${text.slice(0, 200)}`;
         await sleep(60_000 * attempt);

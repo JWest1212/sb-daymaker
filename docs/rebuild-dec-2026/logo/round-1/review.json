@@ -1,27 +1,147 @@
 {
   "_about": "Claude's visual review of each concept. pick = which try in attempts/ is shown as <ID>.png. status pass = name spelled right, no extra words, black on white only, no banned item, no frame. note = anything worth knowing either way.",
-  "A1": { "pick": 1, "tries": 1, "status": "pass", "note": "" },
-  "A2": { "pick": 1, "tries": 1, "status": "pass", "note": "" },
-  "A3": { "pick": 1, "tries": 1, "status": "pass", "note": "" },
-  "A4": { "pick": 1, "tries": 1, "status": "pass", "note": "" },
-  "B1": { "pick": 1, "tries": 1, "status": "pass", "note": "Reads more as a loose loop than a path." },
-  "B2": { "pick": 1, "tries": 1, "status": "pass", "note": "" },
-  "B3": { "pick": 2, "tries": 2, "status": "pass", "note": "Try 1 drew a half-circle arch over a road." },
-  "B4": { "pick": 1, "tries": 1, "status": "pass", "note": "" },
-  "C1": { "pick": 1, "tries": 1, "status": "pass", "note": "" },
-  "C2": { "pick": 1, "tries": 1, "status": "pass", "note": "" },
-  "C3": { "pick": 1, "tries": 1, "status": "pass", "note": "" },
-  "C4": { "pick": 1, "tries": 1, "status": "pass", "note": "" },
-  "D1": { "pick": 2, "tries": 2, "status": "fail", "note": "Thin black frame around the whole image. Try 1 boxed the pier in a frame." },
-  "D2": { "pick": 1, "tries": 1, "status": "pass", "note": "Pier reads like stacked benches." },
-  "D3": { "pick": 1, "tries": 1, "status": "pass", "note": "Pier drawn in perspective, not side on." },
-  "D4": { "pick": 2, "tries": 2, "status": "fail", "note": "Name set in all caps. Try 1 read as a four-legged animal." },
-  "E1": { "pick": 1, "tries": 1, "status": "pass", "note": "Dot over the check reads a little like a person." },
-  "E2": { "pick": 1, "tries": 1, "status": "pass", "note": "" },
-  "E3": { "pick": 1, "tries": 1, "status": "pass", "note": "" },
-  "E4": { "pick": 1, "tries": 1, "status": "fail", "note": "Name set in all caps." },
-  "F1": { "pick": 1, "tries": 1, "status": "pass", "note": "" },
-  "F2": { "pick": 1, "tries": 1, "status": "pass", "note": "Small top line set in caps; Daymaker itself is right." },
-  "F3": { "pick": 1, "tries": 1, "status": "fail", "note": "Thin black frame around the whole image." },
-  "F4": { "pick": 1, "tries": 2, "status": "fail", "note": "Name set in all caps. Try 2 lost the D's upright and became an arch." }
+  "A1": {
+    "pick": 1,
+    "tries": 1,
+    "status": "pass",
+    "note": ""
+  },
+  "A2": {
+    "pick": 1,
+    "tries": 1,
+    "status": "pass",
+    "note": ""
+  },
+  "A3": {
+    "pick": 1,
+    "tries": 1,
+    "status": "pass",
+    "note": ""
+  },
+  "A4": {
+    "pick": 1,
+    "tries": 1,
+    "status": "pass",
+    "note": ""
+  },
+  "B1": {
+    "pick": 1,
+    "tries": 1,
+    "status": "pass",
+    "note": "Reads more as a loose loop than a path."
+  },
+  "B2": {
+    "pick": 1,
+    "tries": 1,
+    "status": "pass",
+    "note": ""
+  },
+  "B3": {
+    "pick": 2,
+    "tries": 2,
+    "status": "pass",
+    "note": "Try 1 drew a half-circle arch over a road."
+  },
+  "B4": {
+    "pick": 1,
+    "tries": 1,
+    "status": "pass",
+    "note": ""
+  },
+  "C1": {
+    "pick": 1,
+    "tries": 1,
+    "status": "pass",
+    "note": ""
+  },
+  "C2": {
+    "pick": 1,
+    "tries": 1,
+    "status": "pass",
+    "note": ""
+  },
+  "C3": {
+    "pick": 1,
+    "tries": 1,
+    "status": "pass",
+    "note": ""
+  },
+  "C4": {
+    "pick": 1,
+    "tries": 1,
+    "status": "pass",
+    "note": ""
+  },
+  "D1": {
+    "pick": 3,
+    "tries": 3,
+    "status": "pass",
+    "note": "Try 3. Reads more like a footbridge than a pier. Tries 1 and 2 had frames."
+  },
+  "D2": {
+    "pick": 1,
+    "tries": 1,
+    "status": "pass",
+    "note": "Pier reads like stacked benches."
+  },
+  "D3": {
+    "pick": 1,
+    "tries": 1,
+    "status": "pass",
+    "note": "Pier drawn in perspective, not side on."
+  },
+  "D4": {
+    "pick": 3,
+    "tries": 3,
+    "status": "pass",
+    "note": "Try 3. Santa Barbara breaks over two lines, so three lines in all. Try 1 read as an animal, try 2 was all caps."
+  },
+  "E1": {
+    "pick": 1,
+    "tries": 1,
+    "status": "pass",
+    "note": "Dot over the check reads a little like a person."
+  },
+  "E2": {
+    "pick": 1,
+    "tries": 1,
+    "status": "pass",
+    "note": ""
+  },
+  "E3": {
+    "pick": 1,
+    "tries": 1,
+    "status": "pass",
+    "note": ""
+  },
+  "E4": {
+    "pick": 2,
+    "tries": 2,
+    "status": "pass",
+    "note": "Try 2. Try 1 was all caps."
+  },
+  "F1": {
+    "pick": 1,
+    "tries": 1,
+    "status": "pass",
+    "note": ""
+  },
+  "F2": {
+    "pick": 1,
+    "tries": 1,
+    "status": "pass",
+    "note": "Small top line set in caps; Daymaker itself is right."
+  },
+  "F3": {
+    "pick": 2,
+    "tries": 2,
+    "status": "pass",
+    "note": "Try 2. The sun sits beside the D instead of forming its bowl. Try 1 had a frame."
+  },
+  "F4": {
+    "pick": 3,
+    "tries": 3,
+    "status": "pass",
+    "note": "Try 3. Try 1 was all caps, try 2 became an arch."
+  }
 }
