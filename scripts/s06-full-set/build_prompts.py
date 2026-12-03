@@ -177,7 +177,7 @@ if args.page:
     json.dump(page, open(os.path.join(args.page, "prompts.json"), "w"), indent=0)
 
 text = open(os.path.join(ROOT, "prompts.md")).read() + json.dumps(out)
-if "–" in text or "—" in text:
+if "\u2013" in text or "\u2014" in text:
     sys.exit("an en or em dash slipped into the prompts")
 print(f"{N} batches, {TOTAL} images to make, {len(made)} already made;",
       "sizes", sorted({b['k'] for b in out}), "longest prompt", max(len(b["prompt"]) for b in out), "chars")
