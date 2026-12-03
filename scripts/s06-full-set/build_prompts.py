@@ -75,9 +75,12 @@ RULES = [
     "Premium and refined, like art commissioned for a boutique hotel or a beautifully made city guide.",
     "One clear subject, centered, that still reads when the image is shrunk to a small thumbnail about 100 pixels wide.",
     "Square 1:1, at the highest resolution you can make, full detail.",
-    "The painting fills the whole square edge to edge. Show only the artwork itself, never a photo of it on a wall, "
-    "on a table or in a hand, and no margin, border or frame around it.",
-    "No faces. If people appear, keep them small and seen from behind.",
+    # Tightened Dec 3 after the 25-picture sample: two came back as a photo of a canvas with its edge and the
+    # wall showing, one with a white plaster border, and one with a half-visible face.
+    "The painting fills the whole square edge to edge. Show only the painted surface itself: never a photo of the "
+    "artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin "
+    "or frame.",
+    "No faces. Leave people out unless the scene calls for them; any that appear are small and seen from behind.",
     "No text, letters, numbers, signs, labels, logos, signatures or watermarks anywhere, including on bottles, books, "
     "screens, banners and buildings.",
     "Follow each scene closely and keep it simple: no extra objects that crowd the subject.",
@@ -132,6 +135,36 @@ def prompt(n, batch):
 
 out = [prompt(i + 1, b) for i, b in enumerate(batches)]
 
+# ---- one prompt per picture, for the API run (scripts/s06-full-set/generate.mjs) -------
+# The API route takes text only, so the same style and rules go in every prompt, with
+# the light of this one picture instead of the batch's day and night explanation.
+LIGHT_RULE = {
+    "day": "Daytime: clear Santa Barbara sunshine, a soft pale blue sky, gentle shadows. Indoors, daylight comes in "
+           "through windows and doors.",
+    "night": "Early evening, just after sunset: lamps, string lights, candles and windows glow warm gold, and the sky is "
+             "soft peach, apricot and pale lavender, with at most a first star or two. It stays light and luminous, "
+             "like a warm dusk: never navy, black, dark or moody. Indoors, the lamps and stage lights are on and any "
+             "window shows the twilight sky.",
+}
+
+
+def image_prompt(s, light):
+    return "\n".join([
+        "A single square painting for SB Daymaker, a Santa Barbara, California events website. It is one of a "
+        "commissioned set of 182 paintings that must all match in style, colors, brushwork and level of detail.",
+        f"STYLE: {STYLE}",
+        f"COLORS: {COLORS}",
+        f"LIGHT: {LIGHT_RULE[light]}",
+        "RULES: " + " ".join(RULES),
+        f"THE PAINTING: {s['name']}. Scene: {s['scene']}. Light: {s[light]}.",
+    ])
+
+
+IMAGES = [{"id": f"{s['id']}-{light}", "subject": s["id"], "name": s["name"], "light": light, "prompt": image_prompt(s, light)}
+          for s in subjects for light in LIGHTS if light not in s.get("made", {})]
+assert len(IMAGES) == TOTAL
+json.dump(IMAGES, open(os.path.join(ROOT, "image-prompts.json"), "w"), indent=1)
+
 # ---- prompts.md ---------------------------------------------------------------
 REF_NAMES = {15: "farmers-market-1-day (your farmers market)", 14: "wine-1-night (your wine on a patio)",
              13: "band-1-night (your live music stage)"}
@@ -176,7 +209,7 @@ if args.page:
             "refs": [by_n[r] for r in data["references"]], "batches": out}
     json.dump(page, open(os.path.join(args.page, "prompts.json"), "w"), indent=0)
 
-text = open(os.path.join(ROOT, "prompts.md")).read() + json.dumps(out)
+text = open(os.path.join(ROOT, "prompts.md")).read() + json.dumps(out) + json.dumps(IMAGES)
 if "\u2013" in text or "\u2014" in text:
     sys.exit("an en or em dash slipped into the prompts")
 print(f"{N} batches, {TOTAL} images to make, {len(made)} already made;",

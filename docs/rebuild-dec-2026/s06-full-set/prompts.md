@@ -45,8 +45,8 @@ RULES FOR EVERY IMAGE:
 - Premium and refined, like art commissioned for a boutique hotel or a beautifully made city guide.
 - One clear subject, centered, that still reads when the image is shrunk to a small thumbnail about 100 pixels wide.
 - Square 1:1, at the highest resolution you can make, full detail.
-- The painting fills the whole square edge to edge. Show only the artwork itself, never a photo of it on a wall, on a table or in a hand, and no margin, border or frame around it.
-- No faces. If people appear, keep them small and seen from behind.
+- The painting fills the whole square edge to edge. Show only the painted surface itself: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
+- No faces. Leave people out unless the scene calls for them; any that appear are small and seen from behind.
 - No text, letters, numbers, signs, labels, logos, signatures or watermarks anywhere, including on bottles, books, screens, banners and buildings.
 - Follow each scene closely and keep it simple: no extra objects that crowd the subject.
 
@@ -90,8 +90,8 @@ RULES FOR EVERY IMAGE:
 - Premium and refined, like art commissioned for a boutique hotel or a beautifully made city guide.
 - One clear subject, centered, that still reads when the image is shrunk to a small thumbnail about 100 pixels wide.
 - Square 1:1, at the highest resolution you can make, full detail.
-- The painting fills the whole square edge to edge. Show only the artwork itself, never a photo of it on a wall, on a table or in a hand, and no margin, border or frame around it.
-- No faces. If people appear, keep them small and seen from behind.
+- The painting fills the whole square edge to edge. Show only the painted surface itself: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
+- No faces. Leave people out unless the scene calls for them; any that appear are small and seen from behind.
 - No text, letters, numbers, signs, labels, logos, signatures or watermarks anywhere, including on bottles, books, screens, banners and buildings.
 - Follow each scene closely and keep it simple: no extra objects that crowd the subject.
 
@@ -136,8 +136,8 @@ RULES FOR EVERY IMAGE:
 - Premium and refined, like art commissioned for a boutique hotel or a beautifully made city guide.
 - One clear subject, centered, that still reads when the image is shrunk to a small thumbnail about 100 pixels wide.
 - Square 1:1, at the highest resolution you can make, full detail.
-- The painting fills the whole square edge to edge. Show only the artwork itself, never a photo of it on a wall, on a table or in a hand, and no margin, border or frame around it.
-- No faces. If people appear, keep them small and seen from behind.
+- The painting fills the whole square edge to edge. Show only the painted surface itself: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
+- No faces. Leave people out unless the scene calls for them; any that appear are small and seen from behind.
 - No text, letters, numbers, signs, labels, logos, signatures or watermarks anywhere, including on bottles, books, screens, banners and buildings.
 - Follow each scene closely and keep it simple: no extra objects that crowd the subject.
 
@@ -182,8 +182,8 @@ RULES FOR EVERY IMAGE:
 - Premium and refined, like art commissioned for a boutique hotel or a beautifully made city guide.
 - One clear subject, centered, that still reads when the image is shrunk to a small thumbnail about 100 pixels wide.
 - Square 1:1, at the highest resolution you can make, full detail.
-- The painting fills the whole square edge to edge. Show only the artwork itself, never a photo of it on a wall, on a table or in a hand, and no margin, border or frame around it.
-- No faces. If people appear, keep them small and seen from behind.
+- The painting fills the whole square edge to edge. Show only the painted surface itself: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
+- No faces. Leave people out unless the scene calls for them; any that appear are small and seen from behind.
 - No text, letters, numbers, signs, labels, logos, signatures or watermarks anywhere, including on bottles, books, screens, banners and buildings.
 - Follow each scene closely and keep it simple: no extra objects that crowd the subject.
 
@@ -230,8 +230,8 @@ RULES FOR EVERY IMAGE:
 - Premium and refined, like art commissioned for a boutique hotel or a beautifully made city guide.
 - One clear subject, centered, that still reads when the image is shrunk to a small thumbnail about 100 pixels wide.
 - Square 1:1, at the highest resolution you can make, full detail.
-- The painting fills the whole square edge to edge. Show only the artwork itself, never a photo of it on a wall, on a table or in a hand, and no margin, border or frame around it.
-- No faces. If people appear, keep them small and seen from behind.
+- The painting fills the whole square edge to edge. Show only the painted surface itself: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
+- No faces. Leave people out unless the scene calls for them; any that appear are small and seen from behind.
 - No text, letters, numbers, signs, labels, logos, signatures or watermarks anywhere, including on bottles, books, screens, banners and buildings.
 - Follow each scene closely and keep it simple: no extra objects that crowd the subject.
 
@@ -275,8 +275,8 @@ RULES FOR EVERY IMAGE:
 - Premium and refined, like art commissioned for a boutique hotel or a beautifully made city guide.
 - One clear subject, centered, that still reads when the image is shrunk to a small thumbnail about 100 pixels wide.
 - Square 1:1, at the highest resolution you can make, full detail.
-- The painting fills the whole square edge to edge. Show only the artwork itself, never a photo of it on a wall, on a table or in a hand, and no margin, border or frame around it.
-- No faces. If people appear, keep them small and seen from behind.
+- The painting fills the whole square edge to edge. Show only the painted surface itself: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
+- No faces. Leave people out unless the scene calls for them; any that appear are small and seen from behind.
 - No text, letters, numbers, signs, labels, logos, signatures or watermarks anywhere, including on bottles, books, screens, banners and buildings.
 - Follow each scene closely and keep it simple: no extra objects that crowd the subject.
 
@@ -321,8 +321,8 @@ RULES FOR EVERY IMAGE:
 - Premium and refined, like art commissioned for a boutique hotel or a beautifully made city guide.
 - One clear subject, centered, that still reads when the image is shrunk to a small thumbnail about 100 pixels wide.
 - Square 1:1, at the highest resolution you can make, full detail.
-- The painting fills the whole square edge to edge. Show only the artwork itself, never a photo of it on a wall, on a table or in a hand, and no margin, border or frame around it.
-- No faces. If people appear, keep them small and seen from behind.
+- The painting fills the whole square edge to edge. Show only the painted surface itself: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
+- No faces. Leave people out unless the scene calls for them; any that appear are small and seen from behind.
 - No text, letters, numbers, signs, labels, logos, signatures or watermarks anywhere, including on bottles, books, screens, banners and buildings.
 - Follow each scene closely and keep it simple: no extra objects that crowd the subject.
 
@@ -369,8 +369,8 @@ RULES FOR EVERY IMAGE:
 - Premium and refined, like art commissioned for a boutique hotel or a beautifully made city guide.
 - One clear subject, centered, that still reads when the image is shrunk to a small thumbnail about 100 pixels wide.
 - Square 1:1, at the highest resolution you can make, full detail.
-- The painting fills the whole square edge to edge. Show only the artwork itself, never a photo of it on a wall, on a table or in a hand, and no margin, border or frame around it.
-- No faces. If people appear, keep them small and seen from behind.
+- The painting fills the whole square edge to edge. Show only the painted surface itself: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
+- No faces. Leave people out unless the scene calls for them; any that appear are small and seen from behind.
 - No text, letters, numbers, signs, labels, logos, signatures or watermarks anywhere, including on bottles, books, screens, banners and buildings.
 - Follow each scene closely and keep it simple: no extra objects that crowd the subject.
 
@@ -415,8 +415,8 @@ RULES FOR EVERY IMAGE:
 - Premium and refined, like art commissioned for a boutique hotel or a beautifully made city guide.
 - One clear subject, centered, that still reads when the image is shrunk to a small thumbnail about 100 pixels wide.
 - Square 1:1, at the highest resolution you can make, full detail.
-- The painting fills the whole square edge to edge. Show only the artwork itself, never a photo of it on a wall, on a table or in a hand, and no margin, border or frame around it.
-- No faces. If people appear, keep them small and seen from behind.
+- The painting fills the whole square edge to edge. Show only the painted surface itself: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
+- No faces. Leave people out unless the scene calls for them; any that appear are small and seen from behind.
 - No text, letters, numbers, signs, labels, logos, signatures or watermarks anywhere, including on bottles, books, screens, banners and buildings.
 - Follow each scene closely and keep it simple: no extra objects that crowd the subject.
 
@@ -461,8 +461,8 @@ RULES FOR EVERY IMAGE:
 - Premium and refined, like art commissioned for a boutique hotel or a beautifully made city guide.
 - One clear subject, centered, that still reads when the image is shrunk to a small thumbnail about 100 pixels wide.
 - Square 1:1, at the highest resolution you can make, full detail.
-- The painting fills the whole square edge to edge. Show only the artwork itself, never a photo of it on a wall, on a table or in a hand, and no margin, border or frame around it.
-- No faces. If people appear, keep them small and seen from behind.
+- The painting fills the whole square edge to edge. Show only the painted surface itself: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
+- No faces. Leave people out unless the scene calls for them; any that appear are small and seen from behind.
 - No text, letters, numbers, signs, labels, logos, signatures or watermarks anywhere, including on bottles, books, screens, banners and buildings.
 - Follow each scene closely and keep it simple: no extra objects that crowd the subject.
 
@@ -509,8 +509,8 @@ RULES FOR EVERY IMAGE:
 - Premium and refined, like art commissioned for a boutique hotel or a beautifully made city guide.
 - One clear subject, centered, that still reads when the image is shrunk to a small thumbnail about 100 pixels wide.
 - Square 1:1, at the highest resolution you can make, full detail.
-- The painting fills the whole square edge to edge. Show only the artwork itself, never a photo of it on a wall, on a table or in a hand, and no margin, border or frame around it.
-- No faces. If people appear, keep them small and seen from behind.
+- The painting fills the whole square edge to edge. Show only the painted surface itself: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
+- No faces. Leave people out unless the scene calls for them; any that appear are small and seen from behind.
 - No text, letters, numbers, signs, labels, logos, signatures or watermarks anywhere, including on bottles, books, screens, banners and buildings.
 - Follow each scene closely and keep it simple: no extra objects that crowd the subject.
 
@@ -555,8 +555,8 @@ RULES FOR EVERY IMAGE:
 - Premium and refined, like art commissioned for a boutique hotel or a beautifully made city guide.
 - One clear subject, centered, that still reads when the image is shrunk to a small thumbnail about 100 pixels wide.
 - Square 1:1, at the highest resolution you can make, full detail.
-- The painting fills the whole square edge to edge. Show only the artwork itself, never a photo of it on a wall, on a table or in a hand, and no margin, border or frame around it.
-- No faces. If people appear, keep them small and seen from behind.
+- The painting fills the whole square edge to edge. Show only the painted surface itself: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
+- No faces. Leave people out unless the scene calls for them; any that appear are small and seen from behind.
 - No text, letters, numbers, signs, labels, logos, signatures or watermarks anywhere, including on bottles, books, screens, banners and buildings.
 - Follow each scene closely and keep it simple: no extra objects that crowd the subject.
 
@@ -600,8 +600,8 @@ RULES FOR EVERY IMAGE:
 - Premium and refined, like art commissioned for a boutique hotel or a beautifully made city guide.
 - One clear subject, centered, that still reads when the image is shrunk to a small thumbnail about 100 pixels wide.
 - Square 1:1, at the highest resolution you can make, full detail.
-- The painting fills the whole square edge to edge. Show only the artwork itself, never a photo of it on a wall, on a table or in a hand, and no margin, border or frame around it.
-- No faces. If people appear, keep them small and seen from behind.
+- The painting fills the whole square edge to edge. Show only the painted surface itself: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
+- No faces. Leave people out unless the scene calls for them; any that appear are small and seen from behind.
 - No text, letters, numbers, signs, labels, logos, signatures or watermarks anywhere, including on bottles, books, screens, banners and buildings.
 - Follow each scene closely and keep it simple: no extra objects that crowd the subject.
 
@@ -646,8 +646,8 @@ RULES FOR EVERY IMAGE:
 - Premium and refined, like art commissioned for a boutique hotel or a beautifully made city guide.
 - One clear subject, centered, that still reads when the image is shrunk to a small thumbnail about 100 pixels wide.
 - Square 1:1, at the highest resolution you can make, full detail.
-- The painting fills the whole square edge to edge. Show only the artwork itself, never a photo of it on a wall, on a table or in a hand, and no margin, border or frame around it.
-- No faces. If people appear, keep them small and seen from behind.
+- The painting fills the whole square edge to edge. Show only the painted surface itself: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
+- No faces. Leave people out unless the scene calls for them; any that appear are small and seen from behind.
 - No text, letters, numbers, signs, labels, logos, signatures or watermarks anywhere, including on bottles, books, screens, banners and buildings.
 - Follow each scene closely and keep it simple: no extra objects that crowd the subject.
 
@@ -693,8 +693,8 @@ RULES FOR EVERY IMAGE:
 - Premium and refined, like art commissioned for a boutique hotel or a beautifully made city guide.
 - One clear subject, centered, that still reads when the image is shrunk to a small thumbnail about 100 pixels wide.
 - Square 1:1, at the highest resolution you can make, full detail.
-- The painting fills the whole square edge to edge. Show only the artwork itself, never a photo of it on a wall, on a table or in a hand, and no margin, border or frame around it.
-- No faces. If people appear, keep them small and seen from behind.
+- The painting fills the whole square edge to edge. Show only the painted surface itself: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
+- No faces. Leave people out unless the scene calls for them; any that appear are small and seen from behind.
 - No text, letters, numbers, signs, labels, logos, signatures or watermarks anywhere, including on bottles, books, screens, banners and buildings.
 - Follow each scene closely and keep it simple: no extra objects that crowd the subject.
 
@@ -739,8 +739,8 @@ RULES FOR EVERY IMAGE:
 - Premium and refined, like art commissioned for a boutique hotel or a beautifully made city guide.
 - One clear subject, centered, that still reads when the image is shrunk to a small thumbnail about 100 pixels wide.
 - Square 1:1, at the highest resolution you can make, full detail.
-- The painting fills the whole square edge to edge. Show only the artwork itself, never a photo of it on a wall, on a table or in a hand, and no margin, border or frame around it.
-- No faces. If people appear, keep them small and seen from behind.
+- The painting fills the whole square edge to edge. Show only the painted surface itself: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
+- No faces. Leave people out unless the scene calls for them; any that appear are small and seen from behind.
 - No text, letters, numbers, signs, labels, logos, signatures or watermarks anywhere, including on bottles, books, screens, banners and buildings.
 - Follow each scene closely and keep it simple: no extra objects that crowd the subject.
 
@@ -785,8 +785,8 @@ RULES FOR EVERY IMAGE:
 - Premium and refined, like art commissioned for a boutique hotel or a beautifully made city guide.
 - One clear subject, centered, that still reads when the image is shrunk to a small thumbnail about 100 pixels wide.
 - Square 1:1, at the highest resolution you can make, full detail.
-- The painting fills the whole square edge to edge. Show only the artwork itself, never a photo of it on a wall, on a table or in a hand, and no margin, border or frame around it.
-- No faces. If people appear, keep them small and seen from behind.
+- The painting fills the whole square edge to edge. Show only the painted surface itself: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
+- No faces. Leave people out unless the scene calls for them; any that appear are small and seen from behind.
 - No text, letters, numbers, signs, labels, logos, signatures or watermarks anywhere, including on bottles, books, screens, banners and buildings.
 - Follow each scene closely and keep it simple: no extra objects that crowd the subject.
 
@@ -831,8 +831,8 @@ RULES FOR EVERY IMAGE:
 - Premium and refined, like art commissioned for a boutique hotel or a beautifully made city guide.
 - One clear subject, centered, that still reads when the image is shrunk to a small thumbnail about 100 pixels wide.
 - Square 1:1, at the highest resolution you can make, full detail.
-- The painting fills the whole square edge to edge. Show only the artwork itself, never a photo of it on a wall, on a table or in a hand, and no margin, border or frame around it.
-- No faces. If people appear, keep them small and seen from behind.
+- The painting fills the whole square edge to edge. Show only the painted surface itself: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
+- No faces. Leave people out unless the scene calls for them; any that appear are small and seen from behind.
 - No text, letters, numbers, signs, labels, logos, signatures or watermarks anywhere, including on bottles, books, screens, banners and buildings.
 - Follow each scene closely and keep it simple: no extra objects that crowd the subject.
 
@@ -879,8 +879,8 @@ RULES FOR EVERY IMAGE:
 - Premium and refined, like art commissioned for a boutique hotel or a beautifully made city guide.
 - One clear subject, centered, that still reads when the image is shrunk to a small thumbnail about 100 pixels wide.
 - Square 1:1, at the highest resolution you can make, full detail.
-- The painting fills the whole square edge to edge. Show only the artwork itself, never a photo of it on a wall, on a table or in a hand, and no margin, border or frame around it.
-- No faces. If people appear, keep them small and seen from behind.
+- The painting fills the whole square edge to edge. Show only the painted surface itself: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
+- No faces. Leave people out unless the scene calls for them; any that appear are small and seen from behind.
 - No text, letters, numbers, signs, labels, logos, signatures or watermarks anywhere, including on bottles, books, screens, banners and buildings.
 - Follow each scene closely and keep it simple: no extra objects that crowd the subject.
 
@@ -925,8 +925,8 @@ RULES FOR EVERY IMAGE:
 - Premium and refined, like art commissioned for a boutique hotel or a beautifully made city guide.
 - One clear subject, centered, that still reads when the image is shrunk to a small thumbnail about 100 pixels wide.
 - Square 1:1, at the highest resolution you can make, full detail.
-- The painting fills the whole square edge to edge. Show only the artwork itself, never a photo of it on a wall, on a table or in a hand, and no margin, border or frame around it.
-- No faces. If people appear, keep them small and seen from behind.
+- The painting fills the whole square edge to edge. Show only the painted surface itself: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
+- No faces. Leave people out unless the scene calls for them; any that appear are small and seen from behind.
 - No text, letters, numbers, signs, labels, logos, signatures or watermarks anywhere, including on bottles, books, screens, banners and buildings.
 - Follow each scene closely and keep it simple: no extra objects that crowd the subject.
 
@@ -971,8 +971,8 @@ RULES FOR EVERY IMAGE:
 - Premium and refined, like art commissioned for a boutique hotel or a beautifully made city guide.
 - One clear subject, centered, that still reads when the image is shrunk to a small thumbnail about 100 pixels wide.
 - Square 1:1, at the highest resolution you can make, full detail.
-- The painting fills the whole square edge to edge. Show only the artwork itself, never a photo of it on a wall, on a table or in a hand, and no margin, border or frame around it.
-- No faces. If people appear, keep them small and seen from behind.
+- The painting fills the whole square edge to edge. Show only the painted surface itself: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
+- No faces. Leave people out unless the scene calls for them; any that appear are small and seen from behind.
 - No text, letters, numbers, signs, labels, logos, signatures or watermarks anywhere, including on bottles, books, screens, banners and buildings.
 - Follow each scene closely and keep it simple: no extra objects that crowd the subject.
 
@@ -1016,8 +1016,8 @@ RULES FOR EVERY IMAGE:
 - Premium and refined, like art commissioned for a boutique hotel or a beautifully made city guide.
 - One clear subject, centered, that still reads when the image is shrunk to a small thumbnail about 100 pixels wide.
 - Square 1:1, at the highest resolution you can make, full detail.
-- The painting fills the whole square edge to edge. Show only the artwork itself, never a photo of it on a wall, on a table or in a hand, and no margin, border or frame around it.
-- No faces. If people appear, keep them small and seen from behind.
+- The painting fills the whole square edge to edge. Show only the painted surface itself: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
+- No faces. Leave people out unless the scene calls for them; any that appear are small and seen from behind.
 - No text, letters, numbers, signs, labels, logos, signatures or watermarks anywhere, including on bottles, books, screens, banners and buildings.
 - Follow each scene closely and keep it simple: no extra objects that crowd the subject.
 

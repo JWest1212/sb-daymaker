@@ -31,6 +31,21 @@ Jim chose the S06 Mission fresco style and is making the full picture set with G
 
 Rebuild with `python3 -B scripts/s06-full-set/build_prompts.py --images <folder with 1.jpg to 15.jpg> [--page <dir>]`. The script checks that the subjects match the live manifest exactly.
 
+## The API run
+
+Jim switched from the Gemini app to the Gemini API on Dec 3. He stocked $30 for it, and the run's cap is $28.50.
+
+- **Per-picture prompts:** `image-prompts.json`, written by `build_prompts.py`.
+  - The API route takes text only, so no reference pictures go with them.
+  - Each prompt carries the full S06 style, the colors, that picture's light, the rules and its scene.
+- **Runner:** `scripts/s06-full-set/generate.mjs`.
+  - Raw tries go to a scratch folder outside the repo, and every billed call is logged in `ledger.jsonl`.
+- **Finishing:** `scripts/s06-full-set/finish.py`.
+  - It trims with the live `trim_square` and writes WebP at 1024 and 256 into `art/`, laid out like `public/art`.
+- **Sample first:** at Jim's request, a sample of 25 ran before the rest, for $3.89 including 4 remakes. Review page: https://claude.ai/artifact/3642FBmg51bnRrKGEPwqd8
+  - **Rules tightened:** two tries came back as a photo of a canvas, one had a plaster border, and one had a half-visible face. The rules now forbid canvas edges, plaster borders and unasked-for people.
+  - **One crop in code:** `farmers-market-3-day` came back as a canvas photo twice, so its second try is cropped to the painted face (`MANUAL_CROPS`).
+
 ## Next
 
 When pictures come back, they still need these steps before they can replace the live art:
