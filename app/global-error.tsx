@@ -5,11 +5,12 @@ import { useEffect } from "react";
 // This screen replaces the root layout, so it loads the same styles itself, in
 // the same cascade order as app/layout.tsx. Fonts: next/font cannot be loaded
 // from this client component (it fails `next build` under Turbopack), so the
-// token font variables point at the brand's own fallback stacks instead.
+// font token falls back to the system sans it already names.
 import "./sbdaymaker_tokens.css";
 import "./globals.css";
 import "./components.css";
-import "@/components/brand-header.css";
+import "./daymaker.css";
+import { Wordmark } from "@/components/brand/Mark";
 
 /**
  * Rebuild Wave 1, task 12 (R12, T2). The last-resort error screen, shown when
@@ -21,13 +22,6 @@ import "@/components/brand-header.css";
 
 
 type PageError = Error & { digest?: string };
-
-// Georgia, system-ui and monospace are the fallbacks the tokens already name.
-const FALLBACK_FONTS = {
-  "--font-fraunces": "Georgia",
-  "--font-inter": "system-ui",
-  "--font-jetbrains": "monospace",
-} as React.CSSProperties;
 
 const reported = new WeakSet<object>();
 let reportsThisPage = 0;
@@ -76,11 +70,7 @@ export default function GlobalError({
   const tryAgain = () => (unstable_retry ?? reset)();
 
   return (
-    <html
-      lang="en"
-      className="h-full"
-      style={FALLBACK_FONTS}
-    >
+    <html lang="en" className="h-full">
       <body className="min-h-full">
         <title>Something went wrong · SB Daymaker</title>
         <meta name="robots" content="noindex" />
@@ -88,36 +78,26 @@ export default function GlobalError({
           <a href="#main" className="sbd-skip">
             Skip to content
           </a>
-          <header className="sbd-brandhdr">
-            <div className="sbd-brandhdr__row">
-              <Link href="/" className="sbd-brandhdr__logo" aria-label="Santa Barbara Daymaker, Explore">
-                <span className="sbd-brandhdr__mark" aria-hidden="true">
-                  <span className="sbd-brandhdr__glint" />
-                  <span className="sbd-brandhdr__sun" />
-                </span>
-                <span className="sbd-brandhdr__word">
-                  <span className="sbd-brandhdr__eyebrow">Santa Barbara</span>
-                  <span className="sbd-brandhdr__wordmark">
-                    Day<b>maker</b>
-                  </span>
-                </span>
+          <header className="sbd-bar">
+            <div className="sbd-bar__row">
+              <Link href="/" className="sbd-bar__home" aria-label="Daymaker, home">
+                <Wordmark />
               </Link>
             </div>
-            <div className="sbd-brandhdr__horizon" aria-hidden="true" />
           </header>
           <main id="main" className="sbd-shell__main">
             <div className="sbd-notfound">
               <h1 className="sbd-notfound__title">Something went wrong on this page</h1>
               <p className="sbd-notfound__msg">
                 Sorry about that. It may be a short hiccup, so try again. If it keeps happening,
-                head back to Explore.
+                head back to what&rsquo;s happening.
               </p>
               <div className="sbd-notfound__ways">
                 <button type="button" className="sbd-notfound__go" onClick={tryAgain}>
                   Try again
                 </button>
                 <Link href="/" className="sbd-notfound__alt">
-                  Back to Explore
+                  See what&rsquo;s happening
                 </Link>
               </div>
             </div>

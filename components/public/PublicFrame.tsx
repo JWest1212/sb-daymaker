@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import "@/components/brand-header.css";
+import { Wordmark } from "@/components/brand/Mark";
 
 /**
  * R1 W7.3 (SHR-002). The frame every recipient page sits in: /s, /p, /r and
@@ -30,21 +30,11 @@ export function PublicFrame({
       <a href="#main" className="sbd-skip">Skip to content</a>
       <header className="sbd-public__hd">
         <div className="sbd-public__inner">
-          <Link href="/" className="sbd-brandhdr__logo" aria-label="Santa Barbara Daymaker, Explore">
-            <span className="sbd-brandhdr__mark" aria-hidden="true">
-              <span className="sbd-brandhdr__glint" />
-              <span className="sbd-brandhdr__sun" />
-            </span>
-            <span className="sbd-brandhdr__word">
-              <span className="sbd-brandhdr__eyebrow">Santa Barbara</span>
-              <span className="sbd-brandhdr__wordmark">
-                Day<b>maker</b>
-              </span>
-            </span>
+          <Link href="/" className="sbd-bar__home" aria-label="Daymaker, home">
+            <Wordmark />
           </Link>
           <p className="sbd-public__explainer">{explainer}</p>
         </div>
-        <div className="sbd-brandhdr__horizon" aria-hidden="true" />
       </header>
       <main id="main" className="sbd-public__inner sbd-public__main">
         {children}
