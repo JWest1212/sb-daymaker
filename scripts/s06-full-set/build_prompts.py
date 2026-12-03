@@ -87,7 +87,7 @@ RULES = [
     "Square 1:1, at the highest resolution you can make, full detail.",
     # Tightened Dec 3 after the 25-picture sample: two came back as a photo of a canvas with its edge and the
     # wall showing, one with a white plaster border, and one with a half-visible face.
-    "The painting fills the whole square edge to edge. Show only the painted surface itself: never a photo of the "
+    "The painting fills the whole square edge to edge, like a flat scan of the painted surface: never a photo of the "
     "artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin "
     "or frame.",
     "No faces. Leave people out unless the scene calls for them; any that appear are small and seen from behind.",

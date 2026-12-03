@@ -8,7 +8,7 @@ laid out like public/art so the set can be dropped in later. Also writes
 art/metrics.json (share of dark pixels, mean lightness) for the night check.
 Design exploration only: nothing here touches public/art.
 
-Usage: python3 -B scripts/s06-full-set/finish.py --raw DIR --images DIR
+Usage: python3 -B scripts/s06-full-set/finish.py --raw DIR
 """
 import argparse
 import importlib.util
@@ -29,14 +29,25 @@ spec.loader.exec_module(live)
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--raw", required=True)
-ap.add_argument("--images", required=True)
 a = ap.parse_args()
 
 subjects = json.load(open(os.path.join(ROOT, "subjects.json")))["subjects"]
 made = {f"{s['id']}-{light}": n for s in subjects for light, n in s.get("made", {}).items()}
 CROPS = {11: (76, 0, 948, 872)}  # the theater painting stops at y=872; below it is blank canvas
-# (picture, try) -> crop box in pixels, for a try that came back as a photo of a canvas twice.
-MANUAL_CROPS = {("farmers-market-3-day", 2): (106, 105, 916, 915)}
+# (picture, try) -> crop box in pixels, for a try that came back as a photo of a canvas, with a ragged
+# plaster margin or a signature, or (theater-4-day) straight down the middle after three tries.
+MANUAL_CROPS = {
+    ("farmers-market-3-day", 2): (106, 105, 916, 915),
+    ("gallery-3-day", 2): (57, 52, 971, 966),  # painted face x 49..978, y 45..971, inset past the canvas edge
+    ("gallery-3-night", 2): (84, 72, 940, 928),  # painted face x 78..946, y 66..935
+    ("hike-2-night", 1): (0, 0, 968, 968),  # a faint signature at x 917..977, y 980..997
+    ("band-5-day", 1): (93, 92, 931, 930),  # a photo of a canvas on a wall
+    ("band-1-day", 1): (73, 72, 953, 952),  # a ragged plaster margin, face x 53..973, y 43..981
+    ("open-mic-1-night", 1): (52, 50, 975, 973),  # a ragged plaster margin
+    ("theater-3-day", 1): (107, 106, 918, 917),  # a ragged plaster margin, face x 87..938, y 86..937
+    ("latin-1-day", 1): (100, 0, 1024, 924),  # a scribble like a signature at x 50..85, y 929..944
+    ("theater-4-day", 3): (180, 140, 1024, 984),  # three tries came back straight down the aisle; off-center crop
+}
 
 
 def L_of(im):
@@ -60,12 +71,13 @@ metrics = json.load(open(metrics_path)) if os.path.exists(metrics_path) else {}
 jobs = [(k, n, None) for k, n in made.items()] + [(k, None, v) for k, v in sources.items()]
 for key, n, src in jobs:
     if n is not None:
-        im = Image.open(os.path.join(a.images, f"{n}.jpg")).convert("RGB")
+        path = os.path.join(ROOT, "made", f"{key}.jpg")  # Jim's painting, unchanged, saved by build_prompts.py
+        im = Image.open(path).convert("RGB")
         trimmed = n in CROPS
         if trimmed:
             im = im.crop(CROPS[n])
         else:
-            im, trimmed = live.trim_square(os.path.join(a.images, f"{n}.jpg"))
+            im, trimmed = live.trim_square(path)
     elif (key, src[0]) in MANUAL_CROPS:
         im, trimmed = Image.open(src[1]).convert("RGB").crop(MANUAL_CROPS[(key, src[0])]), True
     else:

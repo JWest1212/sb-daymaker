@@ -47,7 +47,7 @@ RULES FOR EVERY IMAGE:
 - One clear subject that still reads when the image is shrunk to a small thumbnail about 100 pixels wide. Compose it the way a painter working on location would: a natural, slightly off-center view with depth. Never mirror symmetrical, never a straight-on view with things lined up evenly on both sides.
 - Every painting carries at least one unmistakable Santa Barbara element, worked in naturally (red tile roofs and white stucco, Spanish Colonial arches, tall palms, the green Santa Ynez Mountains close behind the coast, the Channel Islands on the horizon, Stearns Wharf, the Mesa's sandstone cliffs, bougainvillea). Each scene names its Santa Barbara touch: include it.
 - Square 1:1, at the highest resolution you can make, full detail.
-- The painting fills the whole square edge to edge. Show only the painted surface itself: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
+- The painting fills the whole square edge to edge, like a flat scan of the painted surface: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
 - No faces. Leave people out unless the scene calls for them; any that appear are small and seen from behind.
 - No text, letters, numbers, signs, labels, logos, signatures or watermarks anywhere, including on bottles, books, screens, banners and buildings.
 - Follow each scene closely and keep it simple: no extra objects that crowd the subject.
@@ -94,7 +94,7 @@ RULES FOR EVERY IMAGE:
 - One clear subject that still reads when the image is shrunk to a small thumbnail about 100 pixels wide. Compose it the way a painter working on location would: a natural, slightly off-center view with depth. Never mirror symmetrical, never a straight-on view with things lined up evenly on both sides.
 - Every painting carries at least one unmistakable Santa Barbara element, worked in naturally (red tile roofs and white stucco, Spanish Colonial arches, tall palms, the green Santa Ynez Mountains close behind the coast, the Channel Islands on the horizon, Stearns Wharf, the Mesa's sandstone cliffs, bougainvillea). Each scene names its Santa Barbara touch: include it.
 - Square 1:1, at the highest resolution you can make, full detail.
-- The painting fills the whole square edge to edge. Show only the painted surface itself: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
+- The painting fills the whole square edge to edge, like a flat scan of the painted surface: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
 - No faces. Leave people out unless the scene calls for them; any that appear are small and seen from behind.
 - No text, letters, numbers, signs, labels, logos, signatures or watermarks anywhere, including on bottles, books, screens, banners and buildings.
 - Follow each scene closely and keep it simple: no extra objects that crowd the subject.
@@ -142,7 +142,7 @@ RULES FOR EVERY IMAGE:
 - One clear subject that still reads when the image is shrunk to a small thumbnail about 100 pixels wide. Compose it the way a painter working on location would: a natural, slightly off-center view with depth. Never mirror symmetrical, never a straight-on view with things lined up evenly on both sides.
 - Every painting carries at least one unmistakable Santa Barbara element, worked in naturally (red tile roofs and white stucco, Spanish Colonial arches, tall palms, the green Santa Ynez Mountains close behind the coast, the Channel Islands on the horizon, Stearns Wharf, the Mesa's sandstone cliffs, bougainvillea). Each scene names its Santa Barbara touch: include it.
 - Square 1:1, at the highest resolution you can make, full detail.
-- The painting fills the whole square edge to edge. Show only the painted surface itself: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
+- The painting fills the whole square edge to edge, like a flat scan of the painted surface: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
 - No faces. Leave people out unless the scene calls for them; any that appear are small and seen from behind.
 - No text, letters, numbers, signs, labels, logos, signatures or watermarks anywhere, including on bottles, books, screens, banners and buildings.
 - Follow each scene closely and keep it simple: no extra objects that crowd the subject.
@@ -190,7 +190,7 @@ RULES FOR EVERY IMAGE:
 - One clear subject that still reads when the image is shrunk to a small thumbnail about 100 pixels wide. Compose it the way a painter working on location would: a natural, slightly off-center view with depth. Never mirror symmetrical, never a straight-on view with things lined up evenly on both sides.
 - Every painting carries at least one unmistakable Santa Barbara element, worked in naturally (red tile roofs and white stucco, Spanish Colonial arches, tall palms, the green Santa Ynez Mountains close behind the coast, the Channel Islands on the horizon, Stearns Wharf, the Mesa's sandstone cliffs, bougainvillea). Each scene names its Santa Barbara touch: include it.
 - Square 1:1, at the highest resolution you can make, full detail.
-- The painting fills the whole square edge to edge. Show only the painted surface itself: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
+- The painting fills the whole square edge to edge, like a flat scan of the painted surface: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
 - No faces. Leave people out unless the scene calls for them; any that appear are small and seen from behind.
 - No text, letters, numbers, signs, labels, logos, signatures or watermarks anywhere, including on bottles, books, screens, banners and buildings.
 - Follow each scene closely and keep it simple: no extra objects that crowd the subject.
@@ -240,7 +240,7 @@ RULES FOR EVERY IMAGE:
 - One clear subject that still reads when the image is shrunk to a small thumbnail about 100 pixels wide. Compose it the way a painter working on location would: a natural, slightly off-center view with depth. Never mirror symmetrical, never a straight-on view with things lined up evenly on both sides.
 - Every painting carries at least one unmistakable Santa Barbara element, worked in naturally (red tile roofs and white stucco, Spanish Colonial arches, tall palms, the green Santa Ynez Mountains close behind the coast, the Channel Islands on the horizon, Stearns Wharf, the Mesa's sandstone cliffs, bougainvillea). Each scene names its Santa Barbara touch: include it.
 - Square 1:1, at the highest resolution you can make, full detail.
-- The painting fills the whole square edge to edge. Show only the painted surface itself: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
+- The painting fills the whole square edge to edge, like a flat scan of the painted surface: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
 - No faces. Leave people out unless the scene calls for them; any that appear are small and seen from behind.
 - No text, letters, numbers, signs, labels, logos, signatures or watermarks anywhere, including on bottles, books, screens, banners and buildings.
 - Follow each scene closely and keep it simple: no extra objects that crowd the subject.
@@ -287,7 +287,7 @@ RULES FOR EVERY IMAGE:
 - One clear subject that still reads when the image is shrunk to a small thumbnail about 100 pixels wide. Compose it the way a painter working on location would: a natural, slightly off-center view with depth. Never mirror symmetrical, never a straight-on view with things lined up evenly on both sides.
 - Every painting carries at least one unmistakable Santa Barbara element, worked in naturally (red tile roofs and white stucco, Spanish Colonial arches, tall palms, the green Santa Ynez Mountains close behind the coast, the Channel Islands on the horizon, Stearns Wharf, the Mesa's sandstone cliffs, bougainvillea). Each scene names its Santa Barbara touch: include it.
 - Square 1:1, at the highest resolution you can make, full detail.
-- The painting fills the whole square edge to edge. Show only the painted surface itself: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
+- The painting fills the whole square edge to edge, like a flat scan of the painted surface: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
 - No faces. Leave people out unless the scene calls for them; any that appear are small and seen from behind.
 - No text, letters, numbers, signs, labels, logos, signatures or watermarks anywhere, including on bottles, books, screens, banners and buildings.
 - Follow each scene closely and keep it simple: no extra objects that crowd the subject.
@@ -335,7 +335,7 @@ RULES FOR EVERY IMAGE:
 - One clear subject that still reads when the image is shrunk to a small thumbnail about 100 pixels wide. Compose it the way a painter working on location would: a natural, slightly off-center view with depth. Never mirror symmetrical, never a straight-on view with things lined up evenly on both sides.
 - Every painting carries at least one unmistakable Santa Barbara element, worked in naturally (red tile roofs and white stucco, Spanish Colonial arches, tall palms, the green Santa Ynez Mountains close behind the coast, the Channel Islands on the horizon, Stearns Wharf, the Mesa's sandstone cliffs, bougainvillea). Each scene names its Santa Barbara touch: include it.
 - Square 1:1, at the highest resolution you can make, full detail.
-- The painting fills the whole square edge to edge. Show only the painted surface itself: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
+- The painting fills the whole square edge to edge, like a flat scan of the painted surface: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
 - No faces. Leave people out unless the scene calls for them; any that appear are small and seen from behind.
 - No text, letters, numbers, signs, labels, logos, signatures or watermarks anywhere, including on bottles, books, screens, banners and buildings.
 - Follow each scene closely and keep it simple: no extra objects that crowd the subject.
@@ -385,7 +385,7 @@ RULES FOR EVERY IMAGE:
 - One clear subject that still reads when the image is shrunk to a small thumbnail about 100 pixels wide. Compose it the way a painter working on location would: a natural, slightly off-center view with depth. Never mirror symmetrical, never a straight-on view with things lined up evenly on both sides.
 - Every painting carries at least one unmistakable Santa Barbara element, worked in naturally (red tile roofs and white stucco, Spanish Colonial arches, tall palms, the green Santa Ynez Mountains close behind the coast, the Channel Islands on the horizon, Stearns Wharf, the Mesa's sandstone cliffs, bougainvillea). Each scene names its Santa Barbara touch: include it.
 - Square 1:1, at the highest resolution you can make, full detail.
-- The painting fills the whole square edge to edge. Show only the painted surface itself: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
+- The painting fills the whole square edge to edge, like a flat scan of the painted surface: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
 - No faces. Leave people out unless the scene calls for them; any that appear are small and seen from behind.
 - No text, letters, numbers, signs, labels, logos, signatures or watermarks anywhere, including on bottles, books, screens, banners and buildings.
 - Follow each scene closely and keep it simple: no extra objects that crowd the subject.
@@ -433,7 +433,7 @@ RULES FOR EVERY IMAGE:
 - One clear subject that still reads when the image is shrunk to a small thumbnail about 100 pixels wide. Compose it the way a painter working on location would: a natural, slightly off-center view with depth. Never mirror symmetrical, never a straight-on view with things lined up evenly on both sides.
 - Every painting carries at least one unmistakable Santa Barbara element, worked in naturally (red tile roofs and white stucco, Spanish Colonial arches, tall palms, the green Santa Ynez Mountains close behind the coast, the Channel Islands on the horizon, Stearns Wharf, the Mesa's sandstone cliffs, bougainvillea). Each scene names its Santa Barbara touch: include it.
 - Square 1:1, at the highest resolution you can make, full detail.
-- The painting fills the whole square edge to edge. Show only the painted surface itself: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
+- The painting fills the whole square edge to edge, like a flat scan of the painted surface: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
 - No faces. Leave people out unless the scene calls for them; any that appear are small and seen from behind.
 - No text, letters, numbers, signs, labels, logos, signatures or watermarks anywhere, including on bottles, books, screens, banners and buildings.
 - Follow each scene closely and keep it simple: no extra objects that crowd the subject.
@@ -481,7 +481,7 @@ RULES FOR EVERY IMAGE:
 - One clear subject that still reads when the image is shrunk to a small thumbnail about 100 pixels wide. Compose it the way a painter working on location would: a natural, slightly off-center view with depth. Never mirror symmetrical, never a straight-on view with things lined up evenly on both sides.
 - Every painting carries at least one unmistakable Santa Barbara element, worked in naturally (red tile roofs and white stucco, Spanish Colonial arches, tall palms, the green Santa Ynez Mountains close behind the coast, the Channel Islands on the horizon, Stearns Wharf, the Mesa's sandstone cliffs, bougainvillea). Each scene names its Santa Barbara touch: include it.
 - Square 1:1, at the highest resolution you can make, full detail.
-- The painting fills the whole square edge to edge. Show only the painted surface itself: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
+- The painting fills the whole square edge to edge, like a flat scan of the painted surface: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
 - No faces. Leave people out unless the scene calls for them; any that appear are small and seen from behind.
 - No text, letters, numbers, signs, labels, logos, signatures or watermarks anywhere, including on bottles, books, screens, banners and buildings.
 - Follow each scene closely and keep it simple: no extra objects that crowd the subject.
@@ -531,7 +531,7 @@ RULES FOR EVERY IMAGE:
 - One clear subject that still reads when the image is shrunk to a small thumbnail about 100 pixels wide. Compose it the way a painter working on location would: a natural, slightly off-center view with depth. Never mirror symmetrical, never a straight-on view with things lined up evenly on both sides.
 - Every painting carries at least one unmistakable Santa Barbara element, worked in naturally (red tile roofs and white stucco, Spanish Colonial arches, tall palms, the green Santa Ynez Mountains close behind the coast, the Channel Islands on the horizon, Stearns Wharf, the Mesa's sandstone cliffs, bougainvillea). Each scene names its Santa Barbara touch: include it.
 - Square 1:1, at the highest resolution you can make, full detail.
-- The painting fills the whole square edge to edge. Show only the painted surface itself: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
+- The painting fills the whole square edge to edge, like a flat scan of the painted surface: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
 - No faces. Leave people out unless the scene calls for them; any that appear are small and seen from behind.
 - No text, letters, numbers, signs, labels, logos, signatures or watermarks anywhere, including on bottles, books, screens, banners and buildings.
 - Follow each scene closely and keep it simple: no extra objects that crowd the subject.
@@ -579,7 +579,7 @@ RULES FOR EVERY IMAGE:
 - One clear subject that still reads when the image is shrunk to a small thumbnail about 100 pixels wide. Compose it the way a painter working on location would: a natural, slightly off-center view with depth. Never mirror symmetrical, never a straight-on view with things lined up evenly on both sides.
 - Every painting carries at least one unmistakable Santa Barbara element, worked in naturally (red tile roofs and white stucco, Spanish Colonial arches, tall palms, the green Santa Ynez Mountains close behind the coast, the Channel Islands on the horizon, Stearns Wharf, the Mesa's sandstone cliffs, bougainvillea). Each scene names its Santa Barbara touch: include it.
 - Square 1:1, at the highest resolution you can make, full detail.
-- The painting fills the whole square edge to edge. Show only the painted surface itself: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
+- The painting fills the whole square edge to edge, like a flat scan of the painted surface: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
 - No faces. Leave people out unless the scene calls for them; any that appear are small and seen from behind.
 - No text, letters, numbers, signs, labels, logos, signatures or watermarks anywhere, including on bottles, books, screens, banners and buildings.
 - Follow each scene closely and keep it simple: no extra objects that crowd the subject.
@@ -626,7 +626,7 @@ RULES FOR EVERY IMAGE:
 - One clear subject that still reads when the image is shrunk to a small thumbnail about 100 pixels wide. Compose it the way a painter working on location would: a natural, slightly off-center view with depth. Never mirror symmetrical, never a straight-on view with things lined up evenly on both sides.
 - Every painting carries at least one unmistakable Santa Barbara element, worked in naturally (red tile roofs and white stucco, Spanish Colonial arches, tall palms, the green Santa Ynez Mountains close behind the coast, the Channel Islands on the horizon, Stearns Wharf, the Mesa's sandstone cliffs, bougainvillea). Each scene names its Santa Barbara touch: include it.
 - Square 1:1, at the highest resolution you can make, full detail.
-- The painting fills the whole square edge to edge. Show only the painted surface itself: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
+- The painting fills the whole square edge to edge, like a flat scan of the painted surface: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
 - No faces. Leave people out unless the scene calls for them; any that appear are small and seen from behind.
 - No text, letters, numbers, signs, labels, logos, signatures or watermarks anywhere, including on bottles, books, screens, banners and buildings.
 - Follow each scene closely and keep it simple: no extra objects that crowd the subject.
@@ -674,7 +674,7 @@ RULES FOR EVERY IMAGE:
 - One clear subject that still reads when the image is shrunk to a small thumbnail about 100 pixels wide. Compose it the way a painter working on location would: a natural, slightly off-center view with depth. Never mirror symmetrical, never a straight-on view with things lined up evenly on both sides.
 - Every painting carries at least one unmistakable Santa Barbara element, worked in naturally (red tile roofs and white stucco, Spanish Colonial arches, tall palms, the green Santa Ynez Mountains close behind the coast, the Channel Islands on the horizon, Stearns Wharf, the Mesa's sandstone cliffs, bougainvillea). Each scene names its Santa Barbara touch: include it.
 - Square 1:1, at the highest resolution you can make, full detail.
-- The painting fills the whole square edge to edge. Show only the painted surface itself: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
+- The painting fills the whole square edge to edge, like a flat scan of the painted surface: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
 - No faces. Leave people out unless the scene calls for them; any that appear are small and seen from behind.
 - No text, letters, numbers, signs, labels, logos, signatures or watermarks anywhere, including on bottles, books, screens, banners and buildings.
 - Follow each scene closely and keep it simple: no extra objects that crowd the subject.
@@ -723,7 +723,7 @@ RULES FOR EVERY IMAGE:
 - One clear subject that still reads when the image is shrunk to a small thumbnail about 100 pixels wide. Compose it the way a painter working on location would: a natural, slightly off-center view with depth. Never mirror symmetrical, never a straight-on view with things lined up evenly on both sides.
 - Every painting carries at least one unmistakable Santa Barbara element, worked in naturally (red tile roofs and white stucco, Spanish Colonial arches, tall palms, the green Santa Ynez Mountains close behind the coast, the Channel Islands on the horizon, Stearns Wharf, the Mesa's sandstone cliffs, bougainvillea). Each scene names its Santa Barbara touch: include it.
 - Square 1:1, at the highest resolution you can make, full detail.
-- The painting fills the whole square edge to edge. Show only the painted surface itself: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
+- The painting fills the whole square edge to edge, like a flat scan of the painted surface: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
 - No faces. Leave people out unless the scene calls for them; any that appear are small and seen from behind.
 - No text, letters, numbers, signs, labels, logos, signatures or watermarks anywhere, including on bottles, books, screens, banners and buildings.
 - Follow each scene closely and keep it simple: no extra objects that crowd the subject.
@@ -771,7 +771,7 @@ RULES FOR EVERY IMAGE:
 - One clear subject that still reads when the image is shrunk to a small thumbnail about 100 pixels wide. Compose it the way a painter working on location would: a natural, slightly off-center view with depth. Never mirror symmetrical, never a straight-on view with things lined up evenly on both sides.
 - Every painting carries at least one unmistakable Santa Barbara element, worked in naturally (red tile roofs and white stucco, Spanish Colonial arches, tall palms, the green Santa Ynez Mountains close behind the coast, the Channel Islands on the horizon, Stearns Wharf, the Mesa's sandstone cliffs, bougainvillea). Each scene names its Santa Barbara touch: include it.
 - Square 1:1, at the highest resolution you can make, full detail.
-- The painting fills the whole square edge to edge. Show only the painted surface itself: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
+- The painting fills the whole square edge to edge, like a flat scan of the painted surface: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
 - No faces. Leave people out unless the scene calls for them; any that appear are small and seen from behind.
 - No text, letters, numbers, signs, labels, logos, signatures or watermarks anywhere, including on bottles, books, screens, banners and buildings.
 - Follow each scene closely and keep it simple: no extra objects that crowd the subject.
@@ -792,7 +792,7 @@ Family festival (family-festival-1). Scene: a striped festival tent, a bunch of 
 5. family-festival-1-day: a sunny afternoon, a blue sky.
 6. family-festival-1-night: the tent and cart glowing with string lights, a peach twilight sky.
 
-Library or class (library-class-1). Scene: a reading table with a brass lamp in a Spanish-style library with arched windows and tall bookshelves. Santa Barbara touch: through the arched windows, red tile roofs and a palm tree, with the mountains beyond.
+Library or class (library-class-1). Scene: a reading table with a brass lamp in a light, airy Spanish-style library with white plaster walls, arched windows and tall pale wood bookshelves. Santa Barbara touch: through the arched windows, red tile roofs and a palm tree, with the mountains beyond.
 7. library-class-1-day: daylight through the arched windows.
 8. library-class-1-night: the brass lamp glowing warm, the windows showing twilight.
 
@@ -819,7 +819,7 @@ RULES FOR EVERY IMAGE:
 - One clear subject that still reads when the image is shrunk to a small thumbnail about 100 pixels wide. Compose it the way a painter working on location would: a natural, slightly off-center view with depth. Never mirror symmetrical, never a straight-on view with things lined up evenly on both sides.
 - Every painting carries at least one unmistakable Santa Barbara element, worked in naturally (red tile roofs and white stucco, Spanish Colonial arches, tall palms, the green Santa Ynez Mountains close behind the coast, the Channel Islands on the horizon, Stearns Wharf, the Mesa's sandstone cliffs, bougainvillea). Each scene names its Santa Barbara touch: include it.
 - Square 1:1, at the highest resolution you can make, full detail.
-- The painting fills the whole square edge to edge. Show only the painted surface itself: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
+- The painting fills the whole square edge to edge, like a flat scan of the painted surface: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
 - No faces. Leave people out unless the scene calls for them; any that appear are small and seen from behind.
 - No text, letters, numbers, signs, labels, logos, signatures or watermarks anywhere, including on bottles, books, screens, banners and buildings.
 - Follow each scene closely and keep it simple: no extra objects that crowd the subject.
@@ -867,7 +867,7 @@ RULES FOR EVERY IMAGE:
 - One clear subject that still reads when the image is shrunk to a small thumbnail about 100 pixels wide. Compose it the way a painter working on location would: a natural, slightly off-center view with depth. Never mirror symmetrical, never a straight-on view with things lined up evenly on both sides.
 - Every painting carries at least one unmistakable Santa Barbara element, worked in naturally (red tile roofs and white stucco, Spanish Colonial arches, tall palms, the green Santa Ynez Mountains close behind the coast, the Channel Islands on the horizon, Stearns Wharf, the Mesa's sandstone cliffs, bougainvillea). Each scene names its Santa Barbara touch: include it.
 - Square 1:1, at the highest resolution you can make, full detail.
-- The painting fills the whole square edge to edge. Show only the painted surface itself: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
+- The painting fills the whole square edge to edge, like a flat scan of the painted surface: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
 - No faces. Leave people out unless the scene calls for them; any that appear are small and seen from behind.
 - No text, letters, numbers, signs, labels, logos, signatures or watermarks anywhere, including on bottles, books, screens, banners and buildings.
 - Follow each scene closely and keep it simple: no extra objects that crowd the subject.
@@ -917,7 +917,7 @@ RULES FOR EVERY IMAGE:
 - One clear subject that still reads when the image is shrunk to a small thumbnail about 100 pixels wide. Compose it the way a painter working on location would: a natural, slightly off-center view with depth. Never mirror symmetrical, never a straight-on view with things lined up evenly on both sides.
 - Every painting carries at least one unmistakable Santa Barbara element, worked in naturally (red tile roofs and white stucco, Spanish Colonial arches, tall palms, the green Santa Ynez Mountains close behind the coast, the Channel Islands on the horizon, Stearns Wharf, the Mesa's sandstone cliffs, bougainvillea). Each scene names its Santa Barbara touch: include it.
 - Square 1:1, at the highest resolution you can make, full detail.
-- The painting fills the whole square edge to edge. Show only the painted surface itself: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
+- The painting fills the whole square edge to edge, like a flat scan of the painted surface: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
 - No faces. Leave people out unless the scene calls for them; any that appear are small and seen from behind.
 - No text, letters, numbers, signs, labels, logos, signatures or watermarks anywhere, including on bottles, books, screens, banners and buildings.
 - Follow each scene closely and keep it simple: no extra objects that crowd the subject.
@@ -965,7 +965,7 @@ RULES FOR EVERY IMAGE:
 - One clear subject that still reads when the image is shrunk to a small thumbnail about 100 pixels wide. Compose it the way a painter working on location would: a natural, slightly off-center view with depth. Never mirror symmetrical, never a straight-on view with things lined up evenly on both sides.
 - Every painting carries at least one unmistakable Santa Barbara element, worked in naturally (red tile roofs and white stucco, Spanish Colonial arches, tall palms, the green Santa Ynez Mountains close behind the coast, the Channel Islands on the horizon, Stearns Wharf, the Mesa's sandstone cliffs, bougainvillea). Each scene names its Santa Barbara touch: include it.
 - Square 1:1, at the highest resolution you can make, full detail.
-- The painting fills the whole square edge to edge. Show only the painted surface itself: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
+- The painting fills the whole square edge to edge, like a flat scan of the painted surface: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
 - No faces. Leave people out unless the scene calls for them; any that appear are small and seen from behind.
 - No text, letters, numbers, signs, labels, logos, signatures or watermarks anywhere, including on bottles, books, screens, banners and buildings.
 - Follow each scene closely and keep it simple: no extra objects that crowd the subject.
@@ -1013,7 +1013,7 @@ RULES FOR EVERY IMAGE:
 - One clear subject that still reads when the image is shrunk to a small thumbnail about 100 pixels wide. Compose it the way a painter working on location would: a natural, slightly off-center view with depth. Never mirror symmetrical, never a straight-on view with things lined up evenly on both sides.
 - Every painting carries at least one unmistakable Santa Barbara element, worked in naturally (red tile roofs and white stucco, Spanish Colonial arches, tall palms, the green Santa Ynez Mountains close behind the coast, the Channel Islands on the horizon, Stearns Wharf, the Mesa's sandstone cliffs, bougainvillea). Each scene names its Santa Barbara touch: include it.
 - Square 1:1, at the highest resolution you can make, full detail.
-- The painting fills the whole square edge to edge. Show only the painted surface itself: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
+- The painting fills the whole square edge to edge, like a flat scan of the painted surface: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
 - No faces. Leave people out unless the scene calls for them; any that appear are small and seen from behind.
 - No text, letters, numbers, signs, labels, logos, signatures or watermarks anywhere, including on bottles, books, screens, banners and buildings.
 - Follow each scene closely and keep it simple: no extra objects that crowd the subject.
@@ -1060,7 +1060,7 @@ RULES FOR EVERY IMAGE:
 - One clear subject that still reads when the image is shrunk to a small thumbnail about 100 pixels wide. Compose it the way a painter working on location would: a natural, slightly off-center view with depth. Never mirror symmetrical, never a straight-on view with things lined up evenly on both sides.
 - Every painting carries at least one unmistakable Santa Barbara element, worked in naturally (red tile roofs and white stucco, Spanish Colonial arches, tall palms, the green Santa Ynez Mountains close behind the coast, the Channel Islands on the horizon, Stearns Wharf, the Mesa's sandstone cliffs, bougainvillea). Each scene names its Santa Barbara touch: include it.
 - Square 1:1, at the highest resolution you can make, full detail.
-- The painting fills the whole square edge to edge. Show only the painted surface itself: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
+- The painting fills the whole square edge to edge, like a flat scan of the painted surface: never a photo of the artwork, never the edge or side of a canvas or board, no wall behind it, and no white plaster border, margin or frame.
 - No faces. Leave people out unless the scene calls for them; any that appear are small and seen from behind.
 - No text, letters, numbers, signs, labels, logos, signatures or watermarks anywhere, including on bottles, books, screens, banners and buildings.
 - Follow each scene closely and keep it simple: no extra objects that crowd the subject.

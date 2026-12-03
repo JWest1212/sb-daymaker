@@ -1,4 +1,16 @@
 {
+ "acoustic-1-day": {
+  "source": "try 1",
+  "trimmed": false,
+  "dark_pct": 1.2,
+  "mean_L": 69.8
+ },
+ "acoustic-1-night": {
+  "source": "try 1",
+  "trimmed": false,
+  "dark_pct": 4.3,
+  "mean_L": 61.9
+ },
  "area-downtown_state-1-day": {
   "source": "try 1",
   "trimmed": false,
@@ -12,16 +24,22 @@
   "mean_L": 74.1
  },
  "area-mesa-1-night": {
-  "source": "try 1",
+  "source": "try 2",
   "trimmed": false,
-  "dark_pct": 0.3,
-  "mean_L": 64.7
+  "dark_pct": 1.3,
+  "mean_L": 66.7
  },
  "area-mission_riviera-1-day": {
   "source": "made image 3",
   "trimmed": false,
   "dark_pct": 4.9,
   "mean_L": 66.7
+ },
+ "band-1-day": {
+  "source": "try 1",
+  "trimmed": true,
+  "dark_pct": 1.2,
+  "mean_L": 79.1
  },
  "band-1-night": {
   "source": "made image 13",
@@ -30,28 +48,64 @@
   "mean_L": 71.5
  },
  "band-2-day": {
-  "source": "try 1",
+  "source": "try 2",
   "trimmed": false,
-  "dark_pct": 3.4,
-  "mean_L": 71.6
+  "dark_pct": 0.4,
+  "mean_L": 78.9
  },
  "band-2-night": {
+  "source": "try 2",
+  "trimmed": false,
+  "dark_pct": 0.3,
+  "mean_L": 67.4
+ },
+ "band-3-day": {
   "source": "try 1",
   "trimmed": false,
-  "dark_pct": 0.6,
-  "mean_L": 69.9
+  "dark_pct": 0.1,
+  "mean_L": 77.4
+ },
+ "band-3-night": {
+  "source": "try 1",
+  "trimmed": false,
+  "dark_pct": 0.8,
+  "mean_L": 67.3
+ },
+ "band-4-day": {
+  "source": "try 1",
+  "trimmed": false,
+  "dark_pct": 6.4,
+  "mean_L": 66.0
+ },
+ "band-4-night": {
+  "source": "try 1",
+  "trimmed": false,
+  "dark_pct": 5.1,
+  "mean_L": 64.8
+ },
+ "band-5-day": {
+  "source": "try 1",
+  "trimmed": true,
+  "dark_pct": 4.1,
+  "mean_L": 66.5
+ },
+ "band-5-night": {
+  "source": "try 1",
+  "trimmed": false,
+  "dark_pct": 10.8,
+  "mean_L": 53.9
  },
  "beach-1-day": {
-  "source": "try 1",
+  "source": "try 2",
   "trimmed": false,
   "dark_pct": 0.0,
-  "mean_L": 84.0
+  "mean_L": 87.2
  },
  "beach-1-night": {
-  "source": "try 1",
+  "source": "try 2",
   "trimmed": false,
   "dark_pct": 0.0,
-  "mean_L": 80.8
+  "mean_L": 78.5
  },
  "beach-2-day": {
   "source": "made image 1",
@@ -66,16 +120,40 @@
   "mean_L": 85.4
  },
  "beer-5-night": {
+  "source": "try 2",
+  "trimmed": false,
+  "dark_pct": 2.8,
+  "mean_L": 65.5
+ },
+ "classical-1-day": {
   "source": "try 1",
   "trimmed": false,
-  "dark_pct": 0.0,
-  "mean_L": 71.1
+  "dark_pct": 24.5,
+  "mean_L": 54.9
+ },
+ "classical-1-night": {
+  "source": "try 1",
+  "trimmed": false,
+  "dark_pct": 30.2,
+  "mean_L": 46.3
  },
  "dinner-1-day": {
   "source": "made image 2",
   "trimmed": false,
   "dark_pct": 12.7,
   "mean_L": 57.1
+ },
+ "dj-1-day": {
+  "source": "try 1",
+  "trimmed": false,
+  "dark_pct": 4.4,
+  "mean_L": 71.7
+ },
+ "dj-1-night": {
+  "source": "try 1",
+  "trimmed": false,
+  "dark_pct": 2.2,
+  "mean_L": 70.0
  },
  "farmers-market-1-day": {
   "source": "made image 15",
@@ -84,10 +162,10 @@
   "mean_L": 74.5
  },
  "farmers-market-3-day": {
-  "source": "try 2",
+  "source": "try 3",
   "trimmed": true,
-  "dark_pct": 0.0,
-  "mean_L": 77.2
+  "dark_pct": 1.3,
+  "mean_L": 71.1
  },
  "festival-parade-1-day": {
   "source": "made image 9",
@@ -102,10 +180,10 @@
   "mean_L": 74.5
  },
  "food-festival-1-day": {
-  "source": "try 1",
+  "source": "try 2",
   "trimmed": false,
-  "dark_pct": 0.0,
-  "mean_L": 82.3
+  "dark_pct": 2.5,
+  "mean_L": 67.4
  },
  "gallery-1-day": {
   "source": "made image 10",
@@ -114,16 +192,16 @@
   "mean_L": 85.4
  },
  "gallery-3-day": {
-  "source": "try 1",
-  "trimmed": false,
-  "dark_pct": 0.1,
-  "mean_L": 80.0
+  "source": "try 2",
+  "trimmed": true,
+  "dark_pct": 4.9,
+  "mean_L": 68.3
  },
  "gallery-3-night": {
-  "source": "try 1",
+  "source": "try 2",
   "trimmed": true,
-  "dark_pct": 0.0,
-  "mean_L": 77.8
+  "dark_pct": 7.8,
+  "mean_L": 64.8
  },
  "hike-2-day": {
   "source": "made image 8",
@@ -133,9 +211,9 @@
  },
  "hike-2-night": {
   "source": "try 1",
-  "trimmed": false,
-  "dark_pct": 7.2,
-  "mean_L": 57.8
+  "trimmed": true,
+  "dark_pct": 6.9,
+  "mean_L": 58.6
  },
  "holiday-1-day": {
   "source": "try 2",
@@ -149,17 +227,35 @@
   "dark_pct": 11.6,
   "mean_L": 60.3
  },
- "jazz-1-night": {
+ "jazz-1-day": {
   "source": "try 1",
   "trimmed": false,
-  "dark_pct": 9.0,
-  "mean_L": 59.5
+  "dark_pct": 8.6,
+  "mean_L": 56.2
  },
- "library-class-1-night": {
+ "jazz-1-night": {
   "source": "try 2",
   "trimmed": false,
-  "dark_pct": 0.0,
-  "mean_L": 72.7
+  "dark_pct": 13.3,
+  "mean_L": 54.4
+ },
+ "latin-1-day": {
+  "source": "try 1",
+  "trimmed": true,
+  "dark_pct": 4.6,
+  "mean_L": 70.8
+ },
+ "latin-1-night": {
+  "source": "try 1",
+  "trimmed": false,
+  "dark_pct": 1.8,
+  "mean_L": 68.3
+ },
+ "library-class-1-night": {
+  "source": "try 4",
+  "trimmed": false,
+  "dark_pct": 8.8,
+  "mean_L": 61.8
  },
  "on-the-water-1-day": {
   "source": "try 1",
@@ -167,11 +263,23 @@
   "dark_pct": 0.0,
   "mean_L": 78.0
  },
- "sound-bath-1-night": {
+ "open-mic-1-day": {
   "source": "try 1",
   "trimmed": false,
-  "dark_pct": 0.0,
-  "mean_L": 85.7
+  "dark_pct": 1.9,
+  "mean_L": 66.9
+ },
+ "open-mic-1-night": {
+  "source": "try 1",
+  "trimmed": true,
+  "dark_pct": 4.8,
+  "mean_L": 59.4
+ },
+ "sound-bath-1-night": {
+  "source": "try 2",
+  "trimmed": false,
+  "dark_pct": 0.7,
+  "mean_L": 69.0
  },
  "spectator-sports-1-night": {
   "source": "try 1",
@@ -180,10 +288,28 @@
   "mean_L": 75.4
  },
  "storytime-1-day": {
+  "source": "try 2",
+  "trimmed": false,
+  "dark_pct": 1.0,
+  "mean_L": 71.1
+ },
+ "theater-1-day": {
   "source": "try 1",
   "trimmed": false,
-  "dark_pct": 0.3,
-  "mean_L": 78.6
+  "dark_pct": 9.4,
+  "mean_L": 65.6
+ },
+ "theater-1-night": {
+  "source": "try 1",
+  "trimmed": false,
+  "dark_pct": 20.0,
+  "mean_L": 49.0
+ },
+ "theater-2-day": {
+  "source": "try 1",
+  "trimmed": false,
+  "dark_pct": 7.3,
+  "mean_L": 60.5
  },
  "theater-2-night": {
   "source": "made image 11",
@@ -191,17 +317,23 @@
   "dark_pct": 9.2,
   "mean_L": 58.0
  },
- "theater-4-day": {
+ "theater-3-day": {
   "source": "try 1",
-  "trimmed": false,
-  "dark_pct": 3.1,
-  "mean_L": 63.0
+  "trimmed": true,
+  "dark_pct": 0.0,
+  "mean_L": 78.1
+ },
+ "theater-4-day": {
+  "source": "try 3",
+  "trimmed": true,
+  "dark_pct": 27.4,
+  "mean_L": 54.5
  },
  "theater-4-night": {
-  "source": "try 1",
+  "source": "try 2",
   "trimmed": false,
-  "dark_pct": 22.9,
-  "mean_L": 54.1
+  "dark_pct": 19.6,
+  "mean_L": 51.5
  },
  "theater-5-night": {
   "source": "made image 12",
@@ -222,16 +354,16 @@
   "mean_L": 76.1
  },
  "wine-2-day": {
-  "source": "try 1",
+  "source": "try 2",
   "trimmed": false,
-  "dark_pct": 0.0,
-  "mean_L": 78.0
+  "dark_pct": 3.2,
+  "mean_L": 65.2
  },
  "wine-2-night": {
-  "source": "try 1",
+  "source": "try 2",
   "trimmed": false,
-  "dark_pct": 0.5,
-  "mean_L": 69.3
+  "dark_pct": 1.5,
+  "mean_L": 66.7
  },
  "workshop-1-day": {
   "source": "made image 7",

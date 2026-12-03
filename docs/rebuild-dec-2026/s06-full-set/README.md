@@ -55,6 +55,8 @@ Jim switched from the Gemini app to the Gemini API on Dec 3. He stocked $30 for 
   - The rules ask for an off-center, painted-from-life view, never mirror symmetrical or cartoonish.
   - The flagged scenes were rewritten. `wine-2` read as Tuscany and `theater-4` as any theater, so they were rewritten too.
 - **18 of the 25 remade:** every sample picture without a clear Santa Barbara element was remade with the new prompts.
+- **Daily limit:** Google allows this account (Tier 1) 250 requests a day for this model, and the earlier style rounds used most of Dec 3's. The run paused at 47 of 167 and continues after midnight Pacific.
+- **Free fixes:** pictures that came back as a photo of a canvas, with a ragged plaster margin or with a faint signature are cropped to the clean painted area in `finish.py` (`MANUAL_CROPS`), with no new call.
 - **Automatic check:** `scripts/s06-full-set/check.mjs` asks a Gemini vision model about each finished picture: faces, lettering, frames, dark night, symmetry, cartoonishness and its Santa Barbara element. Results go in `checks.jsonl`, and Claude still looks at every picture.
 
 ## Next

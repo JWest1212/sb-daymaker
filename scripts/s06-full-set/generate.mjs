@@ -90,7 +90,7 @@ async function post(url, body) {
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.GEMINI_API_KEY || "proxy-injected"}` },
         body: JSON.stringify(body) });
       const text = await res.text();
-      if (res.status === 429 && text.includes("per_day")) return { ok: false, daily: true, error: `HTTP 429 daily quota: ${text.slice(0, 300)}` };
+      if (res.status === 429 && text.includes("per_day")) return { ok: false, daily: true, error: `HTTP 429 daily quota: ${text.slice(0, 2000)}` };
       if (res.status === 429 || res.status === 503) { last = `HTTP ${res.status}: ${text.slice(0, 200)}`; await sleep(45_000 * attempt); continue; }
       if (!res.ok) return { ok: false, error: `HTTP ${res.status}: ${text.slice(0, 300)}` };
       return { ok: true, data: JSON.parse(text) };
