@@ -1,0 +1,359 @@
+{
+ "note": "Illustrated art, locked Appendix B style. Files: <size>/<variant>-<day|night>.webp at 1024 and 256 pixels.",
+ "sizes": [
+  1024,
+  256
+ ],
+ "lighting": [
+  "day",
+  "night"
+ ],
+ "subjects": {
+  "acoustic": {
+   "name": "Acoustic and folk",
+   "variants": [
+    "acoustic-1"
+   ]
+  },
+  "area-downtown_state": {
+   "name": "Downtown and State Street",
+   "variants": [
+    "area-downtown_state-1"
+   ]
+  },
+  "area-funk_zone": {
+   "name": "Funk Zone",
+   "variants": [
+    "area-funk_zone-1"
+   ]
+  },
+  "area-goleta_isla_vista": {
+   "name": "Goleta and Isla Vista",
+   "variants": [
+    "area-goleta_isla_vista-1"
+   ]
+  },
+  "area-mesa": {
+   "name": "The Mesa",
+   "variants": [
+    "area-mesa-1"
+   ]
+  },
+  "area-mission_riviera": {
+   "name": "Mission and Riviera",
+   "variants": [
+    "area-mission_riviera-1"
+   ]
+  },
+  "area-montecito_carpinteria": {
+   "name": "Montecito, Summerland, and Carpinteria",
+   "variants": [
+    "area-montecito_carpinteria-1"
+   ]
+  },
+  "area-upper_state": {
+   "name": "Upper State",
+   "variants": [
+    "area-upper_state-1"
+   ]
+  },
+  "area-waterfront_harbor": {
+   "name": "Waterfront and Harbor",
+   "variants": [
+    "area-waterfront_harbor-1"
+   ]
+  },
+  "art-walk": {
+   "name": "Art walk and studio",
+   "variants": [
+    "art-walk-1"
+   ]
+  },
+  "band": {
+   "name": "Band",
+   "variants": [
+    "band-1",
+    "band-2",
+    "band-3",
+    "band-4",
+    "band-5"
+   ]
+  },
+  "beach": {
+   "name": "Beach",
+   "variants": [
+    "beach-1",
+    "beach-2",
+    "beach-3",
+    "beach-4",
+    "beach-5"
+   ]
+  },
+  "beer": {
+   "name": "Beer",
+   "variants": [
+    "beer-1",
+    "beer-2",
+    "beer-3",
+    "beer-4",
+    "beer-5"
+   ]
+  },
+  "classical": {
+   "name": "Classical music",
+   "variants": [
+    "classical-1"
+   ]
+  },
+  "cocktails": {
+   "name": "Cocktails",
+   "variants": [
+    "cocktails-1"
+   ]
+  },
+  "comedy": {
+   "name": "Comedy",
+   "variants": [
+    "comedy-1"
+   ]
+  },
+  "dance": {
+   "name": "Dance",
+   "variants": [
+    "dance-1"
+   ]
+  },
+  "dinner": {
+   "name": "Dinner and chef",
+   "variants": [
+    "dinner-1"
+   ]
+  },
+  "dj": {
+   "name": "DJ and dance",
+   "variants": [
+    "dj-1"
+   ]
+  },
+  "family-festival": {
+   "name": "Family festival",
+   "variants": [
+    "family-festival-1"
+   ]
+  },
+  "farmers-market": {
+   "name": "Farmers market",
+   "variants": [
+    "farmers-market-1",
+    "farmers-market-2",
+    "farmers-market-3",
+    "farmers-market-4",
+    "farmers-market-5"
+   ]
+  },
+  "festival-parade": {
+   "name": "Festival or parade",
+   "variants": [
+    "festival-parade-1"
+   ]
+  },
+  "film": {
+   "name": "Film",
+   "variants": [
+    "film-1"
+   ]
+  },
+  "food-festival": {
+   "name": "Food festival",
+   "variants": [
+    "food-festival-1"
+   ]
+  },
+  "gala": {
+   "name": "Benefit or gala",
+   "variants": [
+    "gala-1"
+   ]
+  },
+  "gallery": {
+   "name": "Gallery opening",
+   "variants": [
+    "gallery-1",
+    "gallery-2",
+    "gallery-3",
+    "gallery-4",
+    "gallery-5"
+   ]
+  },
+  "game-night": {
+   "name": "Trivia or game night",
+   "variants": [
+    "game-night-1"
+   ]
+  },
+  "garden": {
+   "name": "Garden or nature walk",
+   "variants": [
+    "garden-1"
+   ]
+  },
+  "hike": {
+   "name": "Hike",
+   "variants": [
+    "hike-1",
+    "hike-2",
+    "hike-3",
+    "hike-4",
+    "hike-5"
+   ]
+  },
+  "holiday": {
+   "name": "Holiday or seasonal",
+   "variants": [
+    "holiday-1"
+   ]
+  },
+  "jazz": {
+   "name": "Jazz and blues",
+   "variants": [
+    "jazz-1"
+   ]
+  },
+  "latin": {
+   "name": "Latin and world music",
+   "variants": [
+    "latin-1"
+   ]
+  },
+  "library-class": {
+   "name": "Library or class",
+   "variants": [
+    "library-class-1",
+    "library-class-2",
+    "library-class-3",
+    "library-class-4",
+    "library-class-5"
+   ]
+  },
+  "makers-market": {
+   "name": "Makers market",
+   "variants": [
+    "makers-market-1"
+   ]
+  },
+  "museum": {
+   "name": "Museum",
+   "variants": [
+    "museum-1"
+   ]
+  },
+  "on-the-water": {
+   "name": "On the water",
+   "variants": [
+    "on-the-water-1"
+   ]
+  },
+  "open-mic": {
+   "name": "Open mic and karaoke",
+   "variants": [
+    "open-mic-1"
+   ]
+  },
+  "rec-sports": {
+   "name": "Rec sports",
+   "variants": [
+    "rec-sports-1"
+   ]
+  },
+  "run-ride": {
+   "name": "Run or ride",
+   "variants": [
+    "run-ride-1"
+   ]
+  },
+  "science": {
+   "name": "Science",
+   "variants": [
+    "science-1"
+   ]
+  },
+  "sound-bath": {
+   "name": "Sound bath or meditation",
+   "variants": [
+    "sound-bath-1"
+   ]
+  },
+  "spectator-sports": {
+   "name": "Spectator sports",
+   "variants": [
+    "spectator-sports-1"
+   ]
+  },
+  "storytime": {
+   "name": "Storytime",
+   "variants": [
+    "storytime-1",
+    "storytime-2",
+    "storytime-3",
+    "storytime-4",
+    "storytime-5"
+   ]
+  },
+  "sunset": {
+   "name": "Sunset or stargazing",
+   "variants": [
+    "sunset-1"
+   ]
+  },
+  "talk": {
+   "name": "Talk or author event",
+   "variants": [
+    "talk-1"
+   ]
+  },
+  "theater": {
+   "name": "Theater",
+   "variants": [
+    "theater-1",
+    "theater-2",
+    "theater-3",
+    "theater-4",
+    "theater-5"
+   ]
+  },
+  "volunteer": {
+   "name": "Volunteer",
+   "variants": [
+    "volunteer-1"
+   ]
+  },
+  "wildlife": {
+   "name": "Wildlife or whales",
+   "variants": [
+    "wildlife-1"
+   ]
+  },
+  "wine": {
+   "name": "Wine",
+   "variants": [
+    "wine-1",
+    "wine-2",
+    "wine-3",
+    "wine-4",
+    "wine-5"
+   ]
+  },
+  "workshop": {
+   "name": "Workshop or class",
+   "variants": [
+    "workshop-1"
+   ]
+  },
+  "yoga": {
+   "name": "Yoga or fitness",
+   "variants": [
+    "yoga-1"
+   ]
+  }
+ }
+}
