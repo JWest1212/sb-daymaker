@@ -15,7 +15,8 @@ import { OpenNow } from "@/components/detail/OpenNow";
 import { BackButton } from "@/components/detail/BackButton";
 import { ArchivedBanner } from "@/components/detail/ArchivedBanner";
 import { DetailPhoto } from "@/components/detail/DetailPhoto";
-import { eventDetailWhenWithYear } from "@/lib/format/eventTime";
+import { detailWhen } from "@/lib/format/eventTime";
+import { eventPageTitle } from "@/lib/seo/pageMeta";
 import { resolveOutbound } from "@/lib/links/outbound";
 import { isRealSecret } from "@/lib/quality/localSecret";
 import { thingJsonLd } from "@/lib/seo/jsonLd";
@@ -98,7 +99,10 @@ export async function generateMetadata({
   const { id } = await params;
   const t = await getThingBySlugOrIdOnce(id);
   if (!t) return { title: "Not found · SB Daymaker" };
-  const title = `${t.title} · ${whereLabel(t)} · SB Daymaker`;
+  // Rebuild Wave 2 (R06). An event's title carries its date and venue.
+  const title = t.type === "event" && t.starts_at
+    ? eventPageTitle(t, whereLabel(t))
+    : `${t.title} · ${whereLabel(t)} · SB Daymaker`;
   const description = truncate(
     t.blurb ?? t.reason_to_go ?? t.blurb_long ?? `${t.title} in Santa Barbara.`,
     155,
@@ -181,7 +185,7 @@ export default async function ThingPage({
   if (t.address?.trim()) facts.push({ k: "Address", v: t.address.trim() });
   if (neighborhoodLabel) facts.push({ k: AREA_FIELD, v: neighborhoodLabel }); // R1 W8.1
   if (t.type === "event" && t.starts_at)
-    facts.push({ k: "When", v: eventDetailWhenWithYear(t.starts_at) });
+    facts.push({ k: "When", v: detailWhen(t) }); // D2: "Saturday, Dec 12, All day"
   // G0.7, never a bare separator in the price slot. Free / a real band / a
   // ticketed event with an outbound ("Check site") / else omit the row entirely.
   // R1 W5.5 (DET-011). One price rule, shared with the card. Never blank.
@@ -207,13 +211,14 @@ export default async function ThingPage({
   const body = t.blurb_long ?? t.blurb;
 
   // G2.5, Event / LocalBusiness + Breadcrumb JSON-LD for crawlers.
-  const jsonLd = thingJsonLd(t, absoluteUrl(thingPath(t)), thingPath(t));
+  // "<" escaped (Next's JSON-LD guide) so a scraped title can never close the tag.
+  const jsonLd = JSON.stringify(thingJsonLd(t, absoluteUrl(thingPath(t)), thingPath(t))).replace(/</g, "\\u003c");
 
   return (
     <div className="sbd-detail">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd }}
       />
       <BackButton />
 

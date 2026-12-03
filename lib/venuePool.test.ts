@@ -4,6 +4,8 @@ import {
   dedupeFeedVenuePhotos,
   scoreVenueMatch,
   bestVenueMatch,
+  autoAttachVenue,
+  VENUE_AUTO_ATTACH_LINE,
   extractVenueNameFromAddress,
   type PoolPhoto,
   type MatchableVenue,
@@ -153,6 +155,45 @@ describe('scoreVenueMatch / bestVenueMatch', () => {
       [soho, bowl],
     );
     expect(noMatch).toBeNull();
+  });
+});
+
+describe('autoAttachVenue (Wave 2, task 9)', () => {
+  const lobero: MatchableVenue = {
+    id: 'lobero', place_id: null, lat: 34.4216681, lng: -119.7000209, radius_m: 100,
+    name_patterns: ['lobero'],
+  };
+  const granada: MatchableVenue = {
+    id: 'granada', place_id: null, lat: 34.4240477, lng: -119.7045845, radius_m: 100,
+    name_patterns: ['granada'],
+  };
+  const atLobero = { lat: 34.42167, lng: -119.70002 };
+
+  it('attaches when the name and the location agree', () => {
+    const hit = autoAttachVenue({ title: 'Jazz at the Lobero', address: null, place_id: null, ...atLobero }, [lobero, granada]);
+    expect(hit?.venue.id).toBe('lobero');
+    expect(hit!.score).toBeGreaterThanOrEqual(VENUE_AUTO_ATTACH_LINE);
+  });
+
+  it('never attaches on a name alone', () => {
+    expect(autoAttachVenue({ title: 'Jazz at the Lobero', address: null, lat: null, lng: null, place_id: null }, [lobero])).toBeNull();
+  });
+
+  it('never attaches on a location alone', () => {
+    expect(autoAttachVenue({ title: 'A Quiet Evening', address: null, place_id: null, ...atLobero }, [lobero])).toBeNull();
+  });
+
+  it('attaches to the venue where the event is, not one it names', () => {
+    const hit = autoAttachVenue(
+      { title: 'Granada Theatre presents a recital at the Lobero', address: null, place_id: null, ...atLobero },
+      [lobero, granada],
+    );
+    expect(hit?.venue.id).toBe('lobero');
+  });
+
+  it('stays unmatched when two venues clear the line', () => {
+    const twin: MatchableVenue = { ...lobero, id: 'lobero-annex' };
+    expect(autoAttachVenue({ title: 'Jazz at the Lobero', address: null, place_id: null, ...atLobero }, [lobero, twin])).toBeNull();
   });
 });
 

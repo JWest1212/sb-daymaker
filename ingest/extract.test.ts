@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type Anthropic from '@anthropic-ai/sdk';
-import {
+import { MAX_TEXT_CHARS,
   reduceToText, buildExtractUserMessage, extractTool,
   splitText, mergeExtractedEvents, extractEvents, MAX_OUTPUT_TOKENS, MAX_SPLIT_DEPTH,
   type ExtractedEvent, type MessagesClient,
@@ -32,9 +32,9 @@ describe('reduceToText, strips chrome, keeps content', () => {
   });
 
   it('caps output length so the AI payload stays small', () => {
-    const html = `<body><p>${'x'.repeat(20_000)}</p></body>`;
+    const html = `<body><p>${'x'.repeat(MAX_TEXT_CHARS + 5_000)}</p></body>`;
     const text = reduceToText(html);
-    expect(text.length).toBeLessThanOrEqual(6_000);
+    expect(text.length).toBe(MAX_TEXT_CHARS);
   });
 
   it('returns an empty string for a page with no visible text', () => {

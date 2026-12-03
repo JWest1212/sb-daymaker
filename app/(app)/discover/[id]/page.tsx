@@ -153,7 +153,8 @@ export default async function GuidePage({
   const nowDateLabel = formatNowDate(guide.now_note_on);
 
   // G2.5, Breadcrumb JSON-LD (Home > Discover SB > Guide).
-  const guideJsonLd = guideBreadcrumbJsonLd(guide.title, guidePath(guide));
+  // "<" escaped (Next's JSON-LD guide) so a stored title can never close the tag.
+  const guideJsonLd = JSON.stringify(guideBreadcrumbJsonLd(guide.title, guidePath(guide))).replace(/</g, "\\u003c");
 
   // ── Plain guide (no content chapters) ─────────────────────────────────
   if (!isRich) {
@@ -161,7 +162,7 @@ export default async function GuidePage({
       <>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(guideJsonLd) }}
+          dangerouslySetInnerHTML={{ __html: guideJsonLd }}
         />
         <div className="sbd-backrow">
           <Link href="/discover" className="sbd-backrow__btn"><SBIcon name="chevron" rotate="left" size={14} /> Discover SB</Link>
@@ -229,7 +230,7 @@ export default async function GuidePage({
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(guideJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: guideJsonLd }}
       />
       {/* G2.6 (stronger): the walk's stop prose is server-rendered into the real
           DOM by GuideWalkSection (stop cards always present, collapsed with

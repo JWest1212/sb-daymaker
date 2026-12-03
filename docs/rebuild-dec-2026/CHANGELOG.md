@@ -39,3 +39,38 @@ One short entry per wave (spec section 1, rule 9).
 - New `ci` workflow runs tests, type check and lint on every pull request. The lint errors (77 by the time the work started) are cleared: real fixes where small, one-line exceptions with a stated reason where code legitimately reads storage or the clock after load.
 
 **Database (wave-1.sql):** new tables `email_rate_limits`, `alert_log`, `error_log`; `subscribers.reminded_at` and status `expired`; private storage bucket `backups`. Separate, confirm-first: `wave-1-cleanup.sql` removes the September test flag and the 31 test share links.
+
+## Wave 2 · Funnel (December 2026)
+
+**No review queue (C3, D3, task 1)**
+- The nightly path is now gate, de-duplicate, describe, verify, publish or drop. The AI reader quotes the exact words that state each date and time; code checks those words are on the fetched page (`ingest/verify.ts`). A miss goes to one batched second AI check per page (date real, venue real, not a duplicate). Pass publishes; anything else is dropped with a reason and counted. Nothing waits for a person.
+- Rows land as `published`. A leftover pass decides any row still in `needs_review` (older rows, a cockpit undo): trusted structured sources publish, anything else is held. The November green-chip rule and the confidence bands are retired.
+
+**Date-only events (D2, task 2)**
+- A stated date with no clock time is stored as all-day (`things.all_day`), up to 14 days long. Cards say "All day Sat" or "Sat to Sun"; event pages "Saturday, Dec 12, All day". Search data, page titles, the plan, Saved, the email and the cockpit all read it. A time is still never guessed.
+
+**More sources (D1, D5, tasks 3 to 6)**
+- 54 new pages for the AI reader, so it reads 64 sites: theaters, tasting rooms, bars with music, galleries, museums, a bookstore, gardens and historic sites, the film festival's theatres, the Granada's resident companies (Symphony, CAMA, State Street Ballet), community and district calendars (the Independent past page one, Downtown SB, Patch, AllEvents) and Eventbrite's Santa Barbara listing pages. Busy calendars are read nightly, the rest weekly; unchanged pages are skipped.
+- Blocked and left out: Edhat (its robots file disallows our reader), Visit Santa Barbara (challenge page), Noozhawk (JavaScript calendar, rate limited), UCSB Arts and Lectures (waiting room), Opera Santa Barbara (JavaScript only). Their events reach us through the calendars above.
+- The AI reader keeps only South Coast events (Santa Barbara to Carpinteria) and leaves out Ventura, Ojai and other towns that listing pages mix in.
+- Ticketmaster is on and publishing. The old Eventbrite reader, which found nothing, is retired in favor of its listing pages.
+
+**Ranking and grouping (D4, task 8)**
+- One quality score (`things.quality_score`) orders events inside each day: venue, ticketed, rarity, number of sources, source trust. `editorial_weight` stays as an optional nudge. Library and class programs fold into one row per day that opens on tap.
+
+**Chores (C8, task 9)**
+- Recurring events from trusted sources go straight to the schedule. A venue attaches automatically when the name and the location together clear a confidence line; otherwise the event stays unmatched. Rows with no area get one nightly from the same area rule, now including the town named in the address.
+
+**Suggestions (C9, task 10)**
+- The suggest form asks for the event's page. The date, and time when given, must be on that page (or pass the second check); otherwise the suggestion is dropped and counted.
+
+**Search data (R06, task 11)**
+- Event structured data names the venue as the location, adds the end time and price when known, and includes an image only when it is our own art. Page titles carry the date and the venue.
+
+**Funnel report (task 12)**
+- The nightly email leads with the coming week against the D8 targets (150 to 250 events, at least 30% outside Downtown, library and city under 25%) and lists each source's funnel: fetched, new, duplicate, verified, second check passed, dropped with reasons, published. Each night's D8 numbers are kept in `nightly_metrics`.
+
+**Restore links (task A)**
+- A restore request now always makes a new saved copy under a new link and never overwrites an earlier one, and the link goes only to the address by email: the response no longer carries it when an email was sent.
+
+**Database (wave-2.sql):** `things.all_day`, `verify_method`, `quality_score`; funnel columns on `source_runs`; new table `nightly_metrics`; `create_save_restore` made insert-only; 54 new `sources` rows; the old Eventbrite row retired.

@@ -3,7 +3,7 @@ import type { Weather } from "@/lib/weather";
 import { OCCASION_BY_KEY } from "@/lib/occasions";
 import type { TagColor } from "@/components/ui/Chip";
 import type { CardVisual } from "@/components/ui/Card";
-import { eventCardWhen, eventDateWithYear } from "@/lib/format/eventTime";
+import { eventCardWhen, eventDateWithYear, cardWhen, allDayCardWhen, allDayLabel } from "@/lib/format/eventTime";
 import { areaShortForThing } from "@/lib/areas";
 import { hasEnded } from "@/lib/poolFilter";
 import { isTicketingUrl } from "@/lib/format/outboundLink";
@@ -105,7 +105,8 @@ export function cardFacts(t: Thing): string[] {
   // G0.3, the exact time, via the one shared formatter the detail page also uses.
   // Previously this dropped minutes ("Fri 8 PM"), disagreeing with the detail's
   // "8:30 PM". Now both build the clock token from eventClock().
-  if (t.type === "event" && t.starts_at) facts.push(eventCardWhen(t.starts_at));
+  // Rebuild Wave 2 (D2): an all-day row says "All day Sat" or "Sat to Sun".
+  if (t.type === "event" && t.starts_at) facts.push(cardWhen(t));
   if (t.is_21_plus) facts.push("21+");
   return facts;
 }
@@ -210,6 +211,8 @@ const SB_YMD = new Intl.DateTimeFormat("en-CA", {
  *  (evergreen places, recurring items, venue then stands alone). */
 export function heroTime(t: Thing): string {
   if (!t.starts_at) return "";
+  // Rebuild Wave 2 (D2): no clock time was stated, so none is shown.
+  if (t.all_day) return allDayLabel(t.starts_at, t.ends_at);
   const s = clockParts(t.starts_at);
   if (!t.ends_at) return `${s.time} ${s.period}`;
   // Multi-day span: a clock range would be nonsense, show the start only.
@@ -278,7 +281,7 @@ export function imageAlt(t: Thing): string {
 export function cardMeta(t: Thing): string {
   const when =
     t.type === "event" && t.starts_at
-      ? eventCardWhen(t.starts_at)
+      ? cardWhen(t)
       : recurringWhen(t) ?? undefined;
   return [areaShortForThing(t), when, priceLabel(t)].filter(Boolean).join(" · ");
 }
@@ -293,7 +296,9 @@ export function seriesMeta(t: Thing, cadence: string | null, nextStart: string |
       ? `${cadence}, next ${SERIES_NEXT_FMT.format(new Date(nextStart))}`
       : cadence
     : nextStart
-      ? eventCardWhen(nextStart)
+      ? t.all_day
+        ? allDayCardWhen(nextStart, nextStart === t.starts_at ? t.ends_at : null)
+        : eventCardWhen(nextStart)
       : undefined;
   return [areaShortForThing(t), when, priceLabel(t)].filter(Boolean).join(" · ");
 }

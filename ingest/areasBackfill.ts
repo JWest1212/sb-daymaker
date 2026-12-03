@@ -83,6 +83,21 @@ export function areaForPostcode(address: string | null): AreaKey | null {
   return m ? (ZIP_AREA[m[0]] ?? null) : null;
 }
 
+/** Rebuild Wave 2 (D8): a town the address names, when the town lies wholly
+ *  inside one area. "Santa Barbara" names no area (it spans five), so it is
+ *  not here; nor is the title, where a sponsor's name ("Montecito Bank")
+ *  would mislead. */
+const TOWN_AREA: Array<[RegExp, AreaKey]> = [
+  [/\b(?:goleta|isla\s+vista)\b/i, 'goleta_isla_vista'],
+  [/\b(?:carpinteria|summerland|montecito)\b/i, 'montecito_carpinteria'],
+];
+
+export function areaForTown(address: string | null): AreaKey | null {
+  if (!address) return null;
+  const hits = TOWN_AREA.filter(([re]) => re.test(address)).map(([, a]) => a);
+  return hits.length === 1 ? hits[0] : null;
+}
+
 /** The hand-assigned area for a single-venue source. A brewery's own events
  *  calendar publishes events at that brewery; that is a resolution, not a guess.
  *  Listing sites (independent.com, the city calendar) are deliberately absent. */
@@ -150,6 +165,12 @@ export function resolveArea(
   //    Eastside, which is unmistakably one area.
   {
     const key = areaForPostcode(r.address);
+    if (key) return { via: 'postcode', neighborhood: AREA_CANONICAL_NEIGHBORHOOD[key] };
+  }
+
+  // 4b. A town the address names (Rebuild Wave 2): "Goleta, CA" is Goleta.
+  {
+    const key = areaForTown(r.address);
     if (key) return { via: 'postcode', neighborhood: AREA_CANONICAL_NEIGHBORHOOD[key] };
   }
 

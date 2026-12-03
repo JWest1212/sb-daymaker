@@ -1,7 +1,9 @@
 import { thingPath } from "@/lib/seo/site";
 import { useEffect, useRef } from "react";
 import { ListCard } from "@/components/ui";
-import { byDateAsc, collapseSeries, groupByWeek } from "@/lib/explore";
+import { byDayThenScore, collapseSeries, feedDayOf, groupByWeek } from "@/lib/explore";
+import { collapsePrograms } from "@/lib/programs";
+import { ProgramsRow } from "./ProgramsRow";
 import { cardBlurb, cardMeta, cardVisual, imageAlt, seriesMeta } from "./derive";
 import type { Thing } from "@/lib/things";
 
@@ -29,7 +31,10 @@ export function RockGrid({
   // Grouping first and collapsing inside each week never collapses anything: a
   // weekly series has exactly one occurrence per week, so it would meet itself
   // only across weeks. "One card per series per horizon" means the horizon.
-  const groups = collapseSeries(byDateAsc(items));
+  //
+  // Rebuild Wave 2 (D4): days stay in calendar order, and inside a day the
+  // quality score leads (byDayThenScore), the same rule as every other list.
+  const groups = collapseSeries(byDayThenScore(items));
   const groupByLeadId = new Map(groups.map((g) => [g.lead.id, g]));
   const rocks = groups.map((g) => g.lead);
   const shown = rocks.slice(0, shownCount);
@@ -67,8 +72,21 @@ export function RockGrid({
                 different meta order from the rest of the site, and meant a card
                 meant something different depending on which tab you were on.
                 Series collapse applies here too. */}
-            {week.items.map((t, i) => {
-              const g = groupByLeadId.get(t.id);
+            {/* Rebuild Wave 2 (D4): each day's library and class programs fold
+                into one row that opens on tap. */}
+            {collapsePrograms(week.items, feedDayOf).map((row, i) => {
+              if (row.kind === "programs") {
+                return (
+                  <div
+                    key={`programs-${row.dayKey}`}
+                    className="sbd-reveal"
+                    style={{ transitionDelay: `${Math.min(i, 5) * 60}ms` }}
+                  >
+                    <ProgramsRow items={row.items} groupOf={(id) => groupByLeadId.get(id)} />
+                  </div>
+                );
+              }
+              const g = groupByLeadId.get(row.thing.id);
               if (!g) return null;
               return (
               <div

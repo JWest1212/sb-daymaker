@@ -17,7 +17,7 @@ import type {
 
 export type { CockpitThing, CockpitPick, CockpitCandidate, EditionSummary, EditionDraftDetail, ArchiveRow };
 
-const THING_SELECT = `id, title, blurb, blurb_long, neighborhood, photo_url, photo_options, happening_tier, starts_at,
+const THING_SELECT = `id, title, blurb, blurb_long, neighborhood, photo_url, photo_options, happening_tier, starts_at, all_day, ends_at,
   recurring_schedules ( day_of_week, start_time, end_time, frequency, label )`;
 
 interface ThingJoinRow {
@@ -30,6 +30,8 @@ interface ThingJoinRow {
   photo_options: PhotoOption[] | null;
   happening_tier: number;
   starts_at: string | null;
+  all_day?: boolean | null;
+  ends_at?: string | null;
   recurring_schedules: { day_of_week: number | null; start_time: string | null; end_time: string | null; frequency: string | null; label: string | null }[] | null;
 }
 
@@ -42,7 +44,7 @@ function toCockpitThing(t: ThingJoinRow): CockpitThing {
     neighborhood: t.neighborhood ? titleCaseNeighborhood(t.neighborhood) : null,
     photo_url: t.photo_url,
     photo_options: dropRetiredPhotoOptions(t.photo_options ?? []),
-    when: whenString(t.happening_tier, t.starts_at, t.recurring_schedules ?? []),
+    when: whenString(t.happening_tier, t.starts_at, t.recurring_schedules ?? [], t),
     happening_tier: t.happening_tier,
   };
 }

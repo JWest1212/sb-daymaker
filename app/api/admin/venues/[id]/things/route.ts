@@ -25,7 +25,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const { id } = await params;
   const { data, error } = await sb
     .from("things")
-    .select("id, title, happening_tier, starts_at, status, recurring_schedules ( day_of_week, start_time, end_time, frequency, label )")
+    .select("id, title, happening_tier, starts_at, all_day, ends_at, status, recurring_schedules ( day_of_week, start_time, end_time, frequency, label )")
     .eq("venue_id", id)
     .order("starts_at", { ascending: true, nullsFirst: false });
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
@@ -34,7 +34,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     id: t.id as string,
     title: t.title as string,
     happening_tier: Number(t.happening_tier),
-    when: whenString(Number(t.happening_tier), (t.starts_at as string) ?? null, (t.recurring_schedules as []) ?? []),
+    when: whenString(Number(t.happening_tier), (t.starts_at as string) ?? null, (t.recurring_schedules as []) ?? [], { all_day: t.all_day as boolean | null, ends_at: (t.ends_at as string) ?? null }),
     status: t.status as string,
   }));
 

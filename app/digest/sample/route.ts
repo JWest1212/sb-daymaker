@@ -10,7 +10,7 @@ import { NextResponse } from "next/server";
 import {type Thing } from "@/lib/things";
 import { cascade } from "@/lib/explore";
 import { renderEditionEmailHtml, type RenderPick, type RenderableEdition } from "@/lib/edition/render";
-import { eventCardWhen } from "@/lib/format/eventTime";
+import { cardWhen } from "@/lib/format/eventTime";
 import { absoluteUrl, thingPath } from "@/lib/seo/site";
 import { areaLabelForThing } from "@/lib/areas";
 
@@ -46,7 +46,7 @@ function toPick(t: Thing, withDayLabel = false): RenderPick {
     thingId: t.id,
     title: t.title,
     blurb: t.reason_to_go ?? t.blurb ?? null,
-    when: t.starts_at ? eventCardWhen(t.starts_at) : "Ongoing",
+    when: t.starts_at ? cardWhen(t) : "Ongoing",
     neighborhood: areaOf(t),
     localNote: null, // the feed select omits local_note; the secret block simply won't show
     imageUrl: t.photo_url,

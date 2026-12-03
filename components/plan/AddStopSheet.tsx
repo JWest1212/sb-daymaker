@@ -12,6 +12,7 @@ import { planZoneLabel, BLOCK_LABEL } from "@/lib/plan/labels";
 import { rankCandidates, type RankedThing } from "@/lib/plan/rankCandidates";
 import type { Block, PlanAnswers } from "@/lib/plan/types";
 import type { Thing } from "@/lib/things";
+import { allDayLabel } from "@/lib/format/eventTime";
 
 const PAGE = 10;
 
@@ -72,7 +73,10 @@ export function AddStopSheet({
   function renderRow(r: RankedThing, fromSaved: boolean) {
     const zone    = planZoneLabel(areaForThing(r.thing));
     const meta    = [zone ? `📍 ${zone}` : null, r.thing.reason_to_go].filter(Boolean).join(" · ");
-    const timeStr = r.thing.starts_at ? formatClockTime(r.thing.starts_at) : null;
+    // Rebuild Wave 2 (D2): an all-day row has no clock time to show.
+    const timeStr = r.thing.starts_at
+      ? r.thing.all_day ? allDayLabel(r.thing.starts_at, r.thing.ends_at) : formatClockTime(r.thing.starts_at)
+      : null;
     const isPending = pendingId === r.thing.id;
 
     return (

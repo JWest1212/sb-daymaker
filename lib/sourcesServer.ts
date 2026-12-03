@@ -25,7 +25,9 @@ export async function loadSourceHealth(): Promise<SourceHealthItem[]> {
 }
 
 export const SOURCE_LANES = ["structured", "generic", "render"] as const;
-export const SOURCE_STATUSES = ["active", "paused", "retired", "candidate"] as const;
+// Rebuild Wave 2 (D7): "shadow" is an AI-read row running side by side with a
+// hand-built reader; it is read and compared every night but never published.
+export const SOURCE_STATUSES = ["active", "paused", "retired", "candidate", "shadow"] as const;
 export const SOURCE_FREQUENCIES = ["nightly", "weekly", "reserve"] as const;
 
 export interface SourceRow {

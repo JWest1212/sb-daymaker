@@ -222,7 +222,8 @@ export function PlanResults({ answers, things: allThings, blank = false, onBack 
         return [{
           block: s.block,
           blockLabel: BLOCK_LABEL[s.block],
-          startsAt: t.starts_at ?? null,
+          // Rule 3, and D2: an all-day row has no real clock time to share.
+          startsAt: t.all_day ? null : t.starts_at ?? null,
           title: t.title,
           area,
           blurb: t.reason_to_go ?? "",

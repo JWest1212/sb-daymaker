@@ -49,7 +49,7 @@ on:
         type: string
         default: '3'
       publish_gate_now:
-        description: 'Publish every waiting green-chip item now (CONFIDENCE_GATE_APPLY=1), the same auto-publish gate the nightly runs. Skips the full ingest.'
+        description: 'Publish or hold every row still waiting in needs_review now (CONFIDENCE_GATE_APPLY=1), the same leftover pass the nightly runs. Skips the full ingest.'
         type: boolean
         default: false
       directive_id:
@@ -80,7 +80,10 @@ jobs:
 
   ingest:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # Rebuild Wave 2: about 70 AI-read pages (54 new) and the side-by-side
+    # readers. The first night reads every new page once; later nights skip
+    # unchanged pages and weekly ones.
+    timeout-minutes: 35
     steps:
       # v5 of both actions runs on Node 24 (clears GitHub's Node 20 deprecation
       # warning). The app itself runs on Node 22, which supabase-js needs for

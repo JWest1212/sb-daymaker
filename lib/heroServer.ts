@@ -34,6 +34,10 @@ const STAR_SELECT =
 
 interface StarRow {
   id: string; title: string; happening_tier: number; editorial_weight: number; starts_at: string | null;
+  /** Rebuild Wave 2 (D4). Absent when the column is not there yet. */
+  quality_score?: number | null;
+  all_day?: boolean | null;
+  ends_at?: string | null;
   status: string; hero_eligible: boolean; photo_url: string | null;
   recurring_schedules: { day_of_week: number | null; start_time: string | null; end_time: string | null; frequency: string | null; label: string | null }[] | null;
 }
@@ -51,7 +55,7 @@ function sbDatesFrom(now: number, n: number) {
 const occThing = (r: StarRow) => ({ happening_tier: Number(r.happening_tier), starts_at: r.starts_at, recurring: r.recurring_schedules ?? [] });
 const toCandidate = (r: StarRow): HeroCandidate => ({
   id: r.id, title: r.title, tier: Number(r.happening_tier), photo_url: r.photo_url,
-  when: whenString(Number(r.happening_tier), r.starts_at, r.recurring_schedules ?? []),
+  when: whenString(Number(r.happening_tier), r.starts_at, r.recurring_schedules ?? [], r),
 });
 
 export async function loadHeroPlan(now: number = Date.now()): Promise<HeroPlan> {
@@ -62,10 +66,15 @@ export async function loadHeroPlan(now: number = Date.now()): Promise<HeroPlan> 
   const days = sbDatesFrom(now, 14);
   const dateStrs = days.map((d) => d.date);
 
-  const [pinsRes, starRes] = await Promise.all([
+  // Rebuild Wave 2 (D4): the quality score ranks the candidates, as on the public
+  // site. Selected in a first try so the rail still loads before the column exists.
+  const starsQuery = (select: string) =>
+    sb.from("things").select(select).eq("status", "published").eq("hero_eligible", true);
+  const [pinsRes, scoredRes] = await Promise.all([
     sb.from("hero_pins").select("pin_date, thing_id").in("pin_date", dateStrs),
-    sb.from("things").select(STAR_SELECT).eq("status", "published").eq("hero_eligible", true),
+    starsQuery(`${STAR_SELECT}, quality_score, all_day, ends_at`),
   ]);
+  const starRes = scoredRes.error ? await starsQuery(STAR_SELECT) : scoredRes;
   const pinByDate = new Map<string, string>();
   for (const p of pinsRes.data ?? []) pinByDate.set(p.pin_date as string, p.thing_id as string);
   const stars = (starRes.data ?? []) as unknown as StarRow[];

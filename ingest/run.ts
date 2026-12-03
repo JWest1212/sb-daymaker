@@ -5,11 +5,12 @@
 // file each under ingest/steps/, and this file only runs them in order:
 //
 //   fetch     read every active source, one source_runs row per source
-//   check     the strict gate and the recurring-registry check
+//   check     verification drops, the strict gate, the recurring-registry
+//             check and the publish rule (Rebuild Wave 2: no review queue)
 //   dedupe    drop repeats, give survivors their event identity
 //   describe  voice, tags and images
-//   publish   land, then the catalog passes (confidence, auto-publish gate,
-//             tiers, slugs, archiving past events, ...)
+//   publish   land as published, then the catalog passes (confidence, the
+//             leftover pass, tiers, slugs, archiving past events, ...)
 //   report    source health, the summary, the weekly backup, the nightly email
 //
 // Isolation is the rule throughout: one bad source, or one failed pass, logs a
@@ -26,6 +27,7 @@ import { loadRegistryCache } from './adapters/recurringRegistry';
 import { finalizeRunNowDirective } from './restock';
 import { pickMode } from './modes';
 import { loadSourceConfig, fetchSources } from './steps/fetch';
+import { compareShadows, shadowReportLines } from './steps/shadow';
 import { loadGateVenues, checkCandidates } from './steps/check';
 import { dedupeCandidates, attributeDedupe } from './steps/dedupe';
 import { describeCandidates } from './steps/describe';
@@ -57,9 +59,14 @@ async function main() {
   await loadRegistryCache();
 
   // ---- FETCH, CHECK, DEDUPE, DESCRIBE ----
-  const { fetched, runs } = await fetchSources(sb, win, sources);
+  const fetchedAll = await fetchSources(sb, win, sources);
+  const runs = fetchedAll.runs;
+  // Rebuild Wave 2 (task 7): side-by-side AI reads are compared with their
+  // hand-built readers and held back, so they never reach the check step.
+  const shadow = await compareShadows(sb, fetchedAll.fetched, sources, win);
+  const fetched = shadow.kept;
   const venues = await loadGateVenues(sb);
-  const checked = await checkCandidates(sb, fetched, venues);
+  const checked = await checkCandidates(sb, fetched, venues, sources.laneByKey);
   const deduped = await dedupeCandidates(sb, checked.gated, win, sources.authorityByKey, { dry: DRY });
   const described = await describeCandidates(sb, deduped.kept, { dry: DRY });
 
@@ -107,6 +114,7 @@ async function main() {
       venueFallbacks: upkeep.venueFallbacks,
       silentSources,
       backup: backup ?? 'failed tonight, see the run log',
+      shadowLines: shadowReportLines(shadow.summary),
     });
     await revalidatePublicSurfaces();
   }

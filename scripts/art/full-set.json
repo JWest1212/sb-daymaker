@@ -1,0 +1,528 @@
+{
+ "note": "Rebuild spec Appendix A subjects with the Appendix B locked style (approved at Gate B, December 3, 2026). Variant 1 of band, farmers-market, on-the-water, wine, theater and hike are the Gate B samples.",
+ "style": "Flat-shaded editorial illustration with a light gouache texture. Limited palette: deep Pacific blue, navy, warm white, sun gold and roof-tile red. Santa Barbara coastal setting. Simple shapes and generous empty space. Subject centered and readable at thumbnail size. Square image. No faces, no text, no lettering, no logos, no borders, no watermark.",
+ "lighting": {
+  "day": "late-afternoon light",
+  "night": "after dark, deep navy sky, warm lamplight, a few stars"
+ },
+ "reused": {
+  "band-1": "live-music",
+  "farmers-market-1": "farmers-market",
+  "on-the-water-1": "on-the-water",
+  "wine-1": "wine-tasting",
+  "theater-1": "theater",
+  "hike-1": "hike"
+ },
+ "subjects": [
+  {
+   "id": "band-2",
+   "subject": "band",
+   "name": "Band",
+   "prompt": "Band: a drum kit, a bass amplifier and a microphone stand on a small club stage with string lights above,"
+  },
+  {
+   "id": "band-3",
+   "subject": "band",
+   "name": "Band",
+   "prompt": "Band: an outdoor stage under a white tent with speakers and a drum kit waiting, palm trees behind,"
+  },
+  {
+   "id": "band-4",
+   "subject": "band",
+   "name": "Band",
+   "prompt": "Band: a vintage tube amplifier and a bass guitar against a brick wall under a single hanging bulb,"
+  },
+  {
+   "id": "band-5",
+   "subject": "band",
+   "name": "Band",
+   "prompt": "Band: a courtyard stage under red tile roofs with guitars on stands and a drum kit,"
+  },
+  {
+   "id": "jazz-1",
+   "subject": "jazz",
+   "name": "Jazz and blues",
+   "prompt": "Jazz and blues: a saxophone resting on a chair beside an upright bass in a small lounge with a round table and a candle,"
+  },
+  {
+   "id": "classical-1",
+   "subject": "classical",
+   "name": "Classical music",
+   "prompt": "Classical music: a grand piano and a cello on a concert hall stage with arched windows and warm wood paneling,"
+  },
+  {
+   "id": "acoustic-1",
+   "subject": "acoustic",
+   "name": "Acoustic and folk",
+   "prompt": "Acoustic and folk: an acoustic guitar and a banjo leaning on a wooden bench on a porch with a lantern,"
+  },
+  {
+   "id": "dj-1",
+   "subject": "dj",
+   "name": "DJ and dance",
+   "prompt": "DJ and dance: turntables and a mixer on a booth with glowing lights over an empty dance floor,"
+  },
+  {
+   "id": "latin-1",
+   "subject": "latin",
+   "name": "Latin and world music",
+   "prompt": "Latin and world music: congas, maracas and a nylon-string guitar on a tiled patio under strings of cut-paper banners with simple patterns,"
+  },
+  {
+   "id": "open-mic-1",
+   "subject": "open-mic",
+   "name": "Open mic and karaoke",
+   "prompt": "Open mic and karaoke: a lone microphone on a stand and a wooden stool under one spotlight on a small cafe stage,"
+  },
+  {
+   "id": "theater-2",
+   "subject": "theater",
+   "name": "Theater",
+   "prompt": "Theater: an ornate Spanish-style theater interior with balconies and an empty stage glowing,"
+  },
+  {
+   "id": "theater-3",
+   "subject": "theater",
+   "name": "Theater",
+   "prompt": "Theater: a simple stage set of a house front with a ladder and a single chair under stage lights,"
+  },
+  {
+   "id": "theater-4",
+   "subject": "theater",
+   "name": "Theater",
+   "prompt": "Theater: rows of red velvet seats facing a lit stage, seen from the back of the house,"
+  },
+  {
+   "id": "theater-5",
+   "subject": "theater",
+   "name": "Theater",
+   "prompt": "Theater: an outdoor amphitheater with curved stone seats and a stage framed by oak trees,"
+  },
+  {
+   "id": "comedy-1",
+   "subject": "comedy",
+   "name": "Comedy",
+   "prompt": "Comedy: a microphone on a stand in front of a brick wall with a stool and a glass of water under one spotlight,"
+  },
+  {
+   "id": "dance-1",
+   "subject": "dance",
+   "name": "Dance",
+   "prompt": "Dance: ballet slippers and a silk ribbon on a wooden studio floor beside a barre and a tall window,"
+  },
+  {
+   "id": "film-1",
+   "subject": "film",
+   "name": "Film",
+   "prompt": "Film: an old film projector casting a beam of light across a dark theater toward a blank screen,"
+  },
+  {
+   "id": "talk-1",
+   "subject": "talk",
+   "name": "Talk or author event",
+   "prompt": "Talk or author event: a wooden lectern with a microphone, a stack of closed plain books and a glass of water on a small stage,"
+  },
+  {
+   "id": "gallery-1",
+   "subject": "gallery",
+   "name": "Gallery opening",
+   "prompt": "Gallery opening: a white-walled gallery with three abstract paintings and a sculpture on a pedestal,"
+  },
+  {
+   "id": "gallery-2",
+   "subject": "gallery",
+   "name": "Gallery opening",
+   "prompt": "Gallery opening: a wine glass on a pedestal in front of a large abstract canvas in a bright gallery,"
+  },
+  {
+   "id": "gallery-3",
+   "subject": "gallery",
+   "name": "Gallery opening",
+   "prompt": "Gallery opening: an open gallery doorway on a tiled street with abstract paintings visible inside,"
+  },
+  {
+   "id": "gallery-4",
+   "subject": "gallery",
+   "name": "Gallery opening",
+   "prompt": "Gallery opening: a large ceramic vase on a plinth in a gallery with tall arched windows,"
+  },
+  {
+   "id": "gallery-5",
+   "subject": "gallery",
+   "name": "Gallery opening",
+   "prompt": "Gallery opening: abstract sculptures in a sunny courtyard gallery with white walls and red tile roofs,"
+  },
+  {
+   "id": "art-walk-1",
+   "subject": "art-walk",
+   "name": "Art walk and studio",
+   "prompt": "Art walk and studio: an easel with a half-finished abstract painting in an open studio with paint jars and brushes,"
+  },
+  {
+   "id": "workshop-1",
+   "subject": "workshop",
+   "name": "Workshop or class",
+   "prompt": "Workshop or class: a pottery wheel with a clay bowl, shaping tools and a sponge on a wooden worktable,"
+  },
+  {
+   "id": "museum-1",
+   "subject": "museum",
+   "name": "Museum",
+   "prompt": "Museum: a grand museum hall with columns, a sculpture on a pedestal and paintings on the walls,"
+  },
+  {
+   "id": "wine-2",
+   "subject": "wine",
+   "name": "Wine",
+   "prompt": "Wine: rows of vines on rolling vineyard hills with an oak barrel in front,"
+  },
+  {
+   "id": "wine-3",
+   "subject": "wine",
+   "name": "Wine",
+   "prompt": "Wine: a tasting bar with a row of wine glasses and two unlabeled bottles against a white adobe wall,"
+  },
+  {
+   "id": "wine-4",
+   "subject": "wine",
+   "name": "Wine",
+   "prompt": "Wine: oak barrels stacked in a cool cellar under arched ceilings,"
+  },
+  {
+   "id": "wine-5",
+   "subject": "wine",
+   "name": "Wine",
+   "prompt": "Wine: a cheese board, an unlabeled bottle and two glasses on a picnic blanket overlooking vineyard hills,"
+  },
+  {
+   "id": "beer-1",
+   "subject": "beer",
+   "name": "Beer",
+   "prompt": "Beer: two pint glasses of amber beer on a wooden table in a taproom with steel brewing tanks behind,"
+  },
+  {
+   "id": "beer-2",
+   "subject": "beer",
+   "name": "Beer",
+   "prompt": "Beer: a row of plain wooden tap handles over a bar counter with a full pint glass,"
+  },
+  {
+   "id": "beer-3",
+   "subject": "beer",
+   "name": "Beer",
+   "prompt": "Beer: a flight of four small beer glasses on a wooden paddle on a sunny patio,"
+  },
+  {
+   "id": "beer-4",
+   "subject": "beer",
+   "name": "Beer",
+   "prompt": "Beer: shiny brewing tanks in a warehouse with a pint glass resting on a barrel,"
+  },
+  {
+   "id": "beer-5",
+   "subject": "beer",
+   "name": "Beer",
+   "prompt": "Beer: a beer garden with string lights, picnic tables and a pitcher of beer,"
+  },
+  {
+   "id": "cocktails-1",
+   "subject": "cocktails",
+   "name": "Cocktails",
+   "prompt": "Cocktails: a cocktail glass with a citrus twist and a shaker on a marble bar with unlabeled bottles behind,"
+  },
+  {
+   "id": "dinner-1",
+   "subject": "dinner",
+   "name": "Dinner and chef",
+   "prompt": "Dinner and chef: a set table with a plate of pasta, a candle and a wine glass on a patio under string lights,"
+  },
+  {
+   "id": "farmers-market-2",
+   "subject": "farmers-market",
+   "name": "Farmers market",
+   "prompt": "Farmers market: a crate of strawberries and a crate of lemons on a table under a white canopy,"
+  },
+  {
+   "id": "farmers-market-3",
+   "subject": "farmers-market",
+   "name": "Farmers market",
+   "prompt": "Farmers market: a row of white canopies along a street with palm trees and baskets of produce,"
+  },
+  {
+   "id": "farmers-market-4",
+   "subject": "farmers-market",
+   "name": "Farmers market",
+   "prompt": "Farmers market: a basket of oranges, a bunch of flowers and a plain paper bag on a market table,"
+  },
+  {
+   "id": "farmers-market-5",
+   "subject": "farmers-market",
+   "name": "Farmers market",
+   "prompt": "Farmers market: piles of avocados, tomatoes and red and yellow peppers on a striped tablecloth beside a wooden scale,"
+  },
+  {
+   "id": "food-festival-1",
+   "subject": "food-festival",
+   "name": "Food festival",
+   "prompt": "Food festival: a row of food stalls with striped awnings and steaming pots, pennant flags strung above,"
+  },
+  {
+   "id": "hike-2",
+   "subject": "hike",
+   "name": "Hike",
+   "prompt": "Hike: a rocky trail climbing to sandstone boulders with the city and ocean far below,"
+  },
+  {
+   "id": "hike-3",
+   "subject": "hike",
+   "name": "Hike",
+   "prompt": "Hike: a pair of hiking boots and a water bottle on a rock overlooking a canyon,"
+  },
+  {
+   "id": "hike-4",
+   "subject": "hike",
+   "name": "Hike",
+   "prompt": "Hike: a trail winding through oak trees toward a creek with stepping stones,"
+  },
+  {
+   "id": "hike-5",
+   "subject": "hike",
+   "name": "Hike",
+   "prompt": "Hike: a ridge trail along the mountaintops with clouds below and the coastline in the distance,"
+  },
+  {
+   "id": "beach-1",
+   "subject": "beach",
+   "name": "Beach",
+   "prompt": "Beach: a striped umbrella and a towel on golden sand with gentle waves and palm trees,"
+  },
+  {
+   "id": "beach-2",
+   "subject": "beach",
+   "name": "Beach",
+   "prompt": "Beach: a long wooden pier stretching into the ocean with waves below,"
+  },
+  {
+   "id": "beach-3",
+   "subject": "beach",
+   "name": "Beach",
+   "prompt": "Beach: two beach chairs facing the ocean with the Channel Islands on the horizon,"
+  },
+  {
+   "id": "beach-4",
+   "subject": "beach",
+   "name": "Beach",
+   "prompt": "Beach: a volleyball net on the sand with a ball and palm trees behind,"
+  },
+  {
+   "id": "beach-5",
+   "subject": "beach",
+   "name": "Beach",
+   "prompt": "Beach: tide pools among rocks with starfish and shells at the water's edge,"
+  },
+  {
+   "id": "run-ride-1",
+   "subject": "run-ride",
+   "name": "Run or ride",
+   "prompt": "Run or ride: a road bike leaning on a railing beside a palm-lined beach path,"
+  },
+  {
+   "id": "garden-1",
+   "subject": "garden",
+   "name": "Garden or nature walk",
+   "prompt": "Garden or nature walk: a path through a botanic garden with succulents, agaves and a small wooden bridge,"
+  },
+  {
+   "id": "wildlife-1",
+   "subject": "wildlife",
+   "name": "Wildlife or whales",
+   "prompt": "Wildlife or whales: a whale tail rising from the ocean with a small boat in the distance,"
+  },
+  {
+   "id": "sunset-1",
+   "subject": "sunset",
+   "name": "Sunset or stargazing",
+   "prompt": "Sunset or stargazing: a telescope on a hilltop pointed at the sky above the ocean,"
+  },
+  {
+   "id": "storytime-1",
+   "subject": "storytime",
+   "name": "Storytime",
+   "prompt": "Storytime: a reading rug with floor cushions, a stack of picture books with plain covers and a small wooden toy sailboat,"
+  },
+  {
+   "id": "storytime-2",
+   "subject": "storytime",
+   "name": "Storytime",
+   "prompt": "Storytime: a small chair beside a low bookshelf of colorful books and a toy sailboat,"
+  },
+  {
+   "id": "storytime-3",
+   "subject": "storytime",
+   "name": "Storytime",
+   "prompt": "Storytime: a toy puppet stage with a red curtain and a small toy boat on its ledge,"
+  },
+  {
+   "id": "storytime-4",
+   "subject": "storytime",
+   "name": "Storytime",
+   "prompt": "Storytime: an open picture book on a cushion with paper stars hanging above,"
+  },
+  {
+   "id": "storytime-5",
+   "subject": "storytime",
+   "name": "Storytime",
+   "prompt": "Storytime: a reading nook under a window with pillows, a blanket and stacked books,"
+  },
+  {
+   "id": "family-festival-1",
+   "subject": "family-festival",
+   "name": "Family festival",
+   "prompt": "Family festival: a striped festival tent, a bunch of balloons and a cotton candy cart in a park,"
+  },
+  {
+   "id": "library-class-1",
+   "subject": "library-class",
+   "name": "Library or class",
+   "prompt": "Library or class: a reading table with a brass lamp in a Spanish-style library with arched windows and tall bookshelves,"
+  },
+  {
+   "id": "library-class-2",
+   "subject": "library-class",
+   "name": "Library or class",
+   "prompt": "Library or class: a classroom table with notebooks, pencils and a globe,"
+  },
+  {
+   "id": "library-class-3",
+   "subject": "library-class",
+   "name": "Library or class",
+   "prompt": "Library or class: a spiral staircase between tall bookshelves under a skylight,"
+  },
+  {
+   "id": "library-class-4",
+   "subject": "library-class",
+   "name": "Library or class",
+   "prompt": "Library or class: an easel, paint jars and aprons on hooks in a bright community classroom,"
+  },
+  {
+   "id": "library-class-5",
+   "subject": "library-class",
+   "name": "Library or class",
+   "prompt": "Library or class: a closed laptop, a stack of books and a coffee cup on a study table by a window with a palm outside,"
+  },
+  {
+   "id": "science-1",
+   "subject": "science",
+   "name": "Science",
+   "prompt": "Science: a telescope, a model of the planets and a microscope on a table in a museum hall,"
+  },
+  {
+   "id": "festival-parade-1",
+   "subject": "festival-parade",
+   "name": "Festival or parade",
+   "prompt": "Festival or parade: a parade float covered in flowers moving down a street with red tile roofs and pennant flags,"
+  },
+  {
+   "id": "makers-market-1",
+   "subject": "makers-market",
+   "name": "Makers market",
+   "prompt": "Makers market: a craft stall with handmade pottery, woven baskets and jewelry under a white canopy,"
+  },
+  {
+   "id": "holiday-1",
+   "subject": "holiday",
+   "name": "Holiday or seasonal",
+   "prompt": "Holiday or seasonal: a palm tree wrapped in string lights beside a small decorated tree on a plaza,"
+  },
+  {
+   "id": "gala-1",
+   "subject": "gala",
+   "name": "Benefit or gala",
+   "prompt": "Benefit or gala: a long banquet table with candles, flowers and glasses in an elegant courtyard,"
+  },
+  {
+   "id": "volunteer-1",
+   "subject": "volunteer",
+   "name": "Volunteer",
+   "prompt": "Volunteer: gardening gloves, a shovel and young plants beside a fresh planting bed on a coastal bluff,"
+  },
+  {
+   "id": "yoga-1",
+   "subject": "yoga",
+   "name": "Yoga or fitness",
+   "prompt": "Yoga or fitness: a yoga mat and a water bottle on a grassy bluff overlooking the ocean,"
+  },
+  {
+   "id": "sound-bath-1",
+   "subject": "sound-bath",
+   "name": "Sound bath or meditation",
+   "prompt": "Sound bath or meditation: crystal singing bowls and a mallet on a cushion in a calm room with candles,"
+  },
+  {
+   "id": "spectator-sports-1",
+   "subject": "spectator-sports",
+   "name": "Spectator sports",
+   "prompt": "Spectator sports: a baseball diamond seen from the stands with stadium lights and palm trees beyond, no scoreboard,"
+  },
+  {
+   "id": "rec-sports-1",
+   "subject": "rec-sports",
+   "name": "Rec sports",
+   "prompt": "Rec sports: a soccer ball on a grass field in front of a goal with palm trees beyond,"
+  },
+  {
+   "id": "game-night-1",
+   "subject": "game-night",
+   "name": "Trivia or game night",
+   "prompt": "Trivia or game night: a table with playing cards face down, dice and drinks in a cozy bar,"
+  },
+  {
+   "id": "area-downtown_state-1",
+   "subject": "area-downtown_state",
+   "name": "Downtown and State Street",
+   "prompt": "Downtown and State Street: a white Spanish-style courthouse tower above palm-lined State Street with arcades,"
+  },
+  {
+   "id": "area-funk_zone-1",
+   "subject": "area-funk_zone",
+   "name": "Funk Zone",
+   "prompt": "Funk Zone: old warehouses painted with murals of abstract waves, a tasting room patio and a surfboard,"
+  },
+  {
+   "id": "area-waterfront_harbor-1",
+   "subject": "area-waterfront_harbor",
+   "name": "Waterfront and Harbor",
+   "prompt": "Waterfront and Harbor: a long wooden wharf stretching into the ocean with sailboats in the harbor and mountains behind,"
+  },
+  {
+   "id": "area-mesa-1",
+   "subject": "area-mesa",
+   "name": "The Mesa",
+   "prompt": "The Mesa: a bluff-top park with a small lighthouse, cypress trees and the ocean below,"
+  },
+  {
+   "id": "area-mission_riviera-1",
+   "subject": "area-mission_riviera",
+   "name": "Mission and Riviera",
+   "prompt": "Mission and Riviera: the Old Mission with its twin bell towers and a rose garden in front, hillside homes behind,"
+  },
+  {
+   "id": "area-upper_state-1",
+   "subject": "area-upper_state",
+   "name": "Upper State",
+   "prompt": "Upper State: a sunny neighborhood street with a small plaza, oak trees and the mountains behind,"
+  },
+  {
+   "id": "area-goleta_isla_vista-1",
+   "subject": "area-goleta_isla_vista",
+   "name": "Goleta and Isla Vista",
+   "prompt": "Goleta and Isla Vista: ocean bluffs with eucalyptus trees, a bike path and a tall campus tower in the distance,"
+  },
+  {
+   "id": "area-montecito_carpinteria-1",
+   "subject": "area-montecito_carpinteria",
+   "name": "Montecito, Summerland, and Carpinteria",
+   "prompt": "Montecito, Summerland, and Carpinteria: a quiet beach with tide pools, avocado orchards on the hills and the mountains behind,"
+  }
+ ]
+}

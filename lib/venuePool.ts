@@ -169,6 +169,38 @@ export function scoreVenueMatch(thing: MatchableThing, venue: MatchableVenue): n
   return score;
 }
 
+/** Rebuild Wave 2, task 9 (C8). The confidence line above which a fuzzy match
+ *  attaches by itself every night, with no click in the cockpit.
+ *
+ *  On scoreVenueMatch's scale a name-pattern hit is worth 10 and being inside
+ *  the venue's radius is worth 0 to 5 (5 at the venue's point, 0 at the edge).
+ *  12 therefore means two independent pieces of evidence agree: the venue's
+ *  name appears in the title or the address AND the event sits inside the
+ *  closer 60 percent of the venue's radius (or two different name patterns
+ *  hit). A name alone (10, say "Granada Theatre presents ... at the Lobero")
+ *  or a location alone (5 at most, a neighbor across the street) never
+ *  attaches. An exact place_id (100) already attached in matchVenuesByPlaceId. */
+export const VENUE_AUTO_ATTACH_LINE = 12;
+
+/** The venue a thing should attach to on its own, or null. Exactly one venue
+ *  must clear the line: two clearing it (a shared building, overlapping
+ *  names) is ambiguous, so the thing stays unmatched and waits in the
+ *  cockpit's Venues tab, which only costs a missing venue link. */
+export function autoAttachVenue(
+  thing: MatchableThing,
+  venues: MatchableVenue[],
+  line: number = VENUE_AUTO_ATTACH_LINE,
+): { venue: MatchableVenue; score: number } | null {
+  let found: { venue: MatchableVenue; score: number } | null = null;
+  for (const venue of venues) {
+    const score = scoreVenueMatch(thing, venue);
+    if (score < line) continue;
+    if (found) return null; // a second venue clears the line too
+    found = { venue, score };
+  }
+  return found;
+}
+
 /** Best-scoring venue for a thing, or null if nothing scores above 0. */
 export function bestVenueMatch(
   thing: MatchableThing,

@@ -1,4 +1,5 @@
 import type { Thing } from "./things";
+import { hasEnded } from "./poolFilter";
 
 /**
  * Pure, value-sensitive selectors for the Saved view.
@@ -13,7 +14,11 @@ export type SavesMap = Record<string, "want" | "been">;
 
 /** A dated event whose start has already passed relative to `nowMs`. */
 export function isPastEvent(t: Thing, nowMs: number): boolean {
-  return t.type === "event" && t.starts_at != null && new Date(t.starts_at).getTime() < nowMs;
+  if (t.type !== "event" || t.starts_at == null) return false;
+  // Rebuild Wave 2 (D2). An all-day row's midnight start is not a real start:
+  // it is past only once its last day is over, never from 12 AM on the day.
+  if (t.all_day) return hasEnded({ starts_at: t.starts_at, ends_at: t.ends_at ?? null }, nowMs);
+  return new Date(t.starts_at).getTime() < nowMs;
 }
 
 /**

@@ -6,6 +6,7 @@ import type { ActivityKey } from "./activities";
 import { getDogFriendlyVenueIds } from "./venues";
 import { cleanText } from "./text/stripEmDash";
 import type { HourSpec } from "./format/openNow";
+import { isLibraryOrClassProgram } from "./programs";
 
 export type ThingType = "place" | "event" | "firstlook" | "happyhour";
 
@@ -51,6 +52,14 @@ export interface Thing {
    *  This is explicitly-permitted editorial curation, NOT sponsor status. The ranker
    *  must never read is_featured/sponsor_id (schema §A7). */
   editorial_weight: number;
+  /** Rebuild Wave 2 (D4). The nightly quality score, 0 to 1 (ingest/qualityScore.ts).
+   *  Lists order by lib/quality/rank.ts rankScore(), which adds editorial_weight on
+   *  top. Null until the nightly pass scores the row; optional for fixtures. */
+  quality_score?: number | null;
+  /** Rebuild Wave 2 (D4). A library or class program (lib/programs.ts), derived
+   *  from title and source at read time. Public lists fold a day's programs into
+   *  one row. Optional so fixtures read as ordinary rows. */
+  is_program?: boolean;
   happening_category: string | null;
   neighborhood: string | null;
   nearby_zone: Zone | null;
@@ -81,6 +90,11 @@ export interface Thing {
   free: boolean | null;
   starts_at: string | null;
   ends_at: string | null;
+  /** Rebuild Wave 2 (D2). A stated date with no clock time: starts_at is SB
+   *  midnight of the first day, ends_at 23:59:59 of the last. Render through
+   *  lib/format/eventTime (cardWhen, detailWhen), never as a clock time. Optional
+   *  so fixtures and the degraded fallback select (no column) read as timed. */
+  all_day?: boolean;
   buy_url: string | null;
   /** Elevation v1 · Gate 1 · G1.1, editorial completeness tier (1 full / 2 compact /
    *  3 hidden). Distinct from happening_tier (structure). getPublishedThings filters
@@ -138,7 +152,7 @@ const BASE_COLS = `id, type, title, blurb, blurb_long, reason_to_go, status, ven
 // fallback select) so a DB that somehow lacks them still renders a degraded feed
 // rather than 400ing both the primary and the fallback. Same "prefer the richer
 // select, fall back if it 400s" posture the activities/local_note columns use.
-const G1_COLS = `quality_tier, hours, verified_at, verified_by, last_confirmed, setting, address, lat, lng, practical_note, slug, updated_at, hero_eligible, is_civic, source`;
+const G1_COLS = `quality_tier, hours, verified_at, verified_by, last_confirmed, setting, address, lat, lng, practical_note, slug, updated_at, hero_eligible, is_civic, source, all_day, quality_score`;
 // G1.9, `confidence` now comes back with each tag so the read path can order the
 // card/detail chips by it (the card shows the single highest-confidence tag).
 const RELATIONS = `thing_tags ( tag, confidence ),
@@ -203,6 +217,9 @@ function mapThing(row: Record<string, unknown>, dogFriendlyVenueIds: Set<string>
     free: (row.free as boolean) ?? null,
     starts_at: (row.starts_at as string) ?? null,
     ends_at: (row.ends_at as string) ?? null,
+    all_day: (row.all_day as boolean) ?? false,
+    quality_score: row.quality_score == null ? null : Number(row.quality_score),
+    is_program: isLibraryOrClassProgram({ title: (row.title as string) ?? "", source: (row.source as string) ?? null }),
     buy_url: (row.buy_url as string) ?? null,
     // Gate 1. quality_tier defaults to 1 (full) when unscored/absent, so the
     // degraded fallback-select path never silently demotes or hides everything;

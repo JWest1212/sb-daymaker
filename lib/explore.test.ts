@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import type { Thing, RecurringSchedule, HappyHourWindow } from "./things";
-import { withinHorizon, sbDayOfWeek, pickEvergreenFallback, cascade, pickAutoHero, groupByWeek, ordinal, filterByActivity, sbDay } from "./explore";
+import { withinHorizon, sbDayOfWeek, pickEvergreenFallback, cascade, pickAutoHero, groupByWeek, ordinal, filterByActivity, sbDay, byDayThenScore } from "./explore";
 
 // SB weekday reference instants (SB = America/Los_Angeles):
 const THU = new Date("2026-07-02T19:00:00Z").getTime(); // Thu noon SB
@@ -217,10 +217,16 @@ describe("cascade, W2.1a editorial_weight consumption", () => {
     expect(cascade([plain, boosted]).map((t) => t.id)).toEqual(["boost", "plain"]);
   });
 
-  it("Tier-1 soonest-first still wins over weight (chronology is primary)", () => {
+  it("Tier-1 day order still wins over weight across days (chronology is primary)", () => {
+    const soonPlain = ev("soon", { happening_tier: 1, type: "event", starts_at: "2026-07-03T18:00:00Z", editorial_weight: 0 });
+    const nextDayBoost = ev("late", { happening_tier: 1, type: "event", starts_at: "2026-07-04T18:00:00Z", editorial_weight: 5 });
+    expect(cascade([nextDayBoost, soonPlain]).map((t) => t.id)).toEqual(["soon", "late"]);
+  });
+
+  it("inside one day the founder boost outranks an earlier start (Wave 2: score inside a day)", () => {
     const soonPlain = ev("soon", { happening_tier: 1, type: "event", starts_at: "2026-07-03T18:00:00Z", editorial_weight: 0 });
     const laterBoost = ev("late", { happening_tier: 1, type: "event", starts_at: "2026-07-03T21:00:00Z", editorial_weight: 5 });
-    expect(cascade([laterBoost, soonPlain]).map((t) => t.id)).toEqual(["soon", "late"]);
+    expect(cascade([soonPlain, laterBoost]).map((t) => t.id)).toEqual(["late", "soon"]);
   });
 
   it("Tier-2/3 order primarily by weight desc", () => {
@@ -257,6 +263,60 @@ describe("cascade, W2.1a editorial_weight consumption", () => {
       ({ ...t, is_featured: true, sponsor_id: "paid-placement-123" }) as unknown as Thing,
     );
     expect(cascade(spiked).map((t) => t.id)).toEqual(cascade(base).map((t) => t.id));
+  });
+});
+
+describe("cascade, Wave 2 quality score (D4)", () => {
+  const ev = (id: string, starts_at: string, over: Partial<Thing> = {}) =>
+    thing({ id, happening_tier: 1, type: "event", starts_at, ...over });
+
+  it("orders inside a day by quality score, highest first", () => {
+    const weekly = ev("weekly", "2026-07-03T17:00:00Z", { quality_score: 0.2 });
+    const marquee = ev("marquee", "2026-07-04T03:00:00Z", { quality_score: 0.9 }); // Fri 8pm SB
+    const mid = ev("mid", "2026-07-03T19:00:00Z", { quality_score: 0.5 });
+    expect(cascade([weekly, mid, marquee]).map((t) => t.id)).toEqual(["marquee", "mid", "weekly"]);
+  });
+
+  it("keeps day order across days whatever the scores", () => {
+    const fri = ev("fri", "2026-07-03T19:00:00Z", { quality_score: 0.1 });
+    const sat = ev("sat", "2026-07-04T19:00:00Z", { quality_score: 0.99 });
+    expect(cascade([sat, fri]).map((t) => t.id)).toEqual(["fri", "sat"]);
+  });
+
+  it("an unscored row sits mid-pack, and equal scores fall back to soonest start", () => {
+    const low = ev("low", "2026-07-03T16:00:00Z", { quality_score: 0.3 });
+    const unscoredLate = ev("u-late", "2026-07-03T22:00:00Z");
+    const unscoredEarly = ev("u-early", "2026-07-03T18:00:00Z");
+    const high = ev("high", "2026-07-03T23:00:00Z", { quality_score: 0.8 });
+    expect(cascade([low, unscoredLate, unscoredEarly, high]).map((t) => t.id)).toEqual(["high", "u-early", "u-late", "low"]);
+  });
+
+  it("the founder's weight is an override on top of the score", () => {
+    const strong = ev("strong", "2026-07-03T19:00:00Z", { quality_score: 0.7 });
+    const boosted = ev("boosted", "2026-07-03T20:00:00Z", { quality_score: 0.55, editorial_weight: 5 }); // 0.75
+    const sunk = ev("sunk", "2026-07-03T21:00:00Z", { quality_score: 0.95, editorial_weight: -1 });
+    expect(cascade([sunk, strong, boosted]).map((t) => t.id)).toEqual(["boosted", "strong", "sunk"]);
+  });
+
+  it("never reads sponsor fields with scores present either", () => {
+    const base = [
+      ev("a", "2026-07-03T19:00:00Z", { quality_score: 0.4 }),
+      ev("b", "2026-07-03T20:00:00Z", { quality_score: 0.6 }),
+    ];
+    const spiked = base.map((t, i) => ({ ...t, is_featured: i === 0, sponsor_id: i === 0 ? "paid" : null }) as unknown as Thing);
+    expect(cascade(spiked).map((t) => t.id)).toEqual(cascade(base).map((t) => t.id));
+  });
+});
+
+describe("byDayThenScore (Month)", () => {
+  it("is day order across days and score order inside a day, undated last", () => {
+    const rows = [
+      thing({ id: "sat-low", happening_tier: 1, starts_at: "2026-07-04T17:00:00Z", quality_score: 0.2 }),
+      thing({ id: "undated", happening_tier: 1, starts_at: null }),
+      thing({ id: "sat-high", happening_tier: 1, starts_at: "2026-07-04T23:00:00Z", quality_score: 0.9 }),
+      thing({ id: "fri", happening_tier: 1, starts_at: "2026-07-03T19:00:00Z", quality_score: 0.1 }),
+    ];
+    expect(byDayThenScore(rows).map((t) => t.id)).toEqual(["fri", "sat-high", "sat-low", "undated"]);
   });
 });
 

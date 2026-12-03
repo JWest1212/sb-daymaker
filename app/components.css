@@ -3805,6 +3805,49 @@
   }
 }
 
+/* Rebuild Wave 2 (D4): one row per day for library and class programs
+   (components/explore/ProgramsRow.tsx). Full width of the list, wraps its
+   label rather than scrolling sideways at 375px. */
+.sbd-programs {
+  min-width: 0;
+}
+.sbd-programs__toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+.sbd-programs__toggle:focus-visible {
+  outline: 3px solid var(--pacific);
+  outline-offset: 2px;
+}
+.sbd-programs__label {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semi);
+  overflow-wrap: anywhere;
+}
+.sbd-programs__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+.sbd-programs__list[hidden] {
+  display: none;
+}
+
 /* Build your day CTA: between lead section and collapsed sections */
 .sbd-build-cta {
   display: flex;
@@ -6637,6 +6680,13 @@ textarea.sbd-field__input {
   font-size: var(--text-sm);
   color: var(--sev-blocker);
   margin: 0;
+}
+/* Rebuild Wave 2 (C9): the quiet line under the suggest form's link field. */
+.sbd-field__hint {
+  display: block;
+  margin-top: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
 }
 .sbd-form__done {
   text-align: center;

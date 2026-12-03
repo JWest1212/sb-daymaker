@@ -77,7 +77,7 @@ describe('gate() passes every seed row (all 107)', () => {
     it(`passes: ${title}`, () => {
       const res = gate(toRawCandidate(r));
       expect(res.ok, `dropped as ${res.reason} (${res.detail ?? ''})`).toBe(true);
-      expect(res.candidate!.status).toBe('needs_review');
+      expect(res.candidate!.status).toBe('published');
     });
   }
 });
@@ -156,9 +156,48 @@ describe('gate() drops bad candidates with the right reason', () => {
     expect(res.reason).toBe('no_start');
   });
 
-  it('no_start, trivia with a date but no clock time', () => {
-    const res = gate({ ...base, title: 'Trivia Night', startISO: '2026-07-04', startStrategy: 'structured' });
-    expect(res.ok).toBe(false);
+  // Rebuild Wave 2 (D2): a stated date with no clock time is no longer a drop.
+  // It passes as all-day: midnight to 23:59 Santa Barbara time, never a guessed time.
+  it('all-day, a date with no clock time passes as all-day (D2)', () => {
+    const now = new Date('2026-12-01T12:00:00Z');
+    const res = gate({ ...base, title: 'Holiday Market', startISO: '2026-12-12', startStrategy: 'structured' }, undefined, now);
+    expect(res.ok).toBe(true);
+    expect(res.candidate!.all_day).toBe(true);
+    expect(res.candidate!.starts_at).toBe('2026-12-12T00:00:00-08:00');
+    expect(res.candidate!.ends_at).toBe('2026-12-12T23:59:00-08:00');
+    expect(res.candidate!.time_of_day_fit).toEqual(['morning', 'afternoon', 'evening']);
+  });
+
+  it('all-day, an AI-read "Saturday, December 12" with no time publishes as all-day', () => {
+    const now = new Date('2026-12-01T12:00:00Z');
+    const res = gate({
+      ...base, title: 'Craft Fair', startISO: undefined, startStrategy: 'ai_extracted', allDay: true, startDate: '2026-12-12',
+      verification: { method: 'code' },
+    }, undefined, now);
+    expect(res.ok).toBe(true);
+    expect(res.candidate).toMatchObject({ status: 'published', all_day: true, verify_method: 'code' });
+  });
+
+  it('all-day range, "Sat to Sun" keeps both days', () => {
+    const now = new Date('2026-12-01T12:00:00Z');
+    const res = gate({ ...base, title: 'Art Fair', startISO: undefined, startStrategy: 'ai_extracted', allDay: true, startDate: '2026-12-12', endDate: '2026-12-13' }, undefined, now);
+    expect(res.candidate!.ends_at).toBe('2026-12-13T23:59:00-08:00');
+  });
+
+  it('long_run, a range over two weeks is a season or an exhibition, not an event', () => {
+    const now = new Date('2026-12-01T12:00:00Z');
+    const res = gate({ ...base, title: 'Exhibit', startISO: undefined, startStrategy: 'structured', allDay: true, startDate: '2026-12-01', endDate: '2027-02-28' }, undefined, now);
+    expect(res.reason).toBe('long_run');
+  });
+
+  it('past_date, an all-day event whose last day has passed', () => {
+    const now = new Date('2026-12-20T12:00:00Z');
+    const res = gate({ ...base, title: 'Old Fair', startISO: '2026-12-12', startStrategy: 'structured' }, undefined, now);
+    expect(res.reason).toBe('past_date');
+  });
+
+  it('no_start, a date the source never stated (strategy none) is still a drop', () => {
+    const res = gate({ ...base, title: 'Trivia Night', startISO: '2026-07-04', startStrategy: 'none' });
     expect(res.reason).toBe('no_start');
   });
 

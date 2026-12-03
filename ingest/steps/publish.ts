@@ -3,15 +3,18 @@
 // The nightly job's PUBLISH step (Rebuild Wave 1, T9): land tonight's
 // candidates, then run the catalog passes that decide what the public sees.
 //
-//   landNight           the drop log, needs_review rows, tags, recurring
-//                       schedules, corroboration and reversible merges, then
-//                       each source's run row is closed.
+//   landNight           the drop log, published rows (Rebuild Wave 2: no
+//                       review queue), tags, recurring schedules,
+//                       corroboration and reversible merges, then each
+//                       source's run row is closed with its funnel counts.
 //   runNightlyUpkeep    restock and re-enrich directives, closures, the venue
 //                       upkeep from describe.ts, confidence scoring, the
 //                       auto-publish gate and the rescue pass, quality tiers,
 //                       slugs, next occurrences, the leaked-note scan, venue
 //                       hours, and archiving past events. In that order, each
 //                       isolated: one failure logs a line and the rest still run.
+//                       Rebuild Wave 2: the auto-publish gate became the
+//                       leftover pass, so no row is left in needs_review.
 //   revalidatePublicSurfaces  refresh the cached public pages.
 //
 // The confidence, gate and rescue code moved here unchanged from ingest/run.ts.
@@ -24,8 +27,9 @@ import { consumeDirectives } from '../restock';
 import { consumeEnrichDirectives } from '../enrichDirectives';
 import { retirePastEvents } from '../retire';
 import { computeDataConfidence, type SourceMeta, type ThingForConfidence } from '../confidence';
-import { classifyBand, meetsGreenChipRule, type GateInput } from '../publishGate';
-import { matchVenuesByPlaceId, refreshVenuePhotoServingUrls, prefetchDeskCandidates } from './describe';
+import { decideLeftover, decideRescue, type LeftoverInput } from '../publishGate';
+import { matchVenuesByPlaceId, matchVenuesByConfidence, refreshVenuePhotoServingUrls, prefetchDeskCandidates } from './describe';
+import { recomputeQualityScores } from './quality';
 import type { VenueFallbackEvent } from '../digest';
 import type { Candidate } from '../../packages/shared/types';
 import type { Gated } from './check';
@@ -57,17 +61,31 @@ export async function landNight(
   runs: RunRow[],
 ): Promise<LandResult> {
   const runByKey = new Map(runs.map((r) => [r.source, r]));
-  // Record each dedupe drop under its own source's run.
+  // Record each dedupe drop under its own source's run, and count it in that
+  // source's funnel (task 12) as a duplicate.
   for (const [key, ds] of dropsBySource) {
     const run = runByKey.get(key);
-    if (!run?.id) continue;
+    if (!run) continue;
+    run.duplicate = (run.duplicate ?? 0) + ds.length;
+    const reasons = (run.drop_reasons ??= {});
+    for (const d of ds) reasons[d.reason] = (reasons[d.reason] ?? 0) + 1;
+    if (!run.id) continue;
     await isolated('drop-log', () => recordDrops(sb, run.id, ds), undefined);
   }
 
   let landed = 0;
   let error: string | undefined;
   try {
-    landed = await landCandidates(sb, toLand);
+    const newIds = await landCandidates(sb, toLand);
+    landed = newIds.length;
+    // Funnel: rows written tonight are new, and every one is published.
+    const sourceById = new Map(gated.map((g) => [g.cand.id, g.sourceKey]));
+    for (const id of newIds) {
+      const run = runByKey.get(sourceById.get(id) ?? '');
+      if (!run) continue;
+      run.new_count = (run.new_count ?? 0) + 1;
+      run.published = (run.published ?? 0) + 1;
+    }
     await landTags(sb, toLand);
     await landRecurring(sb, toLand);
   } catch (err) {
@@ -117,6 +135,12 @@ export async function runNightlyUpkeep(sb: SupabaseClient, toLand: Candidate[]):
   const venueMatched = await isolated('venue-match', () => matchVenuesByPlaceId(sb), 0);
   if (venueMatched) console.log(`  venue-match          auto-attached ${venueMatched} thing(s) by exact place_id`);
 
+  // Rebuild Wave 2 (C9 venue half): attach a venue when the name and the
+  // location together clear the confidence line (lib/venuePool.ts). Each
+  // attach writes an audit_log row.
+  const venueConfident = await isolated('venue-confidence', () => matchVenuesByConfidence(sb), 0);
+  if (venueConfident) console.log(`  venue-confidence     auto-attached ${venueConfident} thing(s) by name and location`);
+
   // Card Imagery Build Spec Phase 2 §5.5, nightly compliant Google URI refresh.
   const refresh = await isolated('venue-refresh', () => refreshVenuePhotoServingUrls(sb), null);
   const venueFallbacks = refresh?.fallbacks ?? [];
@@ -135,17 +159,18 @@ export async function runNightlyUpkeep(sb: SupabaseClient, toLand: Candidate[]):
   const scored = await isolated('confidence', () => recomputeConfidenceScores(sb), null);
   if (scored != null) console.log(`  confidence           scored ${scored} thing(s)`);
 
-  // Data Arch Redesign 24 Phase 3, the auto-publish gate. MUST run after the
-  // confidence step above so it reads tonight's fresh scores. Worst case on a
-  // failure, things stay in needs_review exactly as before.
-  const gate = await isolated('publish-gate', () => applyPublishGate(sb), null);
-  if (gate) console.log(`  publish-gate         published ${gate.published} · held ${gate.held} · left in review ${gate.reviewed}`);
+  // Rebuild Wave 2 (C3): no review queue. Every row still in needs_review
+  // (older rows, or one a cockpit undo put back) publishes or is held, under
+  // ingest/publishGate.ts's rule. Runs after the confidence step so the
+  // rescue below reads tonight's scores.
+  const leftovers = await isolated('leftovers', () => resolveLeftovers(sb), null);
+  if (leftovers) console.log(`  leftovers            published ${leftovers.published} · held ${leftovers.held} · still in review ${leftovers.remaining}`);
 
-  // Data Arch Redesign 24 Phase 5, rescue held things whose rescored confidence
-  // climbed back above the hold floor. AFTER the gate, on purpose: a rescued
-  // item waits in needs_review tonight and is gate-eligible from tomorrow.
+  // Data Arch Redesign 24 Phase 5, rescue: a held row whose rescored
+  // confidence is back above the hold floor publishes again, when the same
+  // rule allows it (Rebuild Wave 2: straight to published, no queue).
   const rescued = await isolated('rescue', () => rescueHeldThings(sb), null);
-  if (rescued != null) console.log(`  rescue               ${rescued} held thing(s) upgraded back to needs_review`);
+  if (rescued != null) console.log(`  rescue               ${rescued} held thing(s) published again`);
 
   // Elevation v1 · Gate 1 · G1.1, recompute quality_tier from tonight's data,
   // AFTER publish-gate + rescue so newly-published rows are scored tonight.
@@ -157,6 +182,20 @@ export async function runNightlyUpkeep(sb: SupabaseClient, toLand: Candidate[]):
         `compact ${t.counts[2]} · hidden ${t.counts[3]} · changed ${t.changed}`,
     );
   }, undefined);
+
+  // Rebuild Wave 2 (D8): place rows that have no area yet. Landing places new
+  // rows; this catches rows written before that, or whose venue or source was
+  // learned since. Deterministic rules only (ingest/areasBackfill.ts).
+  const areas = await isolated('areas', async () => {
+    const { backfillAreas } = await import('../areasBackfill');
+    return backfillAreas(sb);
+  }, null);
+  if (areas?.written) console.log(`  areas                placed ${areas.written} row(s) · ${areas.remainingAfter} still without an area`);
+
+  // Rebuild Wave 2 (C8): the quality score that orders events inside a day.
+  // After leftovers and rescue so tonight's newly published rows are scored.
+  const quality = await isolated('quality-score', () => recomputeQualityScores(sb), null);
+  if (quality) console.log(`  quality-score        scored ${quality.scored} · changed ${quality.changed}`);
 
   // Elevation v1 · Gate 2 · G2.1, a slug and a UUID->slug redirect for every
   // newly-published thing and guide, so old links never break.
@@ -321,9 +360,9 @@ async function scoreCatalog(sb: SupabaseClient): Promise<ScoredThing[]> {
     .select(`id, title, status, happening_tier, starts_at, address, blurb, photo_url, photo_source,
       nearby_zone, activities, last_confirmed, source, source_count,
       recurring_schedules ( day_of_week, start_time )`)
-    // Data Arch Redesign 24 Phase 5, 'draft' here means ONLY applyPublishGate's
-    // held band (the only writer of things.status='draft' in the live pipeline;
-    // confirmed via grep before relying on this). Held things must keep scoring
+    // Data Arch Redesign 24 Phase 5, 'draft' here means a held row (since
+    // Rebuild Wave 2 written by resolveLeftovers; lib/pipeline.ts's legacy
+    // path also writes it). Held things must keep scoring
     // every night, not freeze at their hold-time score, or a later run filling in
     // a missing field/fresher confirmation could never rescue them (spec 24 §5).
     .in('status', ['published', 'needs_review', 'draft']);
@@ -366,18 +405,15 @@ export async function recomputeConfidenceScores(sb: SupabaseClient): Promise<num
   return updated;
 }
 
-export interface GateApplyResult { published: number; held: number; reviewed: number }
+export interface LeftoverResult { published: number; held: number; remaining: number }
 
-/** The gate's input for one things row: confidence + source trust, plus the
- *  tier/start/source the green-chip rule reads (ingest/publishGate.ts). */
-function gateInputFor(
-  r: { source?: unknown; happening_tier?: unknown; starts_at?: unknown },
-  confidence: number,
+/** The leftover rule's input for one things row. */
+function leftoverInputFor(
+  r: { source?: unknown; happening_tier?: unknown; starts_at?: unknown; data_confidence?: unknown },
   meta: SourceMeta | undefined,
-): GateInput {
+): LeftoverInput {
   return {
-    confidence,
-    sourceAuthority: meta?.authority,
+    confidence: r.data_confidence == null ? 0 : Number(r.data_confidence),
     lane: meta?.lane,
     tier: r.happening_tier == null ? undefined : Number(r.happening_tier),
     startsAt: (r.starts_at as string | null) ?? null,
@@ -385,68 +421,42 @@ function gateInputFor(
   };
 }
 
-/** Data Arch Redesign 24 Phase 3, the ONLY place the gate drives a real
- *  status write. Reads today's needs_review queue, classifies each with the
- *  same classifyBand() Phase 2 previewed, and:
- *   - auto_publish -> status='published' (skips the queue for real)
- *   - hold         -> status='draft' (not shown anywhere, not deleted, a
- *     later run with a better score, e.g. a second corroborating source or a
- *     fresher confirmation, can still rescue it; spec 24 §5)
- *   - review       -> left untouched in needs_review, same as today
- *  Every automatic transition writes an audit_log row so it's traceable back
- *  to a rule, not a founder click. The `.eq('status', 'needs_review')` guard
- *  on each write means this can only ever move a still-pending row, it never
- *  touches an already-published, already-draft, or archived thing. */
-export async function applyPublishGate(sb: SupabaseClient): Promise<GateApplyResult> {
+/** Rebuild Wave 2 (C3). Every row in needs_review publishes or is held
+ *  ('draft': not shown, not deleted). Each automatic change writes an
+ *  audit_log row naming the rule. The `.eq('status', 'needs_review')` guard
+ *  means it only ever moves a row that is still pending. `remaining` counts
+ *  rows a failed write left behind; the acceptance check wants it at 0. */
+export async function resolveLeftovers(sb: SupabaseClient): Promise<LeftoverResult> {
   const sourceByKey = await loadSourceMetaByKey(sb);
   const { data: rows, error } = await sb
     .from('things')
     .select('id, data_confidence, source, happening_tier, starts_at')
     .eq('status', 'needs_review');
-  if (error) throw new Error(`publish-gate read: ${error.message}`);
+  if (error) throw new Error(`leftovers read: ${error.message}`);
 
   const today = new Date().toISOString().slice(0, 10);
-  let published = 0, held = 0, reviewed = 0;
-
+  let published = 0, held = 0, remaining = 0;
   for (const r of rows ?? []) {
     const sourceKey = sourceKeyOf((r.source as string) ?? undefined);
-    const meta = sourceByKey.get(sourceKey);
-    const confidence = r.data_confidence == null ? 0 : Number(r.data_confidence);
-    const input = gateInputFor(r, confidence, meta);
-    const band = classifyBand(input);
-
-    if (band === 'review') { reviewed++; continue; }
-
-    const patch = band === 'auto_publish'
-      ? { status: 'published', last_confirmed: today }
-      : { status: 'draft' };
+    const input = leftoverInputFor(r, sourceByKey.get(sourceKey));
+    const decision = decideLeftover(input);
+    const patch = decision === 'publish' ? { status: 'published', last_confirmed: today } : { status: 'draft' };
     const { error: upErr } = await sb.from('things').update(patch).eq('id', r.id).eq('status', 'needs_review');
-    if (upErr) { console.log(`  [publish-gate] ${band} failed for ${r.id}: ${upErr.message}`); reviewed++; continue; }
-
+    if (upErr) { console.log(`  [leftovers] ${decision} failed for ${r.id}: ${upErr.message}`); remaining++; continue; }
     await sb.from('audit_log').insert({
       entity_type: 'thing', entity_id: r.id,
-      action: band === 'auto_publish' ? 'auto_publish' : 'auto_hold',
+      action: decision === 'publish' ? 'auto_publish' : 'auto_hold',
       actor: 'rule',
-      payload: {
-        data_confidence: confidence, source: sourceKey,
-        ...(band === 'auto_publish' ? { rule: meetsGreenChipRule(input) ? 'green_chip' : 'confidence' } : {}),
-      },
+      payload: { rule: 'wave2_leftover', data_confidence: input.confidence, source: sourceKey, lane: input.lane ?? null },
     });
-    if (band === 'auto_publish') published++; else held++;
+    if (decision === 'publish') published++; else held++;
   }
-  return { published, held, reviewed };
+  return { published, held, remaining };
 }
 
-/** Data Arch Redesign 24 Phase 5, rescue: a held thing whose RESCORED
- *  confidence has climbed back above the hold floor (a later run filled in a
- *  missing field, refreshed last_confirmed, or, once spec 26 lands, a
- *  second source corroborated it) returns to needs_review. Deliberately never
- *  jumps straight to published, even if it would now also clear the
- *  auto-publish bar, anything that was ever below the safety floor gets a
- *  human's first look at least once. Run this AFTER applyPublishGate in the
- *  same night's sequence: a rescued item sits in needs_review for the rest of
- *  tonight and only becomes auto-publish-eligible starting tomorrow's gate
- *  pass, never the same night it's rescued. */
+/** Data Arch Redesign 24 Phase 5, rescue, under the Wave 2 rule: a held row
+ *  whose rescored confidence is back at or above the hold floor, from a
+ *  trusted source, publishes. Anything else stays held. */
 export async function rescueHeldThings(sb: SupabaseClient): Promise<number> {
   const sourceByKey = await loadSourceMetaByKey(sb);
   const { data: rows, error } = await sb
@@ -455,19 +465,17 @@ export async function rescueHeldThings(sb: SupabaseClient): Promise<number> {
     .eq('status', 'draft');
   if (error) throw new Error(`rescue read: ${error.message}`);
 
+  const today = new Date().toISOString().slice(0, 10);
   let rescued = 0;
   for (const r of rows ?? []) {
     const sourceKey = sourceKeyOf((r.source as string) ?? undefined);
-    const meta = sourceByKey.get(sourceKey);
-    const confidence = r.data_confidence == null ? 0 : Number(r.data_confidence);
-    const band = classifyBand(gateInputFor(r, confidence, meta));
-    if (band === 'hold') continue; // still below floor, stays held, not deleted (spec 24 §5)
-
-    const { error: upErr } = await sb.from('things').update({ status: 'needs_review' }).eq('id', r.id).eq('status', 'draft');
+    const input = leftoverInputFor(r, sourceByKey.get(sourceKey));
+    if (decideRescue(input) !== 'publish') continue;
+    const { error: upErr } = await sb.from('things').update({ status: 'published', last_confirmed: today }).eq('id', r.id).eq('status', 'draft');
     if (upErr) { console.log(`  [rescue] failed for ${r.id}: ${upErr.message}`); continue; }
     await sb.from('audit_log').insert({
       entity_type: 'thing', entity_id: r.id, action: 'auto_rescue', actor: 'rule',
-      payload: { data_confidence: confidence, source: sourceKey },
+      payload: { rule: 'wave2_rescue', data_confidence: input.confidence, source: sourceKey },
     });
     rescued++;
   }

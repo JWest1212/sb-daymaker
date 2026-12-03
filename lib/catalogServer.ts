@@ -52,7 +52,7 @@ const SELECT =
   `id, title, blurb, blurb_long, neighborhood, is_21_plus, happening_tier, nearby_zone, price_band,
    hero_eligible, is_civic, archived_at, editorial_weight, photo_url, photo_source, photo_attribution, photo_options,
    place_id, lat, lng, venue_id,
-   starts_at, thing_tags ( tag ),
+   starts_at, all_day, ends_at, thing_tags ( tag ),
    recurring_schedules ( day_of_week, start_time, end_time, frequency, label )`;
 
 export async function loadCatalog(f: CatalogFilters = {}): Promise<CatalogResult> {
@@ -126,7 +126,7 @@ export async function loadCatalog(f: CatalogFilters = {}): Promise<CatalogResult
     photo_attribution: (t.photo_attribution as string) ?? null,
     photo_options: dropRetiredPhotoOptions((t.photo_options as CatalogRow["photo_options"]) ?? []),
     tags: ((t.thing_tags as { tag: string }[]) ?? []).map((x) => x.tag),
-    when: whenString(tier, starts_at, (t.recurring_schedules as []) ?? []),
+    when: whenString(tier, starts_at, (t.recurring_schedules as []) ?? [], { all_day: t.all_day as boolean | null, ends_at: (t.ends_at as string) ?? null }),
     pending_edit: pending.has(t.id as string),
     groupKey,
     groupLabel,

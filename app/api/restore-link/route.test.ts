@@ -50,11 +50,37 @@ describe("POST /api/restore-link rate limit (T5)", () => {
 
     const ok = answers[0];
     const limited = answers[3];
-    expect(ok).toEqual({ status: 200, body: { ok: true, token: "0123456789abcdef0123456789abcdef", sent: true } });
-    expect(limited.status).toBe(200);
-    expect(Object.keys(limited.body).sort()).toEqual(Object.keys(ok.body).sort());
-    expect(limited.body.ok).toBe(true);
-    expect(limited.body.sent).toBe(true);
-    expect(limited.body.token).toMatch(/^[0-9a-f]{32}$/);
+    expect(ok).toEqual({ status: 200, body: { ok: true, sent: true } });
+    expect(limited).toEqual(ok);
+  });
+});
+
+describe("POST /api/restore-link never hands back a link it emailed (Wave 2, task A)", () => {
+  it("when the email is sent, the answer carries no token, so the link only reaches the inbox", async () => {
+    const res = await POST(restore("someone-else@example.com", "203.0.113.50"));
+    const body = await res.json();
+    expect(body).toEqual({ ok: true, sent: true });
+    expect(sendEmail).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(sendEmail).mock.calls[0][0].to).toBe("someone-else@example.com");
+  });
+
+  it("when no email can be sent, the token comes back as the copy-the-link fallback", async () => {
+    vi.mocked(sendEmail).mockResolvedValueOnce(false);
+    const res = await POST(restore("jim@example.com", "203.0.113.51"));
+    expect(await res.json()).toEqual({ ok: true, sent: false, token: "0123456789abcdef0123456789abcdef" });
+  });
+
+  it("over the limit with email off, the answer still looks like a real fallback", async () => {
+    vi.stubEnv("RESEND_API_KEY", "");
+    vi.mocked(sendEmail).mockResolvedValue(false);
+    const answers = [];
+    for (let i = 0; i < 4; i++) {
+      const res = await POST(restore("jim@example.com", `198.51.100.${i}`));
+      answers.push(await res.json());
+    }
+    vi.mocked(sendEmail).mockResolvedValue(true);
+    expect(Object.keys(answers[3]).sort()).toEqual(Object.keys(answers[0]).sort());
+    expect(answers[3].sent).toBe(false);
+    expect(answers[3].token).toMatch(/^[0-9a-f]{32}$/);
   });
 });

@@ -26,8 +26,10 @@ begin
 end;
 $$;
 
--- Create/refresh a magic-link save-restore record (kind='save_restore').
--- Keyed by the user's OWN email; token stays stable, payload overwrites.
+-- Create a magic-link save-restore record (kind='save_restore').
+-- Rebuild Wave 2, task A: every call inserts a NEW snapshot under a new token
+-- and never updates an earlier one, so a request naming someone else's
+-- address can neither overwrite their list nor get their token back.
 create or replace function create_save_restore(p_email citext, p_payload jsonb)
 returns text
 language plpgsql
@@ -40,19 +42,9 @@ begin
   if p_email is null or length(trim(p_email::text)) = 0 then
     raise exception 'email required';
   end if;
-  select token into v_token
-    from shared_states
-    where kind = 'save_restore' and email = p_email
-    limit 1;
-  if v_token is null then
-    v_token := replace(gen_random_uuid()::text, '-', '');
-    insert into shared_states (token, kind, payload, email)
-    values (v_token, 'save_restore', coalesce(p_payload, '{}'::jsonb), p_email);
-  else
-    update shared_states
-      set payload = coalesce(p_payload, '{}'::jsonb), last_accessed_at = now()
-      where token = v_token;
-  end if;
+  v_token := replace(gen_random_uuid()::text, '-', '');
+  insert into shared_states (token, kind, payload, email)
+  values (v_token, 'save_restore', coalesce(p_payload, '{}'::jsonb), p_email);
   return v_token;
 end;
 $$;

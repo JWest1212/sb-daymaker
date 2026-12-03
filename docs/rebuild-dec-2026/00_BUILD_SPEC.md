@@ -1,6 +1,8 @@
 # SB Daymaker Rebuild: Build Spec for Claude Code
 
-Version 1.1 · December 2, 2026 (updated after Wave 0) · Owner: Jim · Repo path for this file: `docs/rebuild-dec-2026/00_BUILD_SPEC.md`
+Version 1.2 · December 2, 2026 (updated after Wave 1) · Owner: Jim · Repo path for this file: `docs/rebuild-dec-2026/00_BUILD_SPEC.md`
+
+**What changed in 1.2:** Wave 1 is merged and live (Gate A results are recorded at the start of Wave 2). Wave 2 gains two tasks from the Wave 1 report: close the restore-link hole and decide `CRON_SECRET`.
 
 **What changed in 1.1:** Wave 0 is done (section 6, Wave 0, records what was found). The scheduler fix (T1), error tracking (T2) and the leaked-password setting (R15) now use methods that need no keys, tokens or accounts from Jim; section 3 items 13 to 16 explain why. Wave 1 gains a weekly backup. The Resend webhook is already repaired. Search Console needs one DNS record, moved to Wave 6.
 
@@ -247,6 +249,13 @@ Done by Claude in Jim's browser, with Jim signing in:
 **Scope:** D1, D2, D3, D4, D5, D7, D8, C3, C8, C9, T9 (finish), R06.
 
 **Tasks**
+
+0. **Bring this spec up to date.** If `~/Downloads/SBDaymaker_Rebuild_Build_Spec.md` says Version 1.2 or later, copy it over `docs/rebuild-dec-2026/00_BUILD_SPEC.md` and commit it first.
+
+**Gate A results (December 2, done by Claude in Jim's browser):** the Wave 1 SQL and the September cleanup ran in Supabase (3 new tables, 36 sources active, 7 retired, the `backups` bucket made, 1 flag and 31 share links deleted). PR #25 was merged and deployed (production `44dc191`). The Monday note test email was delivered. Nightly run #134 succeeded in 11m 36s with the keepalive step green: 90 events published, 76 in the next 7 days, 176 upcoming, and `sbd-backup-2026-12-02.json.gz` written. GitHub has no `CRON_SECRET` secret. The branch rule requiring "tests, types, lint" on `main` was waiting for Jim's GitHub Mobile confirmation. Jim enrolls two-factor himself.
+
+- **A. Close the restore-link hole (found in Wave 1).** The restore-link form lets anyone overwrite another address's saved list and receive that address's restore link. Fix it so a restore link is only ever sent to the address that owns the list and nothing is overwritten without that address confirming.
+- **B. `CRON_SECRET` for the nightly page refresh.** It is missing from GitHub, so the end-of-run refresh is skipped and pages refresh within 5 minutes instead. If Vercel shows the value as readable, give Jim three exact steps to copy it into GitHub, Settings, Secrets and variables, Actions. If not, leave it: the 5-minute refresh is acceptable. Do not create or rotate the secret yourself.
 
 1. **No queue (C3, D3).** The publish path becomes: gate, de-duplicate, describe, verify, publish or drop. Verification in code: the date and the time string read by AI must literally appear in the fetched page text. A fail goes to one second AI check that answers three questions (is the date real, is the venue real, is this a duplicate). Pass publishes. Anything else is dropped with a reason and counted. Nothing waits for a person. The green-chip rule from November becomes this single path.
 2. **Date-only events (D2).** Accept a stated date with no clock time. Store it as all-day or as a range. Cards and pages say "All day" or "Sat to Sun". The rule against guessing a time stays.

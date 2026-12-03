@@ -15,6 +15,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { assessSourceNights, medianCount, HISTORY_DAYS, type RunHistoryRow } from '../sourceHealth';
 import { toThingRow, type RunRow } from '../land';
 import { sendDigest, type VenueFallbackEvent } from '../digest';
+import { loadD8Week, recordNightlyMetrics, d8Lines, type D8Week } from '../funnel';
 import type { ResolveStats } from '../images';
 import type { Candidate } from '../../packages/shared/types';
 
@@ -97,7 +98,7 @@ export function printSummary(s: {
   console.log(
     `\n[ingest] ${s.totalFetched} fetched · ${s.kept} kept · ` +
       `${s.gateDropped} gate-dropped · ${s.dedupeDropped} dedupe-dropped` +
-      (s.landed != null ? ` · ${s.landed} newly landed (needs_review)` : ''),
+      (s.landed != null ? ` · ${s.landed} newly published` : ''),
   );
 }
 
@@ -119,12 +120,24 @@ export interface NightlyReport {
   venueFallbacks: VenueFallbackEvent[];
   silentSources: SilentSource[];
   backup?: string;
+  /** Rebuild Wave 2 (D7): side-by-side reader lines. */
+  shadowLines?: string[];
 }
 
-/** The nightly email. Never sinks the run. */
+/** The nightly email. Never sinks the run. Rebuild Wave 2: first reads the
+ *  coming week against the D8 targets and keeps tonight's numbers for the
+ *  seven-night report. */
 export async function sendNightlyReport(sb: SupabaseClient, r: NightlyReport): Promise<void> {
+  let d8: D8Week | null = null;
   try {
-    await sendDigest(sb, r);
+    d8 = await loadD8Week(sb);
+    for (const l of d8Lines(d8)) console.log(`  d8                   ${l}`);
+    await recordNightlyMetrics(sb, d8, r.runs);
+  } catch (err) {
+    console.log(`  d8                   failed: ${err instanceof Error ? err.message : String(err)}`);
+  }
+  try {
+    await sendDigest(sb, { ...r, d8 });
   } catch (err) {
     console.log(`  digest               failed: ${err instanceof Error ? err.message : String(err)}`);
   }
