@@ -185,7 +185,7 @@ One short entry per wave (spec section 1, rule 9).
 
 - Every card picture is replaced with the S06 Mission fresco set Jim chose: 182 paintings, a day and a night version of each of the 91 subjects, under the same names in `public/art`, so `lib/art/pick.ts` and the manifest's subjects are unchanged. Each painting carries a Santa Barbara element, and night is a warm, light dusk, never navy.
 - 15 are Jim's own paintings from Gemini chat and 167 came from the Gemini API ($28.14). Every one went through an automatic check and Claude's own look; 38 were remade and 21 cropped. The full record is on the branch `claude/sb-daymaker-logo-brief-j0pyf8` (`docs/rebuild-dec-2026/s06-full-set/`).
-- The email's JPEG copies of each picture now live in `edition-media/art/s06/`, so the Thursday email converts the new art instead of reusing the old copies. The old copies stay for emails already sent.
+- The email's JPEG copies of each picture now live in `edition-media/art/s06/`, so the Thursday email converts the new art instead of reusing the old copies. The 4 old copies in `edition-media/art/` were never used by a sent email and are deleted in Wave 4 (section 6.4, step 4). (Corrected in Wave 4: this line used to say the old copies stay for emails already sent.)
 - The new paintings are more detailed, so the files are larger: about 12 KB per card picture (was 7) and 95 KB per large one (was 38).
 
 ## Colors and banner · Soft terracotta and the brand banner (December 2026)

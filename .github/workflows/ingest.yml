@@ -25,6 +25,7 @@ run-name: >-
   || (inputs.directive_id != '' && 'Run now · cockpit')
   || (inputs.edition != '' && format('Edition {0} · by hand', inputs.edition))
   || (inputs.publish_gate_now && 'Publish leftovers · by hand')
+  || (inputs.stored_photos != '' && format('Stored photos {0} · by hand', inputs.stored_photos))
   || 'Nightly · by hand' }}
 
 on:
@@ -54,6 +55,12 @@ on:
       # timer run is skipped by the guard when the same kind already ran.
       timer:
         description: 'Set by the Vercel timer only (nightly or edition). Leave empty for a run by hand.'
+        type: string
+        default: ''
+      # Rebuild Wave 4 (section 6.4, step 4). One-off: delete the stored photo
+      # files through the Storage API (ingest/storedPhotos.ts).
+      stored_photos:
+        description: 'One-off, Wave 4: dry-run counts the stored photo files, delete removes them. Skips the nightly ingest.'
         type: string
         default: ''
       directive_id:
@@ -149,8 +156,15 @@ jobs:
           SUPABASE_SERVICE_ROLE: ${{ secrets.SUPABASE_SERVICE_ROLE }}
           NEXT_PUBLIC_SITE_URL: ${{ secrets.NEXT_PUBLIC_SITE_URL }}
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
+      - name: Delete the stored photo files
+        if: inputs.stored_photos != '' && inputs.stored_photos != null
+        run: npx tsx ingest/run.ts
+        env:
+          STORED_PHOTOS: ${{ inputs.stored_photos }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE: ${{ secrets.SUPABASE_SERVICE_ROLE }}
       - name: Nightly ingest
-        if: github.event.schedule != '43 19 * * 3' && inputs.publish_gate_now != true && inputs.edition == '' && inputs.timer != 'edition'
+        if: github.event.schedule != '43 19 * * 3' && inputs.publish_gate_now != true && inputs.edition == '' && inputs.timer != 'edition' && (inputs.stored_photos == '' || inputs.stored_photos == null)
         run: npx tsx ingest/run.ts
         env:
           ENRICH_BACKFILL: ${{ inputs.enrich_backfill == true && '1' || '' }}

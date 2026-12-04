@@ -8,8 +8,8 @@
 // next edition that uses the same picture finds it there.
 //
 // The folder is named for the art set. When the set is replaced (S06 in
-// December 2026 replaced the first set, whose copies stay in art/ for emails
-// already sent), a new folder makes every picture convert again from the new
+// December 2026 replaced the first set, whose 4 unused copies in art/ were
+// deleted in Wave 4, section 6.4), a new folder makes every picture convert again from the new
 // art instead of reusing an old copy cached for a year.
 //
 // This replaces the old step that copied Google and other outside photos into

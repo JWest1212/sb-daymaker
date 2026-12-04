@@ -93,6 +93,8 @@ describe('modes: pickMode', () => {
     ]) {
       expect(typeof pickMode({ [flag]: '1' }), flag).toBe('function');
     }
+    expect(typeof pickMode({ STORED_PHOTOS: 'dry-run' })).toBe('function');
+    expect(pickMode({ STORED_PHOTOS: '1' })).toBeNull();
   });
 
   it('ignores the deleted one-off modes, so the nightly job runs instead', () => {

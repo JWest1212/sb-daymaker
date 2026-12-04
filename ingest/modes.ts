@@ -11,6 +11,7 @@
 //   RETIRE_DRYRUN=1 / RETIRE_APPLY=1     archive finished events
 //   AREAS_DRYRUN=1 / AREAS_BACKFILL=1    give area-less rows an area
 //   TITLES_DRYRUN=1 / TITLES_BACKFILL=1  clean titles of rows already landed
+//   STORED_PHOTOS=dry-run|delete       delete the stored photo files (Wave 4, 6.4)
 //
 // The backfill bodies moved here unchanged from ingest/run.ts. Rebuild Wave 4
 // (section 6.4) removed the image backfills: every picture is S06 art now.
@@ -20,6 +21,7 @@ import { enrich } from './enrich';
 import { landTags } from './land';
 import { retirePastEvents, formatRetireReport } from './retire';
 import { resolveLeftovers, revalidatePublicSurfaces } from './steps/publish';
+import { deleteStoredPhotos, storedPhotosMode } from './storedPhotos';
 import type { Candidate, Tod } from '../packages/shared/types';
 
 type Mode = () => Promise<void>;
@@ -36,6 +38,8 @@ export function pickMode(env: Record<string, string | undefined>): Mode | null {
   if (on('AREAS_BACKFILL')) return () => areasOnce(false);
   if (on('TITLES_DRYRUN')) return () => titlesOnce(true);
   if (on('TITLES_BACKFILL')) return () => titlesOnce(false);
+  const photos = storedPhotosMode(env.STORED_PHOTOS);
+  if (photos) return async () => { await deleteStoredPhotos(getDb(), photos); };
   return null;
 }
 
