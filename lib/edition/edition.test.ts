@@ -5,7 +5,7 @@ import { sbWallToMs } from "@/lib/home/regular";
 import { draftTargetFor, isThursday, nextEditionDate, scheduledSendPassed, sendAtFor } from "./window";
 import { buildWeekend, windowDaysFor } from "./weekend";
 import { buildShortlist, exclusionOf } from "./shortlist";
-import { byScore, chooseFour, validateChoice, type EditorClient } from "./editor";
+import { byScore, chooseFour, resolveId, validateChoice, type EditorClient } from "./editor";
 import { countLineFor, daysFor, futureOnly, oneSentence, preheaderFor, subjectFor, MIN_EVENTS } from "./content";
 import { checkLines, judge, linkWorks } from "./checks";
 import { assembleEdition, editionDateForWeekendOf, type AssembleInput } from "./build";
@@ -180,6 +180,17 @@ describe("the editor (E3)", () => {
     expect(validateChoice({ lead: "z", others: ["a", "c", "d"] }, ids)).toBeNull();
     expect(validateChoice({ lead: "b", others: ["a", "a", "d"] }, ids)).toBeNull();
     expect(validateChoice({ lead: "b", others: ["a", "c"] }, ids)).toBeNull();
+  });
+  it("matches harmless wrapping, list numbers and an extra or repeated id to the list", () => {
+    const long = ["3f2a9c1e-0000-4000-8000-000000000001", "7b1d2e3f-0000-4000-8000-000000000002", "c", "d", "e"];
+    expect(resolveId("id 3F2A9C1E-0000-4000-8000-000000000001", long)).toBe(long[0]);
+    expect(resolveId("#7b1d2e3f", long)).toBe(long[1]);
+    expect(resolveId(3, long)).toBe("c");
+    expect(resolveId("4", long)).toBe("d");
+    expect(resolveId("9", long)).toBeNull();
+    expect(resolveId("zzz", long)).toBeNull();
+    expect(validateChoice({ lead: "b", others: ["b", "a", "c", "d", "e"] }, ids)).toEqual({ leadId: "b", otherIds: ["a", "c", "d"] });
+    expect(validateChoice({ lead: 2, others: [1, "id c", "z", "d"] }, ids)).toEqual({ leadId: "b", otherIds: ["a", "c", "d"] });
   });
   const entries = ids.map((id) => ({ id, title: id, when: "Sat", venue: null, area: null, price: null, about: null }));
   const client = (fn: () => Promise<unknown>): EditorClient => ({ beta: { messages: { create: fn as never } } });

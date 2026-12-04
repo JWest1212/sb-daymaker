@@ -78,20 +78,48 @@ export function buildEditorMessage(entries: EditorEntry[]): string {
     .join("\n");
 }
 
-/** Four ids from the list, lead first, or null when the answer will not do. */
+/** One id from the answer, matched to the list: the id itself, with harmless
+ *  wrapping taken off ("id ...", "#", quotes, case), a unique start of one of
+ *  at least 8 characters, or the item's number in the list (the list the
+ *  editor reads is numbered). Anything else is not on the list. */
+export function resolveId(v: unknown, ids: string[]): string | null {
+  if (typeof v === "number") return Number.isInteger(v) ? (ids[v - 1] ?? null) : null;
+  if (typeof v !== "string") return null;
+  const s = v.trim().replace(/^["']+|["']+$/g, "").replace(/^(id|#)\s*/i, "").trim().toLowerCase();
+  if (!s) return null;
+  if (/^\d{1,3}$/.test(s)) return ids[Number(s) - 1] ?? null;
+  const exact = ids.find((id) => id.toLowerCase() === s);
+  if (exact) return exact;
+  if (s.length >= 8) {
+    const starts = ids.filter((id) => id.toLowerCase().startsWith(s));
+    if (starts.length === 1) return starts[0];
+  }
+  return null;
+}
+
+/** Four ids from the list, lead first, or null when the answer will not do.
+ *  The lead must be on the list; of the others, the first three that are on
+ *  it, other than the lead and not repeated, are kept. */
 export function validateChoice(raw: unknown, ids: string[]): { leadId: string; otherIds: string[] } | null {
   if (!raw || typeof raw !== "object") return null;
   const { lead, others } = raw as { lead?: unknown; others?: unknown };
-  if (typeof lead !== "string" || !Array.isArray(others)) return null;
-  const known = new Set(ids);
-  if (!known.has(lead)) return null;
+  if (!Array.isArray(others)) return null;
+  const leadId = resolveId(lead, ids);
+  if (!leadId) return null;
   const rest: string[] = [];
   for (const o of others) {
-    if (typeof o !== "string" || !known.has(o) || o === lead || rest.includes(o)) return null;
-    rest.push(o);
+    const id = resolveId(o, ids);
+    if (id && id !== leadId && !rest.includes(id)) rest.push(id);
+    if (rest.length === 3) break;
   }
   if (rest.length !== 3) return null;
-  return { leadId: lead, otherIds: rest };
+  return { leadId, otherIds: rest };
+}
+
+/** What the editor answered, cut short, for the worker's log when it will not
+ *  do. It holds ids only (the answer is held to them), never an address. */
+function logAnswer(why: string, text: string): void {
+  console.warn(`[editor] ${why}; the answer was: ${text.replace(/\s+/g, " ").slice(0, 600)}`);
 }
 
 /** The top four by score, in shortlist order. */
@@ -123,13 +151,18 @@ export async function chooseFour(entries: EditorEntry[], client: EditorClient | 
     try {
       parsed = JSON.parse(text.text);
     } catch {
+      logAnswer("not JSON", text.text);
       return byScore(ids, "editor answer was not JSON");
     }
     const choice = validateChoice(parsed, ids);
-    if (!choice) return byScore(ids, "editor answer was not four ids from the list");
+    if (!choice) {
+      logAnswer(`not four ids from the list (model ${res.model}, stop ${res.stop_reason})`, text.text);
+      return byScore(ids, "editor answer was not four ids from the list");
+    }
     return { ...choice, source: "editor" };
   } catch (err) {
     const why = err instanceof Anthropic.APIError ? `editor call failed (${err.status ?? "no status"})` : "editor call failed";
+    console.warn(`[editor] ${why}: ${err instanceof Error ? err.message.slice(0, 300) : String(err).slice(0, 300)}`);
     return byScore(ids, why);
   }
 }
