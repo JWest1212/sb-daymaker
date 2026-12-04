@@ -1,10 +1,48 @@
 # SB Daymaker Rebuild: Build Spec for Claude Code
 
-Version 1.2 · December 2, 2026 (updated after Wave 1) · Owner: Jim · Repo path for this file: `docs/rebuild-dec-2026/00_BUILD_SPEC.md`
+Version 1.5 · December 4, 2026 (Jim's answers before Wave 4) · Owner: Jim · Repo path for this file: `docs/rebuild-dec-2026/00_BUILD_SPEC.md`
+
+**What changed in 1.5:** Jim answered every open question before Wave 4 (section 3, item 25). The site shows generated art only: no photo uploads by anyone, so the owned-photo feature (V16) is dropped. The painted banner and pin are the final logo. Search Console is done. Claude Code may add sources to reach the outside-Downtown target without asking. The 4 unused email pictures are deleted in Wave 4.
+
+**What changed in 1.4:** Jim decided on December 4 that the site uses no Google images at all. Every event and every place shows S06 art; the only photographs allowed are ones Jim owns. Section 3, item 24 records the decision. Section 6.4 is now the removal plan, the live photo route is no longer built, and Google photos drop out of the cost table.
+
+**What changed in 1.3:** Section 0 records where everything stands on December 4. Waves 2, 3 (to Gate C), 5 (to Gate D) and 6 are live, and so are four brand changes made outside the waves: the S06 Mission fresco art, the Soft terracotta colors, Jim's painted banner and the painted pin app icon. Section 3 items 17 to 23 record the decisions those replaced. The nightly schedule is not reliable (item 17), so the next session (Wave 4, task R1) restores the original T1 method. Waves 4, 7, 8 and 9 gain the follow-ups found since December 2.
 
 **What changed in 1.2:** Wave 1 is merged and live (Gate A results are recorded at the start of Wave 2). Wave 2 gains two tasks from the Wave 1 report: close the restore-link hole and decide `CRON_SECRET`.
 
 **What changed in 1.1:** Wave 0 is done (section 6, Wave 0, records what was found). The scheduler fix (T1), error tracking (T2) and the leaked-password setting (R15) now use methods that need no keys, tokens or accounts from Jim; section 3 items 13 to 16 explain why. Wave 1 gains a weekly backup. The Resend webhook is already repaired. Search Console needs one DNS record, moved to Wave 6.
+
+## 0. Where things stand (December 4, 2026)
+
+**Live on www.sbdaymaker.com**
+
+| Work | Pull requests | State |
+|---|---|---|
+| Wave 0 · Owner setup | none | Done December 2 |
+| Wave 1 · Restore and trust | #25 | Done; Gate A passed December 2 |
+| Wave 2 · Funnel | #26, #27 | Done. 8 hand-built readers are still running side by side with their AI copies until each clears 3 nights at 90% |
+| Wave 3 · Look and experience | #28 | Done to Gate C. The guide pages are the one public surface not yet restyled (moved to Wave 8) |
+| Wave 4 · Images | art in #27, then #32 | Art done (S06 set, 182 paintings). The rest of Wave 4 is open |
+| Wave 5 · Digest | #29 | Built and live to Gate D. Sending is off (`app_settings.edition_sending` is false), so nothing reaches subscribers yet |
+| Wave 6 · Search pages | #30 | Done, including Search Console (Jim, December 4) |
+| Brand: S06 art, Soft terracotta, painted banner, painted pin icon | #32 to #35 | Done December 4. Details in `docs/rebuild-dec-2026/CHANGELOG.md` and Jim's production log of December 4 |
+| Waves 7, 8, 9 | none | Not started |
+
+**Live numbers (December 4)**
+- 168 events in the next 7 days. The coming week against D8: 175 events (target 150 to 250, met), library and city 12.6% (under 25%, met), outside Downtown 25.7% (target 30%, **missed**). 85 of the week's events have no area, which pulls the outside-Downtown share down.
+- Nightly funnel: 2,071 listings fetched, 226 published. The largest drops are "no start time" (710), "no address" (419) and past dates (214).
+- Sources: 95 active, 8 running side by side, 8 retired. Subscribers: 3 confirmed.
+- **Pictures today:** published events almost all show art (403 have no stored photo; 5 still carry one). Published places do not: 50 show a stored Google photo and 17 a Wikimedia photo. Storage holds 126 copied Google photos under `edition-media/things-1200`; the database holds 470 venue photo rows and 1,285 image cache rows. Wave 4, section 6.4 removes all of it.
+- **Nightly runs since the rebuild:** GitHub's schedule fired once (run #138, December 4, about 8½ hours late); the December 3 run never started. Every other run was started by hand. See section 3, item 17.
+
+**Waiting on Jim**
+1. Gate D: approve the first new Thursday edition (Wave 5). The Wednesday draft sends Jim a preview with its check results; Jim replies "approve Gate D" and Claude turns sending on.
+2. Set `RESEND_WEBHOOK_SECRET` in Vercel (Production) to the signing secret shown on the Resend webhook page, so opens and clicks are counted. Production has none, so every webhook call is refused. Jim has not done it yet and wants the steps (Wave 4, R3).
+3. Create one GitHub token for the nightly job (Wave 4, task R1). About three minutes, steps given in that task.
+4. Read once and reply OK to the statements that delete stored Google pictures (Wave 4, section 6.4, step 4).
+5. Nothing else. Search Console is done, and the logo, picture and source questions are answered (section 3, item 25).
+
+---
 
 This is the single build spec that comes out of the December 2026 assessment and its three decision boards (Platform, Look and feel, Digest/Planner/Guides/Cockpit). Every decision below was made by Jim. Where his answers collided, section 3 records how the collision was resolved.
 
@@ -53,9 +91,9 @@ This is the single build spec that comes out of the December 2026 assessment and
 | D6 | One alert email only when something is off, plus a red, amber or green health status in the cockpit. |
 | D7 | Move the hand-built source readers to the AI reader now. See section 3, item 4, for the safety rule. |
 | D8 | Funnel target: 150 to 250 distinct events a week, at least 30% outside Downtown, library and city programs under 25% of the feed. |
-| I3 | 40 art subjects plus 8 area fallbacks. Busy subjects get 3 to 6 variants. Subject list is in Appendix A. |
+| I3 | 40 art subjects plus 8 area fallbacks. Busy subjects get 3 to 6 variants. Subject list is in Appendix A. **As built: 91 variants across 51 subjects and areas (section 3, item 19).** |
 | I4 | Art is lit by start time. With generated art this means a day version and a night version of each image. |
-| I5 | Google photos stop for events. For places they are loaded live from Google on the place's own page only, never stored, with a $15 monthly cap. See 6.4. |
+| I5 | Google photos stop for events. For places they are loaded live from Google on the place's own page only, never stored, with a $15 monthly cap. See 6.4. **Superseded December 4: no Google images anywhere (section 3, item 24).** |
 | T1 | Vercel starts the nightly job and GitHub runs it. Remove GitHub's own schedule. |
 | T2 | Error tracking plus an uptime check, both on free tiers. |
 | T3 | Measure return visits with an anonymous counter on the device: visit number and days since last visit, sent with analytics events. No cookies, nothing identifying. |
@@ -74,22 +112,22 @@ Owner checks K1 to K5 were not answered. They are Owner actions in Wave 0.
 
 | ID | Decision |
 |---|---|
-| V1 | Direction: **Pacific light**. Ground `#F4F7FA`, ink `#0E2238`, muted `#5B6B7C`, rule `#E1E7EE`, accent `#0B6BCB`, warm (anything live) `#F2A33A`, card surface white. |
+| V1 | Direction: **Pacific light**. Ground `#F4F7FA`, ink `#0E2238`, muted `#5B6B7C`, rule `#E1E7EE`, accent `#0B6BCB`, warm (anything live) `#F2A33A`, card surface white. **Superseded December 4: Soft terracotta (section 3, item 18).** |
 | V2 | Typeface: **Figtree** throughout (400, 500, 600, 700, 800). The serif and the coding typeface are retired on every public surface. |
 | V3 | Card shape: **picture on the side, every card**. Square picture about 100px, then when, title, venue. No large top-picture cards in lists. |
-| V4 | Card pictures: **an illustrated set in one locked style**, generated from one fixed style instruction, no visible watermark, reviewed by Jim before use. A six-sample test comes first (Gate B). |
+| V4 | Card pictures: **an illustrated set in one locked style**, generated from one fixed style instruction, no visible watermark, reviewed by Jim before use. A six-sample test comes first (Gate B). **Superseded: S06 Mission fresco (section 3, item 19).** |
 | V5 | Cards are white with soft depth on the tinted ground. No outline. Shadow: `0 1px 2px rgba(14,34,56,.06), 0 8px 22px rgba(14,34,56,.08)`. |
 | V6 | Corner rounding: 18px on cards and pictures, 12px on buttons and chips. One radius system. Fully round pills only for the live tag. |
 | V7 | Breadth is shown as numbers on the time tabs: **Today · This weekend · This month**, each with its live count. "This month" means the next 30 days. |
 | V8 | "Happening now" is a group at the top with a live marker. Each event in it shows a live tag and when it ends. The group disappears when nothing is on. It uses the same side-picture cards. |
 | V9 | Voice: plain, specific and numeric in the product; local voice in guides and the email. Use "happening", not "on": **"Tonight · 14 things happening"**. |
-| V10 | Mark: an arch with the sun in it, beside a sans "Daymaker" wordmark. App icon is the arch on ink. One mark on every page, including where Plan used its own logo. |
+| V10 | Mark: an arch with the sun in it, beside a sans "Daymaker" wordmark. App icon is the arch on ink. One mark on every page, including where Plan used its own logo. **Superseded December 4: painted banner and painted pin (section 3, item 20).** |
 | V11 | Local signature: **color and light only**. No arched pictures, no tile strip, no skyline band. The arch lives in the mark alone. |
-| V12 | Top of screen: compact brand bar (mark, wordmark, search) then the three counted tabs. No hero. |
+| V12 | Top of screen: compact brand bar (mark, wordmark, search) then the three counted tabs. No hero. **Superseded December 4: the painted banner (section 3, item 21).** |
 | V13 | Bottom navigation: light bar, fine line above, accent marks the active tab. |
 | V14 | Category is carried by the picture, with one accent color. No colored category pills. |
 | V15 | Motion: small purposeful touches only (press feedback, sheet slide, heart fill, slow live dot). Everything stops under reduced-motion. |
-| V16 | Real photographs: natural color, one crop shape, photographer credited in small type. |
+| V16 | Real photographs: natural color, one crop shape, photographer credited in small type. **Dropped December 4: no photographs at all, generated art only (section 3, item 25).** |
 | V17 | The hand-drawn guide maps stay hand-drawn and are recolored to the new ink and accent. |
 | V18 | The new look applies to everything public in one pass: site, email, share pages, link preview cards, app icon, error and offline screens. |
 | V19 | Claude Code draws the mark, wordmark, icons and any code-drawn art from this spec. Jim approves samples. |
@@ -148,29 +186,47 @@ Owner checks K1 to K5 were not answered. They are Owner actions in Wave 0.
 8. **R09 says restart the email. E3 and E4 say it must choose and check itself first.** The old digest is not restarted. Sending stays off until the rebuilt digest passes Gate D in Wave 5. Restarting the old one would resume sending library programs as the lead.
 9. **X7 hides "Been" and G8 removes the passport.** This retires the older principle that been-marking is the keystone of a memory loop. Remove the principle from the canon.
 10. **C6 keeps "pin the lead for a day" though the home page no longer has a hero.** A pin now means: that event sits first in its day's list on the site and is the email lead if it falls in the edition window.
-11. **C6 keeps "choose pictures by hand".** For an event: pick a different art subject or variant. For a place: upload a photo Jim owns, which replaces the live Google photo for that place.
-12. **I5 and Jim's note on Google photos.** Resolved in 6.4: live loads on place pages only, nothing stored, capped.
+11. **C6 keeps "choose pictures by hand".** For an event or a place: pick a different art subject or variant. Nothing else; no photo uploads (item 25).
+12. **I5 and Jim's note on Google photos.** Superseded by item 24: no Google photos at all.
 13. **T1 chose "Vercel starts it, GitHub runs it".** That needs a GitHub access token stored in Vercel, which Jim would have to create and paste, and Vercel has no such token today. Wave 0 also showed the GitHub schedule is not currently disabled. To keep Jim's steps at zero, the intent of T1 (a nightly job that cannot silently lapse and is ready by morning) is met another way: keep GitHub's schedule, move it earlier, add a keepalive inside the workflow that uses GitHub's built-in token, and rely on the Wave 1 alarm as the backstop. If Jim later wants the original method, it is one token and a small change.
 14. **T2 chose error tracking plus an uptime check on free tiers.** A third-party error tracker needs an account and a key pasted into Vercel. Errors are instead captured inside the app and emailed through Resend, which is already set up. The external uptime check stays optional (Wave 1, task 12) because it is the only way to hear about the whole site being down, and it needs only a two-minute sign-up with no key.
 15. **R15 included leaked-password protection.** Supabase refused it because the organization is on the Free plan, not Pro as older project notes say. With public sign-ups off and one admin account, the setting is dropped unless the plan is upgraded.
 16. **Supabase Free plan.** The project has no paid-plan backups. Wave 1 adds a weekly export of the main tables to a private storage bucket (subscribers excluded from any file outside the database). Upgrading to Pro stays Jim's choice and is not required by this spec.
+17. **The nightly schedule (T1, revisited December 4).** Item 13 kept GitHub's own schedule with a keepalive to spare Jim a token. In practice GitHub's scheduler has fired once since the rebuild, about 8½ hours late, and skipped December 3 entirely; the keepalive stops the 60-day shutoff but cannot make GitHub run on time. The original T1 is restored: Vercel cron starts the job through GitHub's `workflow_dispatch` at 07:17 UTC, using a fine-grained GitHub token stored in Vercel as `GITHUB_DISPATCH_TOKEN`. GitHub's schedule stays as a backup that exits at once if a run already started in the last 12 hours. Jim creates the token once (Wave 4, task R1); it is the only way to get a run that starts on time.
+18. **V1 Pacific light became Soft terracotta (3D), December 4.** Chosen from a mockup of the live site against every round 1 palette, as the closest fit to the colors in the S06 paintings. `app/sbdaymaker_tokens.css` is the source of truth. Two roof red tokens were added: `--roof` for fills only and `--roof-text` for event times. Every text color clears 4.5:1. Colors written out by hand for mail apps and link previews live in `app/layout.tsx`, `app/manifest.ts`, `lib/edition/render.ts`, `lib/email/transactional.ts`, `lib/alerts.ts`, `ingest/digest.ts` and `lib/seo/ogCard.tsx`; any future palette change updates all of them.
+19. **V4 and Appendix B became the S06 Mission fresco set.** Jim reviewed 16 styles and chose S06: warm plaster texture, soft painted light, a Santa Barbara element in every picture, no symmetrical compositions, no cartoon look, and night as a warm light dusk, never navy (this replaces I4's "deep navy sky"). 182 paintings: day and night for each of 91 variants across 51 subjects and areas (I3's "40 plus 8" as built). 15 were painted by Jim in Gemini chat and 167 made through the Gemini API. The files kept the earlier names, so `lib/art/pick.ts` is unchanged.
+20. **V10 arch mark became Jim's painted marks, December 4.** The painted waterfront banner is the header on every page and the painted roof red pin with a "D" is the Home Screen and browser tab icon. The arch `Mark` component remains in code and `Wordmark` is unused. Jim confirmed on December 4 that the painted marks are the final logo (item 25).
+21. **V12 compact brand bar became the painted banner.** Shown whole at the full column width (99 px tall on a 390 px phone), it is the link home, carries search as a round button over the water, and scrolls away with the page so the filter bar and day headings pin to the top.
+22. **Art spend went past the estimate.** The spec estimated $20 to $60 one time. Actual: about $32 for the first set (Wave 2, now replaced), $22.92 for the style and color rounds, and $28.14 for the S06 set: about $83 in all. No further art spending is planned.
+23. **Gate D is a switch, not a deadline.** Wave 5 put the send behind `app_settings.edition_sending`. Until Jim approves, each Wednesday draft is held and only Jim gets the preview. Turning it on is one database update Claude can make once Jim says so.
+24. **No Google images, December 4 (replaces I5 and the live photo plan in 6.4).** The site shows generated S06 art for every event and every place, chosen by `lib/art/pick.ts` (places already map by category to subjects such as dinner, cocktails, wine, museum and makers market, with the area painting as fallback). There are no photographs on the site at all: not Google's, not any other service's, and no uploads (item 25). No Google photo is fetched, shown, copied or stored, and the `/api/place-photo` route is not built. The same rule covers the other photo services the old waterfall used (Wikimedia, Pexels and similar): they go too, so every picture on the site is S06 art. **Not in scope:** Google's text data, which carries no image. The place ID, opening hours (`ingest/venueData.ts`) and closed-business checks (`ingest/adapters/googlePlaces.ts`) stay, so `GOOGLE_PLACES_KEY` stays, limited to those two calls. If Jim later wants Google out entirely, those three are the only things left to remove.
+25. **Jim's answers before Wave 4 (December 4).**
+    - **Art only.** Nobody uploads photos: not visitors, not Jim. V16 and every "owned photo" path are dropped. The only picture control in the cockpit is changing an item's art subject or variant.
+    - **Google text stays.** Opening hours and the closed-business check keep using Google (no pictures).
+    - **Logo is final.** The painted banner and painted pin are the brand. Delete the arch `Mark` and the unused `Wordmark` (Wave 4, task 11). No more logo rounds.
+    - **No larger originals.** The banner and icons stay as they are; nothing to add to the repo.
+    - **Delete the 4 unused email pictures** in `edition-media/art/` (Wave 4, section 6.4, step 4).
+    - **Sources:** Claude Code may add new sources to reach 30% outside Downtown without asking, then report the list (Wave 4, R2).
+    - **Search Console** is done.
+    - **Email secret:** not yet set; Jim wants the steps (Wave 4, R3).
+    - **Gate D:** once Jim approves a Wednesday preview, subscribers get the very next Thursday edition.
 
 ---
 
 ## 4. Waves at a glance
 
-| Wave | Name | Outcome | Gate |
-|---|---|---|---|
-| 0 | Owner setup | Accounts, keys and checks only Jim can do | none |
-| 1 | Restore and trust | Nightly intake runs, alarms reach Jim, admin locked, nothing lies about health | **Gate A** |
-| 2 | Funnel | 150 to 250 events a week with no review queue | funnel report after 7 nights |
-| 3 | Look and experience | New look on every public screen, My day, venue pages | **Gate C** |
-| 4 | Images | Illustrated set live, photo machinery retired, Google photos compliant | **Gate B** (starts during Wave 1) |
-| 5 | Digest | Self-running Thursday email with checks, signup and growth hooks | **Gate D** |
-| 6 | Search pages | Full set of lasting pages and collections | none |
-| 7 | Cockpit | One honest screen that fits a phone | **Gate E** |
-| 8 | Guides | Guide platform changes, then six guides | **Gate F**, once per guide |
-| 9 | Close out | Dead code gone, canon v12 | none |
+| Wave | Name | Outcome | Gate | Status (Dec 4) |
+|---|---|---|---|---|
+| 0 | Owner setup | Accounts, keys and checks only Jim can do | none | Done |
+| 1 | Restore and trust | Nightly intake runs, alarms reach Jim, admin locked, nothing lies about health | **Gate A** | Done |
+| 2 | Funnel | 150 to 250 events a week with no review queue | funnel report after 7 nights | Done; outside-Downtown share open (Wave 4, R2) |
+| 3 | Look and experience | New look on every public screen, My day, venue pages | **Gate C** | Done except the guide pages (Wave 8) |
+| 4 | Images, plus reliability fixes | Nightly job on time, photo machinery retired, no Google images | **Gate B** (passed) | Art done; next session |
+| 5 | Digest | Self-running Thursday email with checks, signup and growth hooks | **Gate D** | Built; waiting on Jim's approval |
+| 6 | Search pages | Full set of lasting pages and collections | none | Done |
+| 7 | Cockpit | One honest screen that fits a phone | **Gate E** | Not started |
+| 8 | Guides | Guide platform changes, guide page restyle, then six guides | **Gate F**, once per guide | Not started |
+| 9 | Close out | Dead code gone, canon v12 | none | Not started |
 
 Gate B (art samples) runs in parallel from Wave 1 because it needs Jim's eye and nothing else depends on its timing until Wave 4.
 
@@ -283,6 +339,8 @@ Done by Claude in Jim's browser, with Jim signing in:
 
 ### Wave 3 · Look and experience
 
+**Status, December 4.** Done to Gate C in #28. Items 1 and 2 were later changed by the December 4 brand work (section 3, items 18, 20 and 21). Share pages, link previews, offline and error screens, the confirm and unsubscribe pages and transactional emails took the Soft terracotta colors on December 4. Still open from item 13: the guide pages' own restyle, now Wave 8, task 6.
+
 **Scope:** V1 to V3, V5 to V15, V18, V19, X3, X5, X7, X8, X9, X11, X12, X13, X14, T6, S3, P1, P2, P3, E8 (placements only), G6, N08 to N10 (moot once the generator is removed).
 
 Build order: tokens, mark, card, home, event page, venue page, Saved and My day. Stop at **Gate C**. Then everything else in V18.
@@ -295,7 +353,7 @@ Build order: tokens, mark, card, home, event page, venue page, Saved and My day.
 4. **Home (V7, V8, V12, V13, X3, X5, X13, X11, S3).** Compact brand bar; three counted tabs Today · This weekend · This month; one row of about eight category chips with Area first; then lists. "Happening now" group first when anything is on. After 3 PM the Today tab reads "Tonight" with "Earlier today" folded. "New since your last visit" group and "New" tags from the on-device last-visit date. Section headings follow V9: "Tonight · 14 things happening". The promise line from S3 is the page's title tag and meta description, and appears once in the footer, not as a hero.
 5. **Delivery (T6).** Home is cached and rebuilt every few minutes and after each nightly run. It carries Today and This weekend in the first response and loads This month on demand. Stop serializing the whole catalog into the page (today about 230 KB of HTML per request).
 6. **Event page (X14, X12).** When and where lead. Venue name links to the venue page. "Add to calendar" downloads a standard calendar file for that one event. Signup block at the end (E8).
-7. **Venue pages (X12).** One per venue: upcoming events as cards, address, link out, and the live Google photo block from Wave 4 for venues that are places.
+7. **Venue pages (X12).** One per venue: upcoming events as cards, address, link out, and the venue's art. No photographs (section 3, item 24).
 8. **Saved and My day (X7, P1, P2, P3).** Saved is one heart list. When two or more saved things share a date, Saved offers "See it as a day". My day lists them in time order with travel time between stops from a simple distance estimate between venue coordinates (label it "about"). "Open route in Maps" builds a standard maps directions link with the stops in order (no paid API). "Share this day" reuses the existing share link path; `/p/[token]` pages stay readable.
 9. **Remove the planner generator (P1).** Delete the seven-question flow, the concierge builder and their tests (`components/plan/*`, `lib/plan/*` except what My day reuses). `/plan` redirects to Saved. Remove the "Build your day" block from the home feed.
 10. **Navigation names (X9).** Happening · Saved · Guides.
@@ -317,49 +375,72 @@ Until Wave 4 lands, cards use the existing code-drawn motifs recolored to the ne
 
 **Gate C.**
 
-### Wave 4 · Images
+### Wave 4 · Images, plus reliability fixes (the next session)
 
-**Scope:** V4, V16, V17, I3, I4, I5, C6 (choose pictures by hand), retire the photo waterfall.
+**Status, December 4.** Tasks 1 to 4 are done: Gate B passed, the S06 set is live (section 3, item 19) and `lib/art/pick.ts` assigns subjects, variants and day or night by rules. Task 5 moves to Wave 7. This session builds R1 to R4 first, then tasks 6 to 11 and the removal plan in 6.4.
 
-**Who generates.** Default: Claude Code runs a scripted batch against the image model already in Jim's stack (Gemini image generation, batch pricing), using the locked style prompt in Appendix B. First look for an existing Gemini key in the local environment files used for the earlier door-tile art; only if none exists, ask Jim to paste one into the local `.env.local` (never into chat). Fallback if the samples drift or carry any visible mark: Jim generates in ChatGPT from the same prompt sheet and uploads the files. Either way, no image with a visible watermark, face, lettering or logo is accepted.
+**R1. Make the nightly job start on time (critical, section 3, item 17).**
+- Owner step for Jim, given exactly in this order before any code: on GitHub open Settings (his profile, not the repo), Developer settings, Personal access tokens, Fine-grained tokens, Generate new token. Name `sbd-nightly-dispatch`, expiration 1 year, repository access "Only select repositories" with `sb-daymaker`, permission Actions: Read and write. Generate, copy, then in Vercel add it as `GITHUB_DISPATCH_TOKEN` (type Secret, Production) and redeploy. Never ask for the token in chat.
+- Code: a Vercel cron at 07:17 UTC calls `workflow_dispatch` for `nightly-ingest` on `main` through the existing `lib/githubActions.ts` (the cockpit's restock button already reads `GITHUB_DISPATCH_TOKEN`, so the same token also makes that button work). The GitHub `schedule:` stays as a backup and its first step exits successfully if a run started in the last 12 hours. Wednesday's 19:43 UTC edition draft is dispatched the same way. The heartbeat also alerts when no run has started by 09:00 UTC.
+- Acceptance: the cron route dispatches a run that completes; a second dispatch within 12 hours exits at the guard; the next two nights each start within 15 minutes of 07:17 UTC.
+
+**R2. Close the outside-Downtown gap (D8).** The coming week sits at 25.7% against 30%, and 85 events have no area. First, find why those 85 have no area and fix the rule so most get one. Then, if still under 30%, add the sources that would close the gap (Goleta, Carpinteria, Montecito, Isla Vista and the Funk Zone are the likely areas) without asking Jim, and report the list of what was added. Report the "no start time" (710) and "no address" (419) drops by source, and fix any source whose listings plainly state a time or a venue that the reader misses.
+
+**R3. Count opens and clicks.** Jim has not set `RESEND_WEBHOOK_SECRET` yet. Give him the exact steps (Resend, Webhooks, the sbdaymaker endpoint, copy the signing secret; Vercel, Environment Variables, add it as a Secret for Production; redeploy). Once set, send one test event and confirm the counters move.
+
+**R4. Wave 2, task B (`CRON_SECRET`).** Not recorded as done. Apply Wave 2, task B as written.
+
+**Scope of the remaining image tasks:** V17, section 3 item 24 (no Google images, art for every event and place), retire the photo waterfall, event link previews.
+
+**Who generated (history).** The first set came from a scripted Gemini batch. The S06 set that replaced it came from Jim's Gemini chat (15) and the Gemini API (167). No further generation is planned; a new subject or variant follows the S06 rules on the branch `claude/sb-daymaker-logo-brief-j0pyf8`.
 
 **Tasks**
 
-1. **Gate B first.** Six subjects (live music, farmers market, on the water, wine tasting, theater, hike), each in day and night lighting, shown at 100px and 600px. Approval locks the style prompt.
-2. **The set (I3, I4).** 40 subjects plus 8 area fallbacks (Appendix A). Busy subjects get 3 to 6 variants. Each image in day and night lighting. Expect roughly 300 to 400 files. Square-safe composition per section 3, item 5. Deliver as optimized WebP at two sizes in the repo or Supabase storage as owned assets.
-3. **Review sheet.** One contact-sheet page of every image at 100px for Jim to scan and reject outliers. Rejected ones regenerate.
-4. **Assignment.** In the nightly describe step, each event gets a subject (rules first from category and keywords, Haiku for the rest), a variant chosen by a stable hash of the event id so repeats are spread, and day or night by start time (night from one hour before sunset). Unknown subject falls back to the area image.
-5. **Manual override (C6).** In the cockpit event editor: change subject or variant. For a place: upload an owned photo.
-6. **Retire the photo machinery.** Remove the photo waterfall in `ingest/images.ts` (965 lines), the relevance check, venue photo pools, the Images desk and its API routes, and the image backfill modes. Events no longer use photographs from any service.
-7. **Google photos, compliant (I5).** See 6.4 below.
-8. **Owned photographs (V16).** Photos Jim owns or has permission for: one crop ratio, natural color, credit line.
-9. **Guide maps (V17).** Recolor the two hand-drawn map components to the new ink and accent. Do not redraw them.
+1. **(Done.) Gate B first.** Six subjects (live music, farmers market, on the water, wine tasting, theater, hike), each in day and night lighting, shown at 100px and 600px. Approval locks the style prompt.
+2. **(Done, as S06.) The set (I3, I4).** 40 subjects plus 8 area fallbacks (Appendix A). Busy subjects get 3 to 6 variants. Each image in day and night lighting. Expect roughly 300 to 400 files. Square-safe composition per section 3, item 5. Deliver as optimized WebP at two sizes in the repo or Supabase storage as owned assets.
+3. **(Done.) Review sheet.** One contact-sheet page of every image at 100px for Jim to scan and reject outliers. Rejected ones regenerate.
+4. **(Done.) Assignment.** In the nightly describe step, each event gets a subject (rules first from category and keywords, Haiku for the rest), a variant chosen by a stable hash of the event id so repeats are spread, and day or night by start time (night from one hour before sunset). Unknown subject falls back to the area image.
+5. **(Moved to Wave 7, task 3.) Manual override (C6).** In the cockpit editor: change art subject or variant. No photo upload.
+6. **Retire the photo machinery.** Remove the photo waterfall in `ingest/images.ts` (965 lines), `lib/visualAssignment.ts`, the relevance check, venue photo pools, the Images desk and its API routes, and the image backfill modes. Events and places no longer use photographs from any service. The full list of what goes is in 6.4.
+7. **Remove Google images (section 3, item 24).** Follow 6.4 below. Do not build `/api/place-photo`.
+8. **(Dropped.) Owned photographs (V16).** No photographs of any kind (section 3, item 25). Remove any upload path for photos that exists today.
+9. **Guide maps (V17).** The two hand-drawn map components draw with color tokens, so they took the Soft terracotta colors automatically. Check both at 375px and fix any color that no longer reads. Do not redraw them.
+10. **Event link previews use the painting.** Event, guide and shared-plan link previews show the event's S06 painting (day or night) under the dark scrim instead of the ocean-to-roof gradient, so a shared link looks like the site. Use the 1024 px file; keep `top`, `right`, `bottom` and `left` rather than `inset` (the preview renderer ignores `inset`).
+11. **Retire the old logo code (section 3, item 25).** Delete the arch `Mark` and the unused `Wordmark` components and every import of them, and make sure nothing on the site, in emails or in link previews still draws the arch. The painted banner and painted pin are the only marks.
 
 **Acceptance checks**
 
 - Every published event resolves to an image file that exists. Zero external image hosts on event cards.
 - No two adjacent cards in a list show the same file when a variant exists.
 - An event starting at 8 PM shows the night version.
-- Storage contains no file derived from Google, and no database column holds a Google photo URL or photo name.
+- Every published place shows its S06 art; none shows a Google, Wikimedia or Pexels photo.
+- Storage contains no file derived from Google or the other photo services, and no published row holds a photo URL from them.
+- A search of the code for `googleusercontent`, `places.googleapis.com/v1/places/*/media`, `photo_reference`, `refreshGoogleMediaUri` and `wikimedia` returns nothing outside `docs/`.
+- `ingest/images.ts`, `lib/visualAssignment.ts` and the image backfill modes are gone, and nothing imports them.
+- A shared event link's preview shows that event's painting.
+- No component named `Mark` or `Wordmark` remains, and no page draws the arch.
+- No screen, route or form accepts a photo upload.
 
-### 6.4 Google place photos: the technical resolution
+### 6.4 Removing Google images (replaces the live photo plan)
 
-**What Google's published terms say (read December 2, 2026).** Places content must not be pre-fetched, cached or stored, with the place ID as the stated exception. The photo address Google returns is short-lived. Photo metadata comes from the Place Details fields that are billed at the free "IDs only" level. Each photo itself is billed under the Place Photos line: the first 1,000 a month are free, then $7 per 1,000. When a photo carries an author attribution it must be shown each time. Sources are listed in section 9. This is a reading of Google's documentation, not legal advice.
+**Jim's decision, December 4.** No Google images anywhere on the site, in emails or in link previews, and no photos from any other outside service. Every event and place uses S06 art, with no exceptions and no uploads (section 3, items 24 and 25). The earlier plan for a live, capped photo route on place pages is dropped.
 
-**Jim's decision.** Live Google photos appear on a place's own page only (and on a venue page when the venue is a place). Cards, feeds, guides and the email use brand art or owned photos. A $15 monthly cap applies.
+**What exists today (December 4).** 50 published places show a stored Google photo and 17 a Wikimedia photo; 5 published events still carry a stored photo. 126 copied Google photos sit in storage under `edition-media/things-1200`. The database holds 470 `venue_photos` rows and 1,285 `image_cache` rows. The nightly job refreshes Google photo addresses for venues every night.
 
-**Build**
+**Build, in this order**
 
-1. Keep only `place_id` per place. Delete every stored copy: files in storage that came from Google (including `edition-media/things-1200` copies), `image_cache` rows with a Google source, `venue_photos` rows with a Google source, and any `photo_url`, `photo_options` or attribution value that came from Google. Provide the delete statements for Jim to review as a separate step.
-2. Add a server route, for example `/api/place-photo?place=<place_id>`. On each call it: checks the month's counter against the cap; asks Place Details for the `photos` field only (free level); takes the first photo; asks Place Photos for that photo with `skipHttpRedirect=true` and a width of about 800; returns the short-lived photo address and the author attribution as JSON with `Cache-Control: no-store`. It stores nothing but the counter.
-3. On the place page, a small client component calls the route after the page loads and renders the image with the attribution beside it and the required Google attribution. The page itself stays cached; the photo is not part of the cached HTML.
-4. Counter: reuse the `image_spend` table. The cap is 3,100 loads a month (1,000 free plus about 2,100 paid, which is about $15). At the cap, or on any error, the component shows the place's brand art instead. Alert once when 80% of the cap is used.
-5. Restrict the API key to the Places API and to server use. It never reaches the browser.
-6. Bots: do not call the route for known crawlers; they get the art.
+1. **Show art first, everywhere.** Change every public picture slot to use the S06 art from `lib/art/pick.ts` and never read `photo_url`. Slots to change: `components/ui/Card.tsx` (`usePhoto`, `usePhotoFallback`), `components/explore/CascadeFeed.tsx`, `LeadDayRail.tsx`, `RockTile.tsx`, `ProgramsRow.tsx`, the place and venue pages, `app/s/[token]/SharedListView.tsx`, `app/p/[token]/SharedPlanView.tsx`, `lib/day/plan.ts`, the edition email and `/edition` pages, and `app/(app)/thing/[id]/opengraph-image.tsx` (which then always uses the painting, task 10). Ship this first so nothing on screen depends on the photo data before it is deleted.
+2. **Stop fetching.** Remove from the nightly job: the venue photo address refresh (`refreshVenuePhotoServingUrls`, `refreshGoogleMediaUri`) and its block in `ingest/steps/publish.ts`; the image resolution in `ingest/steps/describe.ts` (`resolveImages`, Wikimedia search); `ingest/images.ts` and its test; `lib/edition/imageDiscovery.ts` and `lib/edition/imageHost.ts`; `ingest/audits/image_sanity_scan.ts`; `lib/photoSize.ts` and its test; `lib/venuePool.ts` and its test; `lib/imagesServer.ts`; the image modes in `ingest/modes.ts`; and the image backfill inputs in `.github/workflows/ingest.yml`. Remove `scripts/rehost_google_photos.mjs`.
+3. **Remove the screens and routes.** Cockpit: the Images tab, `CatalogImagePicker`, the review `ImagePicker`, the edition `PickEditor` image controls. API routes: `app/api/admin/images/*` (auto-assign, auto-google, pool-build, prefetch), `app/api/admin/image-budget`, `app/api/admin/catalog/find-more-images`, `app/api/admin/catalog/photo`, `app/api/admin/catalog/venue-photos/fetch`, `app/api/admin/venues/photos/*`, `app/api/admin/editions/[id]/picks/[pickId]/find-more-images` and `.../image`, and `app/api/review/image-fetch`. Wave 7 later adds the one picture control that stays: change art subject or variant, or upload an owned photo.
+4. **Delete the stored copies (reviewed by Jim once, then run).** As separate statements in `docs/rebuild-dec-2026/ddl/wave-4-google-images-delete.sql`, with a count before each: the 126 files under `edition-media/things-1200`; every `venue_photos` row; every `image_cache` row; and on `things`, set `photo_url`, `photo_options` and any photo attribution to null on every row, then set `photo_source` to `motif`. Keep `place_id`. Keep the tables and columns themselves (standing rule 3: additive only); Wave 9 lists them as unused. Also delete the 4 unused email JPEGs in `edition-media/art/` (Jim said yes) and correct the CHANGELOG line "The old copies stay for emails already sent".
+5. **Keep the text-only Google calls.** `ingest/venueData.ts` (opening hours) and `ingest/adapters/googlePlaces.ts` (closed-business check) stay. Restrict `GOOGLE_PLACES_KEY` at Google Cloud to the Places API, and confirm both calls ask only for their text fields (`regularOpeningHours`, `businessStatus`) and never for `photos`. Their spending check keeps using the `image_spend` table; Wave 9 notes that in the environment list rather than renaming it.
+6. **Canon note.** Add one line to the CHANGELOG and, at Wave 9, to `CLAUDE.md`: "Every picture is S06 art. No photographs, no uploads, no outside photo service."
 
-**Acceptance checks:** two views of the same place page produce two counter increments; setting the counter to the cap shows art and makes no Google call; a search of storage and database for Google photo hosts returns nothing.
+**Acceptance checks:** the image checks listed at the end of Wave 4; the nightly log has no images or venue-refresh lines; `/admin/images` returns 404; the delete statements report zero rows on a second run.
 
 ### Wave 5 · Digest
+
+**Status, December 4.** Built and live in #29. Drafting runs Wednesday at 19:43 UTC and the send is the Vercel cron Thursday at 15:00 UTC. Sending is behind `app_settings.edition_sending`, which is off, so editions are held and only Jim gets the preview. Editions through December 31 in the old table are held placeholders. Open: `RESEND_WEBHOOK_SECRET` is not set in production (Wave 4, R3), so task 12's counters cannot move yet. **Gate D** is the next decision: once Jim replies "approve Gate D", set `edition_sending.enabled` to true and confirm the next Thursday send.
 
 **Scope:** E1 to E11, R09, N02, N04, N05, E12 (no change).
 
@@ -392,6 +473,8 @@ Until Wave 4 lands, cards use the existing code-drawn motifs recolored to the ne
 
 ### Wave 6 · Search pages and collections
 
+**Status, December 4.** Done in #30; the sitemap lists 266 addresses, and Jim finished Search Console (task 5). Optional: the five-event check in task 4 (Claude can do it in the browser pane if asked).
+
 **Scope:** T7, G7, and the search side of R06.
 
 **Tasks**
@@ -412,11 +495,11 @@ Until Wave 4 lands, cards use the existing code-drawn motifs recolored to the ne
 
 1. **One screen (C1, C5).** `/admin` opens on a single status block: green "All clear", amber "N things need you", or red. Under it: the "Needs you" items, each with one or two buttons; a search box; then six health lines: nightly intake (date, time, sources), what is live (next 7 days against target), sources (working, paused, silent), the Thursday email (last sent, opened), the site (errors, uptime), guides (stops checked). Each line has a colored dot, a number and one sentence. It must never show green when the last run is older than 36 hours.
 2. **Needs you (C2).** Only these create an item or an alert: intake missed a night or volume collapsed; site down or erroring; an edition held or sent short; a visitor flag; a guide stop that looks closed; a new subscriber (alert only, no item). Each item's buttons act in one tap (for example "Fix the time" opens the editor on that event, "Dismiss" closes it).
-3. **Search and edit (C6).** Search finds any event, place or venue. The editor allows: hide or unpublish; edit title, time or venue; change art subject or variant; pin as the lead for its day. Every change has an Undo for 10 seconds and is written to the audit log.
+3. **Search and edit (C6).** Search finds any event, place or venue. The editor allows: hide or unpublish; edit title, time or venue; change art subject or variant; pin as the lead for its day. No photo upload. Every change has an Undo for 10 seconds and is written to the audit log.
 4. **Sources (C6).** A simple list reachable from the sources health line: name, last result, pause or resume.
-5. **Edition (C7).** A preview of the next edition, when it sends, which checks it passed, and one Hold button. Holding raises nothing; releasing after the send time sends immediately after re-running the checks.
+5. **Edition (C7).** A preview of the next edition, when it sends, which checks it passed, and one Hold button. Show the state of `app_settings.edition_sending` in plain words ("Sending is on" or "Sending is off until you approve") with one button to change it. Holding raises nothing; releasing after the send time sends immediately after re-running the checks.
 6. **Phone first (C4).** One column, large targets, no keyboard shortcuts, new look.
-7. **Run both for seven days**, old tabs still reachable by address. Then **Gate E**, then delete: Queue, Coverage and its three sub-screens, Hero plan, Images, Venues, Flags (folded into Needs you), the full edition editor, and their API routes and styles. This removes most of the roughly 12,800 lines of cockpit code.
+7. **Run both for seven days**, old tabs still reachable by address. Then **Gate E**, then delete the nine old tabs (today: catalog, coverage, edition-draft, flags, heroes, images, review, today, venues): Queue, Coverage and its three sub-screens, Hero plan, Images, Venues, Flags (folded into Needs you), the full edition editor, and their API routes and styles. This removes most of the roughly 12,800 lines of cockpit code.
 
 **Acceptance checks**
 
@@ -435,7 +518,8 @@ Until Wave 4 lands, cards use the existing code-drawn motifs recolored to the ne
 2. **Stay true (G4).** Weekly job: for every guide stop, confirm the linked place still exists and is published and that its website answers. On failure, mark the stop "check before you go" on the page and raise the C2 alert. Show the refreshed date. A re-read is due six months after each guide's refreshed date; the Monday note says when one is due.
 3. **Remove the passport (G8).** Delete the stamp slot, passport bar and related code and content fields from pages. Leave database columns in place.
 4. **Guide template.** Turn the two existing guides into a reusable structure so a new guide is content plus, for area guides, one map component: title, kicker, intro, chapters, stops, "the take", asides, "know before you go". Situation guides use the same structure without a map (G3).
-5. **Index.** The Guides tab lists area guides and situation guides as cards in the new look, each with its picture (owned photo or brand art).
+5. **Index.** The Guides tab lists area guides and situation guides as cards in the new look, each with its S06 painting.
+6. **Guide page restyle (from Wave 3, item 13).** Bring the guide and discover pages onto the card, type and spacing rules of Wave 3. Colors already follow the tokens. Passport code to remove in task 3 lives in `components/discover/GuideWalkSection.tsx`, `lib/guides.ts` and the discover page.
 
 **Per guide (six times, in the G1 order), per G2**
 
@@ -452,14 +536,32 @@ Rules for guide writing: no em dashes; every factual claim (hours, prices, closu
 1. **Dead code (T10).** Remove everything listed as dead: old pipeline duplicates (`lib/pipeline.ts`, `lib/enrich.ts`), retired planner pieces, unused saved-plan screens, the duplicate login page, and any file left unreferenced by Waves 3, 4, 5 and 7.
 2. **Canon.** Update `Core Project Files/CLAUDE.md` to v12: new look tokens, one publish path, no review queue, the digest rules, the Google photo rule, the cockpit's single screen, and the removal of been-marking and the passport. Mark superseded docs as stale in one index file rather than editing each.
 3. **Environment variables.** Remove variables no longer read (photo services, retired modes). List what remains with one line each.
-4. **Final report.** One page: lines of code before and after, monthly cost, weekly events against target, subscribers, return-visit rate, and anything deferred.
+4. **Brand leftovers.** The old logo code is gone in Wave 4. Check the older code-drawn SVG illustrations against the Soft terracotta colors and recolor or remove them. Confirm every hand-written color in the seven files listed in section 3, item 18 matches the tokens.
+5. **Production log follow-ups.** Done in Wave 4 (the CHANGELOG correction and the 4 email pictures). Nothing left.
+6. **Final report.** One page: lines of code before and after, monthly cost, weekly events against target, subscribers, return-visit rate, and anything deferred.
 
 ---
 
 ## 7. Owner actions in one list
 
-| When | Action |
-|---|---|
+| When | Action | Status (Dec 4) |
+|---|---|---|
+| Wave 0 | Accounts, backups, two-factor, branch protection | Done |
+| Gate A | Alert email, two-factor | Done |
+| Gate B | Approve art style | Done (S06 chosen) |
+| Gate C | Approve the new look | Done |
+| **Now, before Wave 4** | Create the GitHub token and add it to Vercel as `GITHUB_DISPATCH_TOKEN` (Wave 4, R1). About three minutes | **Open, critical** |
+| **Now** | Copy the Resend webhook signing secret into Vercel as `RESEND_WEBHOOK_SECRET` (Wave 4, R3). About two minutes | **Open** |
+| **Gate D** | Read the Wednesday preview and reply "approve Gate D" | **Open** |
+| Wave 6 | Add the DNS record in Cloudflare, Verify, submit the sitemap | Done |
+| Wave 6 | Five event links in Google's Rich Results Test (or ask Claude to) | Optional |
+| Wave 4 | Read once and OK the statements that delete all stored Google and other outside photos (6.4, step 4) | Next session |
+| Any time | 4 unused email pictures, larger originals, logo | Answered December 4 (section 3, item 25) |
+| Optional | `CRON_SECRET` in GitHub (Wave 2, task B) | Open |
+| Gate E | Approve deleting the old cockpit screens | Wave 7 |
+| Gate F, six times | Answer a ten-question brief and review one preview per guide | Wave 8 |
+
+---|---|
 | Wave 0 | Done December 2 |
 | Wave 1 start | Nothing. Claude Code copies the updated spec from Downloads itself |
 | Each wave | Paste that wave's SQL into the Supabase SQL editor (one paste per wave) |
@@ -480,23 +582,20 @@ Rules for guide writing: no em dashes; every factual claim (hours, prices, closu
 |---|---|---|
 | Vercel, Supabase (Free plan) | existing | unchanged. Supabase Pro ($25 a month list price) is optional for paid backups |
 | AI in the nightly job and weekly editor | a few dollars at most | was about $0.10 a week; wider funnel and second checks raise it |
-| Google place photos | $0 to $15 | hard cap in code |
+| Google Places text lookups (hours, closed check) | about $0 | existing, within the free level; Google photos are no longer used |
 | Error capture, uptime | $0 | in-app capture; UptimeRobot free tier if Jim adds it |
 | Resend | existing | unchanged at this list size |
-| Illustrated art | one time, estimated $20 to $60 | depends on rejects and variants; stop and ask above $75 |
+| Illustrated art | one time, about $83 spent | first set about $32 (replaced), style and color rounds $22.92, S06 set $28.14. Closed; any new art stops and asks first |
 
-Removed costs: photo service calls for events, Google photo calls from the nightly job.
+Removed costs: every photo service call (Google, Wikimedia, Pexels), including the nightly Google photo refresh.
 
 ---
 
-## 9. Sources for the Google photo rule
+## 9. Sources for the Google photo rule (no longer needed)
+
+Section 6.4 no longer builds anything on Google photos, so these terms no longer apply to the site. Google's rule against storing its content is one more reason the stored copies are deleted in 6.4, step 4.
 
 - Places API policies: https://developers.google.com/maps/documentation/places/web-service/policies
-- Place Photos (New): https://developers.google.com/maps/documentation/places/web-service/place-photos
-- Place Details (New), field levels: https://developers.google.com/maps/documentation/places/web-service/place-details
-- Google Maps Platform pricing list: https://developers.google.com/maps/billing-and-pricing/pricing
-
-Re-read these before building 6.4. If any has changed, stop and tell Jim.
 
 ---
 
@@ -504,14 +603,17 @@ Re-read these before building 6.4. If any has changed, stop and tell Jim.
 
 Paste one at the start of each session.
 
-**Wave 1**
-> First, if `~/Downloads/SBDaymaker_Rebuild_Build_Spec.md` says Version 1.1, copy it over `docs/rebuild-dec-2026/00_BUILD_SPEC.md` and commit it. Then read `Core Project Files/CLAUDE.md` and `docs/rebuild-dec-2026/00_BUILD_SPEC.md`. Build Wave 1, Restore and trust, exactly as specified. Follow the standing rules in section 1. Write the wave's SQL to `docs/rebuild-dec-2026/ddl/wave-1.sql` and show it to me once. Run every acceptance check yourself and report pass or fail for each. Stop only at Gate A. Also start Gate B in parallel: produce the six art samples from Appendix B and show them to me.
+**Wave 4 (next), reliability fixes and images**
+> First, if `~/Downloads/SBDaymaker_Rebuild_Build_Spec.md` has a higher version than `docs/rebuild-dec-2026/00_BUILD_SPEC.md`, copy it over and commit it. Then read `Core Project Files/CLAUDE.md`, `docs/rebuild-dec-2026/00_BUILD_SPEC.md` (start with section 0) and `docs/rebuild-dec-2026/CHANGELOG.md`. Build Wave 4: R1 first (give me the token steps before any code and wait until I say the token is in Vercel), then R2, R3, R4, then tasks 6 to 11 and section 6.4, which removes every Google image and every photo from the site (art for every event and place, no uploads, do not build /api/place-photo). My answers to the open questions are in section 3, item 25. Follow the standing rules in section 1. Show me the wave's SQL and the photo delete statements once. Run every acceptance check yourself and report pass or fail for each.
 
-**Waves 2 to 9**
+**Gate D (any time a Wednesday preview has arrived)**
+> Read section 0 and Wave 5 of `docs/rebuild-dec-2026/00_BUILD_SPEC.md`. I approve Gate D. Show me the latest held edition's check results, then set `app_settings.edition_sending.enabled` to true and confirm when the next Thursday send will go out.
+
+**Waves 7 to 9**
 > Read `Core Project Files/CLAUDE.md`, `docs/rebuild-dec-2026/00_BUILD_SPEC.md` and `docs/rebuild-dec-2026/CHANGELOG.md`. Build Wave N as specified. Follow the standing rules in section 1. Show me the wave's SQL once. Run every acceptance check yourself and report pass or fail for each. Stop only at the gate named for this wave.
 
 **Each guide (Wave 8)**
-> Read the spec's Wave 8. Start the next guide in the G1 order. Send me the ten-question brief first, then build to a preview link and stop at Gate F.
+> Read the spec's Wave 8. Do tasks 1 to 6 once before the first guide. Start the next guide in the G1 order. Send me the ten-question brief first, then build to a preview link and stop at Gate F.
 
 ---
 
@@ -543,7 +645,7 @@ Paste one at the start of each session.
 
 Three to six variants for the busiest subjects (band, wine, beer, farmers market, theater, gallery, hike, beach, storytime, library or class).
 
-## Appendix B · Locked art style (V4), to be confirmed at Gate B
+## Appendix B · Art style (V4): replaced by S06 Mission fresco
 
 > **Replaced, December 4, 2026.** Jim chose a new style, S06 Mission fresco, after the style and color rounds, and the live set in `public/art` is now the S06 set (182 pictures, same names). Its prompts, rules, checks and record of every try are on the branch `claude/sb-daymaker-logo-brief-j0pyf8` under `docs/rebuild-dec-2026/s06-full-set/`. The lock below is kept as history.
 
