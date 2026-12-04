@@ -4,38 +4,16 @@ import { getAdminSupabase } from "@/lib/supabaseAdmin";
 import { OCCASION_TAGS } from "@/lib/review";
 import { ZONES } from "@/lib/zones";
 import { COVERAGE_WINDOWS, type CoverageWindow } from "@/lib/coverage";
-import { workflowRunsUrl } from "@/lib/githubActions";
+import { dispatchWorkflow, workflowRunsUrl } from "@/lib/githubActions";
 
 export const dynamic = "force-dynamic";
 
 const ZONE_KEYS = ZONES.map((z) => z.zone) as string[];
 
 /** Trigger the ingest workflow's Run-now pass for one directive via the GitHub
- *  REST API. The token is read here (server-only) and never reaches the client. */
+ *  REST API (lib/githubActions.ts). The token never reaches the client. */
 async function dispatchRunNow(directiveId: string): Promise<{ ok: boolean; error?: string }> {
-  const token = process.env.GITHUB_DISPATCH_TOKEN;
-  if (!token) return { ok: false, error: "GITHUB_DISPATCH_TOKEN is not configured on the server" };
-  const repo = process.env.GITHUB_REPO || "JWest1212/sb-daymaker";
-  const workflow = process.env.GITHUB_WORKFLOW_FILE || "ingest.yml";
-  const ref = process.env.GITHUB_WORKFLOW_REF || "main";
-  try {
-    const res = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/${workflow}/dispatches`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        Accept: "application/vnd.github+json",
-        "X-GitHub-Api-Version": "2022-11-28",
-        "Content-Type": "application/json",
-        "User-Agent": "sb-daymaker-cockpit",
-      },
-      body: JSON.stringify({ ref, inputs: { directive_id: directiveId } }),
-    });
-    if (res.status === 204) return { ok: true };
-    const body = await res.text().catch(() => "");
-    return { ok: false, error: `GitHub dispatch ${res.status}: ${body.slice(0, 180)}` };
-  } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : String(err) };
-  }
+  return dispatchWorkflow({ directive_id: directiveId });
 }
 
 // POST { scope_kind:'vibe'|'zone', scope_key, window_days, when:'tonight'|'now' }
