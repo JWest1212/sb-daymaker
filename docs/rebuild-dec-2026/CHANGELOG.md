@@ -123,3 +123,41 @@ One short entry per wave (spec section 1, rule 9).
 - Lighthouse itself could not be installed in the build session. The same measures were taken with throttled Chromium on a phone profile (4x CPU, 150 ms, 1.6 Mbps) and axe-core, the engine behind Lighthouse's accessibility score: home and an event page score about 99 to 100 on performance, with no accessibility violations.
 
 **Database (wave-3.sql):** one read-only function, `public_venue_sources()`, that hands the site the address, name and calendar page of sources that read one venue's own calendar. Nothing dropped or changed. Applied by Claude.
+
+## Wave 5 · Digest, to Gate D (December 2026)
+
+**Schedule (E2, task 1)**
+- One edition, dated the Thursday it goes out, covering Friday from 5 PM to Sunday. The Wednesday draft runs in the GitHub worker at 19:43 UTC (11:43 AM Pacific, done well before 17:00) in place of that run's intake; the send is Vercel cron, Thursday 15:00 UTC (07:00 Pacific in winter, 08:00 in summer). The Sunday edition, its copy pools and the week-ahead type are gone from the send path. The workflow's manual run is one `edition` input: draft, preview, dry-run or dry-run-stale, with an optional date.
+- The nightly intake moves from 07:00 to 07:17 UTC. GitHub may drop scheduled runs at the top of the hour when it is busy, and the 07:00 run of December 3 never started; the last scheduled run before that was September 20, before Wave 1's keepalive.
+
+**Selection (E3, N02, task 2)**
+- Rules build a shortlist of 20 by the Wave 2 quality score after removing classes and programs, meetings, weekly programs, holiday notices, anything without a venue, anything without its own picture, and the leads of the last 12 editions (`lib/edition/shortlist.ts`). The Sonnet editor (`claude-sonnet-5-5`, once a week, ids only, with the API's server-side fallback to `claude-sonnet-5`) picks the lead and three more against "would a local text this to a friend?". If the call fails or returns ids not on the list, the top four by score. A pin overrides the lead.
+
+**Layout and words (E1, E5, E6, E7, tasks 3 and 4)**
+- Subject "Lead at Venue, and N more this weekend"; preheader the three day counts; no greeting and no rotating phrases. A small brand header, the count, the best four with their art (made once per picture as JPEG in `edition-media/art/`, since many mail apps do not show WebP), then Friday, Saturday and Sunday with counts, up to six one-line rows and "See all N on Saturday" to the weekend page. Each pick: when, where, price and one sentence only when it passes X8. One column on the Wave 3 colors written out for mail apps; no sideways scroll at 375px or 320px. The old renderer, selector and copy pools are deleted.
+
+**Checks (E4, task 5)**
+- Before the draft is stored and again at the send: intake ran in 36 hours; every pick starts after the send, its link answers a real request (our own pages must answer; another site fails only when the page is gone) and it has its own picture; the lead passes the E3 rules; at least 15 events. A failing pick other than the lead is replaced from the shortlist. Only the count failing sends the short edition ("A quiet weekend in Santa Barbara: 9 things happening.") and tells Jim. The intake or lead failing holds the edition (`skipped`, "Held: ...") and alerts once.
+- Sending switch for Gate D: `app_settings.edition_sending`. While it is off the draft is held for Gate D and Jim gets a preview with the check results; nothing goes to the list.
+
+**Footer (E12, task 6)**
+- Same address and one-tap unsubscribe. New "Share this" link to the edition's page.
+
+**Weekend page, ask on save, share page (E9, tasks 7 to 9)**
+- `/weekend` is "This weekend in Santa Barbara": the email's list by day, with day anchors, programs folded, and the signup block; rebuilt every five minutes and when an edition goes out.
+- After a visitor's first save, one dismissible line: "Want the weekend sent to you on Thursdays?" Never twice on a device, and not for someone who signed up on it.
+- `/edition/[date]` is each sent edition's public page with a subscribe button. Editions sent before the rebuild go to `/weekend`.
+
+**First email and placements (E10, E8, tasks 10 and 11)**
+- Confirming sends the current edition at once when one went out in the last six days (once per subscriber, `subscribers.welcome_edition_at`); otherwise the page names the next Thursday at 7 AM.
+- Signup block: in the feed after the first few events and at the end of every event, venue and guide page (added to guides).
+
+**Measure (E11, N05, task 12)**
+- The webhook verifies with `RESEND_WEBHOOK_SECRET`, counts opens and clicks by the edition tag, and now keeps who opened and clicked (a one-way hash of the address, never the address) and clicks per link. The Monday note adds one line: readers, opened, clicked, most-clicked event.
+
+**Sample page and removals (N04, R09, tasks 13 and 14)**
+- `/digest/sample` shows the latest sent edition's page with past events left out, or this weekend built live when none went out in six days.
+- The Google photo re-hosting step is gone from the draft and the swap route. The per-pick editor, swap picker and image editor stay for Wave 7.
+- Rows dated each Sunday and Thursday to December 31 are held placeholders, so the code still on `main` could not draft or send the old twice-weekly edition while this wave was built.
+
+**Database (wave-5.sql):** the `app_settings` table with the sending switch (off); `editions.content`, `checks`, `preview_sent_at`; new tables `edition_reader_events` and `edition_link_clicks` with the `increment_edition_link_click` function; `subscribers.welcome_edition_at`. Nothing dropped or changed. Applied by Claude.
