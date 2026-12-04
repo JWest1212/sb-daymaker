@@ -41,3 +41,18 @@ export function isInScope(c: {
   }
   return false; // unknown location, caller should log 'geo_unknown'
 }
+
+/** Rebuild Wave 4 (R2). Towns and places outside the area that a listing
+ *  names in its venue or address. Only the venue and address are read, never
+ *  the title, so a Santa Barbara event called "Ojai Valley Songs" stays. A
+ *  street named for a town (Los Olivos St, by the Mission) is not the town. */
+const STREET_WORD = '(?!\\s+(?:st|street|ave|avenue|rd|road|dr|drive|blvd|way|ln|lane|pl|place)\\b)';
+const OUTSIDE = [
+  'ojai', 'ventura', 'oxnard', 'santa ynez', 'solvang', 'lompoc', 'buellton',
+  'los olivos', 'los alamos', 'santa maria', 'getty center', 'los angeles',
+].map((town) => new RegExp(`\\b${town}\\b${STREET_WORD}`, 'i'));
+
+export function isOutOfArea(c: { venueName?: string | null; address?: string | null }): boolean {
+  const hay = `${c.venueName ?? ''} ${c.address ?? ''}`;
+  return OUTSIDE.some((rx) => rx.test(hay));
+}

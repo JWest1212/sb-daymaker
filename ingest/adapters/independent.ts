@@ -4,6 +4,12 @@
 // server-rendered WordPress "Events" listing. Each card carries an explicit
 // .event-date + .event-time (server_detail), a detail URL, and a location.
 // Cards with no clock time emit startStrategy:'none' and the gate drops them.
+//
+// Rebuild Wave 4 (R2): the listing card often names only "Santa Barbara", but
+// each event's own page states the venue and its street address in its
+// structured data. When a card's location has no street number, the reader
+// opens that page (a few at a time, capped) and takes the stated venue and
+// address, so the event can be placed in its area.
 
 import * as cheerio from 'cheerio';
 import type { SourceAdapter } from './types';
@@ -45,6 +51,65 @@ export function classifyIndependent(classList: string): HappeningCategory {
   return 'community_gathering';
 }
 
+/** The venue and street address an Independent event page states in its
+ *  schema.org Event data, or null. Pure. */
+export function independentDetailLocation(html: string): { venue: string | null; address: string | null } | null {
+  const $ = cheerio.load(html);
+  let found: { venue: string | null; address: string | null } | null = null;
+  $('script[type="application/ld+json"]').each((_, el) => {
+    if (found) return;
+    let data: unknown;
+    try { data = JSON.parse($(el).text()); } catch { return; }
+    for (const node of Array.isArray(data) ? data : [data]) {
+      const n = node as { '@type'?: string; location?: { name?: unknown; address?: unknown } };
+      if (n?.['@type'] !== 'Event' || !n.location) continue;
+      const venue = typeof n.location.name === 'string' ? cheerio.load(n.location.name).text().trim() || null : null;
+      const addr = n.location.address;
+      const street = typeof addr === 'string' ? addr
+        : addr && typeof addr === 'object' && typeof (addr as { streetAddress?: unknown }).streetAddress === 'string'
+          ? (addr as { streetAddress: string }).streetAddress : null;
+      found = { venue, address: street?.trim() || null };
+      return;
+    }
+  });
+  return found;
+}
+
+/** True when a location already names a street address ("500 Anacapa St"). */
+export function hasStreetNumber(location: string): boolean {
+  return /^\s*\d{1,5}\s+\S/.test(location);
+}
+
+/** The most event pages one night opens, and how many at once. */
+const DETAIL_CAP = 80;
+const DETAIL_CONCURRENCY = 4;
+
+/** The town a listing location names, when it is just a town ("Ojai",
+ *  "Carpinteria"); else Santa Barbara, where the listing lives. */
+const TOWN = /^(santa barbara|goleta|isla vista|montecito|summerland|carpinteria|ojai|ventura|solvang|buellton|los olivos|santa ynez|lompoc|santa maria|los alamos)$/i;
+
+async function fillFromDetailPages(out: RawCandidate[]): Promise<void> {
+  const todo = out.filter((c) => c.sourceUrl && !hasStreetNumber(c.address ?? '')).slice(0, DETAIL_CAP);
+  let i = 0;
+  const worker = async () => {
+    while (i < todo.length) {
+      const c = todo[i++];
+      try {
+        const loc = independentDetailLocation(await fetchHtml(c.sourceUrl as string, 'independent'));
+        if (!loc?.address || !hasStreetNumber(loc.address)) continue;
+        const listed = String((c.raw as { location?: string } | undefined)?.location ?? '').trim();
+        const town = TOWN.test(listed) ? listed : 'Santa Barbara';
+        c.address = /santa barbara|goleta|montecito|carpinteria|summerland|isla vista|ojai|solvang|, ca\b/i.test(loc.address)
+          ? loc.address : `${loc.address}, ${town}, CA`;
+        if (loc.venue) c.venueName = loc.venue;
+      } catch {
+        // One page failing keeps the listing's own location.
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: DETAIL_CONCURRENCY }, worker));
+}
+
 export const independent: SourceAdapter = {
   key: 'independent',
   label: 'The Independent',
@@ -75,9 +140,10 @@ export const independent: SourceAdapter = {
         explicitlyFree: false,
         sourceUrl,
         buyUrl: sourceUrl,
-        raw: { dateText, timeText },
+        raw: { dateText, timeText, location },
       });
     });
+    await fillFromDetailPages(out);
     return out;
   },
 };

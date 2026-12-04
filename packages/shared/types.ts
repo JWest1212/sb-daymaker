@@ -208,7 +208,10 @@ export type DropReason =
    *  place from a source that is not trusted for those). */
   | 'not_trusted'
   /** Rebuild Wave 2 (C9): a public suggestion with no page to check it against. */
-  | 'unverifiable_submission';
+  | 'unverifiable_submission'
+  /** Rebuild Wave 4 (R2): its own venue or address names a town outside the
+   *  area (Ojai, Solvang, Los Angeles...). */
+  | 'out_of_area';
 export interface GateResult {
   ok: boolean;
   candidate?: Candidate;

@@ -77,11 +77,14 @@ export function parseTimeToken(token: string): { h: number; m: number } | null {
 }
 
 /**
- * Parse the time range "9:00am to 10:30am" → start time { h, m }.
+ * Parse the time range "9:00am to 10:30am" (or with a hyphen or en dash) → start time { h, m }.
  * Returns null if the format doesn't match.
  */
 export function parseEventTime(range: string): { h: number; m: number } | null {
-  const start = range.split(' to ')[0].split('-')[0].trim();
+  // Rebuild Wave 4 (R2): the calendar now writes "10:00am\u201312:00pm" with
+  // an en dash and no spaces, which the old " to " / "-" split missed, so
+  // every timed library event was dropped as having no start time.
+  const start = range.split(/\s*(?:\bto\b|-|\u2013|\u2014)\s*/)[0].trim();
   return parseTimeToken(start);
 }
 

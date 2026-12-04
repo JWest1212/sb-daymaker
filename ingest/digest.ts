@@ -20,6 +20,7 @@ const REASON_LABEL: Record<string, string> = {
   no_source: 'no source', duplicate: 'duplicate',
   unverified: 'failed both checks', past_date: 'already past', long_run: 'runs over 14 days',
   not_trusted: 'undated item from an untrusted source', unverifiable_submission: 'suggestion that could not be checked',
+  out_of_area: 'outside the area',
 };
 
 export interface DigestSummary {

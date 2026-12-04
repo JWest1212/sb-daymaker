@@ -60,8 +60,12 @@ const STREETS: Record<string, Block[]> = {
   'mission canyon': [[1, 3999, 'mission_riviera']],
   // Montecito: Coast Village Road is in Montecito though the mail says Santa Barbara.
   'coast village': [[1, 1999, 'montecito_carpinteria']],
-  // Goleta: Hollister from the 5000 block west.
-  'hollister': [[5000, 7999, 'goleta_isla_vista']],
+  // Goleta: Hollister west of Upper State, from the 4100 block. The stretch
+  // up to Goleta's city line (Noleta) is mailed as Santa Barbara but is the
+  // Goleta Valley, which is how locals and the area pages treat it.
+  'hollister': [[4100, 7999, 'goleta_isla_vista']],
+  'turnpike': [[1, 999, 'goleta_isla_vista']],
+  'kellogg': [[1, 999, 'goleta_isla_vista']],
 };
 
 const SUFFIX = '(?:street|st|avenue|ave|boulevard|blvd|road|rd|way|drive|dr|lane|ln|place|pl)';

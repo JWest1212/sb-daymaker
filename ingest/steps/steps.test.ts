@@ -125,6 +125,19 @@ describe('check: the Wave 2 publish rule', () => {
     startISO: '2099-12-12T19:30:00-08:00', startStrategy: 'ai_extracted',
   };
 
+  it('drops a listing whose venue or address is in another town (Wave 4, R2)', () => {
+    const items: RawCandidate[] = [
+      { ...base, venueName: 'Ojai Art Center Theater', address: '113 S. Montgomery st., Ojai, CA', verification: { method: 'code' } },
+      { ...base, venueName: 'The Getty Center', address: 'The Getty Center', verification: { method: 'code' } },
+      { ...base, title: 'Ojai Valley Songs', verification: { method: 'code' } },
+      { ...base, title: 'Mission Hike', address: 'SB Mission, Laguna & Los Olivos St, Santa Barbara, CA', verification: { method: 'code' } },
+    ];
+    const { gated, drops, tally } = checkSource('site.example', items, FALLBACK_VENUES, 'generic');
+    expect(drops.map((d) => d.reason)).toEqual(['out_of_area', 'out_of_area']);
+    expect(tally.dropReasons.out_of_area).toBe(2);
+    expect(gated.map((g) => g.cand.title)).toEqual(['Ojai Valley Songs', 'Mission Hike']);
+  });
+
   it('publishes an AI-read event the code check verified', () => {
     const { gated, tally } = checkSource('site.example', [{ ...base, verification: { method: 'code' } }], FALLBACK_VENUES, 'generic');
     expect(gated).toHaveLength(1);
