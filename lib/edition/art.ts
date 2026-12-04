@@ -3,9 +3,14 @@
 // Rebuild Wave 5, task 3 (E7). The best four carry the same event art as the
 // site. The site serves it as WebP, which some mail apps (Outlook on Windows)
 // do not show, so each picture is converted once to a JPEG and kept in the
-// public edition-media bucket: art/<picture>-wide.jpg (640 by 360, for the
-// lead) and art/<picture>-square.jpg (240 by 240, for the other three). The
+// public edition-media bucket: art/s06/<picture>-wide.jpg (640 by 360, for the
+// lead) and art/s06/<picture>-square.jpg (240 by 240, for the other three). The
 // next edition that uses the same picture finds it there.
+//
+// The folder is named for the art set. When the set is replaced (S06 in
+// December 2026 replaced the first set, whose copies stay in art/ for emails
+// already sent), a new folder makes every picture convert again from the new
+// art instead of reusing an old copy cached for a year.
 //
 // This replaces the old step that copied Google and other outside photos into
 // the bucket (Wave 5, task 14): the email no longer carries outside photos.
@@ -16,6 +21,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 const BUCKET = "edition-media";
+const FOLDER = "art/s06";
 
 export type ArtShape = "wide" | "square";
 const SIZE: Record<ArtShape, { width: number; height: number }> = {
@@ -69,10 +75,10 @@ export async function emailArtUrl(
   const fallback = siteArtUrl(siteUrl, pic);
   if (!PIC_RE.test(pic)) return fallback;
   const name = `${pic}-${shape}.jpg`;
-  const path = `art/${name}`;
+  const path = `${FOLDER}/${name}`;
   const { data: pub } = sb.storage.from(BUCKET).getPublicUrl(path);
   try {
-    const { data: found } = await sb.storage.from(BUCKET).list("art", { search: name, limit: 5 });
+    const { data: found } = await sb.storage.from(BUCKET).list(FOLDER, { search: name, limit: 5 });
     if (found?.some((f) => f.name === name)) return pub.publicUrl;
     const webp = await source(pic);
     if (!webp) return fallback;
