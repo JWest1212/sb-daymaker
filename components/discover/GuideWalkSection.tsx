@@ -225,7 +225,10 @@ export function GuideWalkSection({ artId, stops, chapters, asides, stopCount, wa
                   return (
                     <g key={pos} className="sbd-gd-marker-btn" onClick={() => scrollToChapter(ch)} role="button" tabIndex={0} aria-label={`Jump to stop ${pos}`} onKeyDown={(e) => e.key === "Enter" && scrollToChapter(ch)}>
                       <circle cx={x} cy={y} r="13" fill="var(--paper)" />
-                      <circle cx={x} cy={y} r="10.5" fill="var(--terracotta)" />
+                      {/* Rebuild Wave 4, task 9: the number is text, so the
+                          disc uses the text-safe roof (5.7:1 with white), not
+                          the fill-only one (3.4:1). */}
+                      <circle cx={x} cy={y} r="10.5" fill="var(--roof-text)" />
                       <text x={x} y={y + 4} fill="var(--paper)">{pos}</text>
                     </g>
                   );

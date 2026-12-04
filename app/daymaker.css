@@ -92,25 +92,6 @@ body {
   outline-offset: 2px;
 }
 
-/* ---- The mark (V10) ------------------------------------------------------ */
-.sbd-mark {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  line-height: 1;
-}
-.sbd-mark__glyph {
-  flex: none;
-  display: block;
-}
-.sbd-mark__word {
-  font-family: var(--font-body);
-  font-weight: var(--weight-bold);
-  font-size: 1.3125rem; /* 21px: the wordmark's own size, beside a 28px mark */
-  letter-spacing: -0.01em;
-  color: var(--ink);
-}
-
 /* ---- Home: filter bar (V7, X3, X5) -------------------------------------- */
 .sbd-home {
   padding-top: var(--space-2);
