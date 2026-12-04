@@ -5,8 +5,10 @@
 // mark and the app icon only (V11). Drawn in code, so it is the same on every
 // page, in the share pages, the link previews and the error screens.
 //
-// The geometry is shared with the app icon generator (scripts/gen-icons.mjs)
-// and the link preview card (lib/seo/ogCard.tsx) through ARCH_PATH and friends.
+// December 4, 2026: the painted brand banner replaced the mark on the pages,
+// and Jim's painted pin replaced the arch app icon (scripts/gen-icons.mjs now
+// sizes that picture). The arch geometry stays here for anything that still
+// draws the mark.
 
 /** The arch, as a stroke, in a 32 by 32 box. */
 export const ARCH_PATH = "M7.5 28V15.5a8.5 8.5 0 0 1 17 0V28";

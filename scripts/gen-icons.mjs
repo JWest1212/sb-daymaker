@@ -1,75 +1,99 @@
 // scripts/gen-icons.mjs
 //
-// Rebuild Wave 3, task 2 (V10, V19). The app icon set: the arch with the sun in
-// it, on ink. Drawn from the same geometry as components/brand/Mark.tsx, so the
-// home screen icon and the mark on every page are one drawing.
+// The app icon set (December 4, 2026): Jim's painted icon, the roof red map pin
+// with the "D" over the Santa Barbara coast. It replaced the Wave 3 arch on
+// ink. Every size is made from the one source picture:
+//
+//   scripts/assets/app-icon-source.png   (180 x 180, the picture as Jim sent it)
 //
 //   node scripts/gen-icons.mjs
 //
-// Writes public/icon.svg, icon-192.png, icon-512.png, icon-maskable-512.png,
-// apple-icon-180.png and app/favicon.ico (a 32px PNG inside an .ico wrapper).
+// Writes public/apple-icon-180.png (the iPhone and iPad Home Screen icon, the
+// source's own pixels), icon-192.png and icon-512.png (Android and the install
+// splash), icon-maskable-512.png (Android's shaped icons), and app/favicon.ico
+// (16, 32 and 48 px). A larger source makes the 512 px sizes sharper: drop it
+// in at the same path and run this again.
 
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import sharp from "sharp";
 
-// Kept in step with components/brand/Mark.tsx.
-const ARCH_PATH = "M7.5 28V15.5a8.5 8.5 0 0 1 17 0V28";
-const SUN = { cx: 16, cy: 19.6, r: 4.4 };
-const HORIZON_PATH = "M11 24.6h10";
+const SOURCE = "scripts/assets/app-icon-source.png";
+const src = readFileSync(SOURCE);
+const meta = await sharp(src).metadata();
+console.log(`source ${meta.width} x ${meta.height}`);
 
-// From app/sbdaymaker_tokens.css.
-const INK = "#403A36";
-const WARM = "#E8BC6E";
-const ARCH = "#FFFFFF";
+const PNG = { compressionLevel: 9, adaptiveFiltering: true };
 
-/**
- * One icon. `inset` is how much of the square the drawing may use: 0.62 for a
- * plain icon, 0.5 for the maskable one (its outer ring may be cropped to a
- * circle), with `radius` for the rounded square of the plain icons.
- */
-function svg({ size, inset, radius }) {
-  const box = size * inset;
-  const scale = box / 32;
-  const off = (size - box) / 2;
-  const bg = radius
-    ? `<rect width="${size}" height="${size}" rx="${size * radius}" fill="${INK}"/>`
-    : `<rect width="${size}" height="${size}" fill="${INK}"/>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
-${bg}
-<g transform="translate(${off} ${off + scale * 1.2}) scale(${scale})" fill="none">
-<path d="${ARCH_PATH}" stroke="${ARCH}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="${SUN.cx}" cy="${SUN.cy}" r="${SUN.r}" fill="${WARM}"/>
-<path d="${HORIZON_PATH}" stroke="${ARCH}" stroke-width="2.4" stroke-linecap="round"/>
-</g>
-</svg>`;
+/** The whole picture at one size. Upscaling gets a light sharpen. */
+function sized(size) {
+  const img = sharp(src).removeAlpha().resize(size, size, { kernel: "lanczos3", fit: "cover" });
+  return size > meta.width ? img.sharpen({ sigma: 0.6 }) : img;
 }
 
-async function png(file, opts) {
-  await sharp(Buffer.from(svg(opts))).png({ compressionLevel: 9 }).toFile(file);
+async function write(file, size) {
+  await sized(size).png(PNG).toFile(file);
   console.log("wrote", file);
 }
 
-writeFileSync("public/icon.svg", svg({ size: 64, inset: 0.7, radius: 0.22 }) + "\n");
-console.log("wrote public/icon.svg");
-await png("public/icon-192.png", { size: 192, inset: 0.62, radius: 0 });
-await png("public/icon-512.png", { size: 512, inset: 0.62, radius: 0 });
-await png("public/icon-maskable-512.png", { size: 512, inset: 0.5, radius: 0 });
-await png("public/apple-icon-180.png", { size: 180, inset: 0.62, radius: 0 });
+await write("public/apple-icon-180.png", 180);
+await write("public/icon-192.png", 192);
+await write("public/icon-512.png", 512);
 
-// favicon.ico: an ICO directory with one 32px PNG entry.
-const fav = await sharp(Buffer.from(svg({ size: 32, inset: 0.78, radius: 0.22 }))).png().toBuffer();
-const header = Buffer.alloc(6);
-header.writeUInt16LE(0, 0);
-header.writeUInt16LE(1, 2);
-header.writeUInt16LE(1, 4);
-const entry = Buffer.alloc(16);
-entry.writeUInt8(32, 0);
-entry.writeUInt8(32, 1);
-entry.writeUInt8(0, 2);
-entry.writeUInt8(0, 3);
-entry.writeUInt16LE(1, 4);
-entry.writeUInt16LE(32, 6);
-entry.writeUInt32LE(fav.length, 8);
-entry.writeUInt32LE(22, 12);
-writeFileSync("app/favicon.ico", Buffer.concat([header, entry, fav]));
-console.log("wrote app/favicon.ico");
+// Maskable: Android may crop the icon to a circle as small as 80% of its width,
+// which would clip the top of the pin and its point. So the picture sits at 82%
+// in the middle, and its edge pixels are carried out to the corners (softened,
+// with the picture's own edge feathered into them): the sky runs on above, the
+// sea below, with no seam and no frame.
+{
+  const S = 512;
+  const inner = Math.round(S * 0.82);
+  const pad = Math.round((S - inner) / 2);
+  const feather = 14;
+  const front = await sized(inner).png().toBuffer();
+  const back = await sharp(front)
+    .extend({ top: pad, left: pad, bottom: S - inner - pad, right: S - inner - pad, extendWith: "copy" })
+    .blur(10)
+    .png()
+    .toBuffer();
+  const mask = await sharp(
+    Buffer.from(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${inner}" height="${inner}"><rect x="${feather}" y="${feather}" width="${inner - 2 * feather}" height="${inner - 2 * feather}" fill="#fff"/></svg>`,
+    ),
+  )
+    .blur(feather / 2.5)
+    .extractChannel(3)
+    .toBuffer();
+  const edged = await sharp(front).joinChannel(mask).png().toBuffer();
+  await sharp(back)
+    .composite([{ input: edged, left: pad, top: pad }])
+    .removeAlpha()
+    .png(PNG)
+    .toFile("public/icon-maskable-512.png");
+  console.log("wrote public/icon-maskable-512.png");
+}
+
+// favicon.ico: an ICO directory with 16, 32 and 48 px PNG entries.
+{
+  const sizes = [16, 32, 48];
+  const pngs = await Promise.all(sizes.map((s) => sized(s).png(PNG).toBuffer()));
+  const header = Buffer.alloc(6);
+  header.writeUInt16LE(0, 0);
+  header.writeUInt16LE(1, 2);
+  header.writeUInt16LE(sizes.length, 4);
+  let offset = 6 + 16 * sizes.length;
+  const entries = sizes.map((s, i) => {
+    const e = Buffer.alloc(16);
+    e.writeUInt8(s, 0);
+    e.writeUInt8(s, 1);
+    e.writeUInt8(0, 2);
+    e.writeUInt8(0, 3);
+    e.writeUInt16LE(1, 4);
+    e.writeUInt16LE(32, 6);
+    e.writeUInt32LE(pngs[i].length, 8);
+    e.writeUInt32LE(offset, 12);
+    offset += pngs[i].length;
+    return e;
+  });
+  writeFileSync("app/favicon.ico", Buffer.concat([header, ...entries, ...pngs]));
+  console.log("wrote app/favicon.ico");
+}
