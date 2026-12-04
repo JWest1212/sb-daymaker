@@ -1,4 +1,5 @@
-import { getThingBySlugOrIdOnce } from "@/lib/cachedData";
+import { getPublishedThingsCached, getThingBySlugOrIdOnce } from "@/lib/cachedData";
+import { buildVenuePage } from "@/lib/venuePage";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -165,7 +166,16 @@ export default async function ThingPage({
 
   // Rebuild Wave 3, task 6 (X12). Where it is: the venue (linked to its page),
   // then the area, then the street address on a line of its own.
-  const venue = t.type === "event" || t.type === "happyhour" ? resolveVenue(t, await getVenueIndex()) : null;
+  const venueIndex = t.type === "event" || t.type === "happyhour" ? await getVenueIndex() : null;
+  const venue = venueIndex ? resolveVenue(t, venueIndex) : null;
+  // Rebuild Wave 6 (task 3). A passed event's page stays and says so, with a
+  // link to its venue's page when that page exists (a venue known only from
+  // its own upcoming events has none once they are over).
+  const over = isOver(t, renderedAt);
+  const pastVenue =
+    over && venue && venueIndex && buildVenuePage(venue.key, await getPublishedThingsCached(), venueIndex, renderedAt)
+      ? { name: venue.name, href: `/venue/${venue.key}` }
+      : null;
   // A town alone ("Santa Barbara, Santa Barbara, CA") says nothing the area
   // does not, so it is shown only when it has a street or a place name.
   const rawAddress = t.address?.trim() || null;
@@ -209,7 +219,10 @@ export default async function ThingPage({
 
   // G2.5, Event / LocalBusiness + Breadcrumb JSON-LD for crawlers.
   // "<" escaped (Next's JSON-LD guide) so a scraped title can never close the tag.
-  const jsonLd = JSON.stringify(thingJsonLd(t, absoluteUrl(thingPath(t)), thingPath(t))).replace(/</g, "\\u003c");
+  // Rebuild Wave 6. The Event's location names the venue the page shows, when
+  // the row carries no venue name of its own (the resolver found it).
+  const ldThing = venue && !t.venue_name ? { ...t, venue_name: venue.name } : t;
+  const jsonLd = JSON.stringify(thingJsonLd(ldThing, absoluteUrl(thingPath(t)), thingPath(t))).replace(/</g, "\\u003c");
 
   return (
     <div className="sbd-page sbd-ev">
@@ -221,7 +234,7 @@ export default async function ThingPage({
 
       {/* R1 W2.2 and W7.3. Said before anything else, so a finished event is
           never read as an upcoming one. */}
-      {isOver(t, renderedAt) ? <ArchivedBanner startsAt={t.starts_at} /> : null}
+      {over ? <ArchivedBanner startsAt={t.starts_at} venue={pastVenue} /> : null}
 
       <img
         className="sbd-ev__pic"
@@ -262,7 +275,7 @@ export default async function ThingPage({
           title={t.title}
           path={thingPath(t)}
           directionsHref={directionsHref}
-          calendarHref={t.starts_at && !regular && !isOver(t, renderedAt) ? `/api/calendar/${t.id}` : null}
+          calendarHref={t.starts_at && !regular && !over ? `/api/calendar/${t.id}` : null}
         />
       </div>
 

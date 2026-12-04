@@ -32,6 +32,8 @@ import {
 } from './adapters/_shared/resolveNeighborhood';
 import { nearestArea, areaForNeighborhood, AREA_CANONICAL_NEIGHBORHOOD, AREA_BY_KEY, type AreaKey } from '../lib/areas';
 import venueData from './data/venues.json';
+import { loadVenueIndex } from '../lib/venueIndexData';
+import { resolveVenue, venueCoords, type VenueIndex } from '../lib/venueResolve';
 import { zoneForNeighborhood } from '../lib/zones';
 
 /** How far from an area's centre a coordinate may sit and still be called that
@@ -39,10 +41,12 @@ import { zoneForNeighborhood } from '../lib/zones';
  *  guess rather than a resolution. Roughly 2.5 miles. */
 export const MAX_CENTROID_DEGREES = 0.036;
 
-export type ResolveVia = 'venue' | 'seeded_venue' | 'source_venue' | 'postcode' | 'coordinates' | 'unresolved';
+export type ResolveVia = 'venue' | 'seeded_venue' | 'source_venue' | 'postcode' | 'coordinates' | 'venue_location' | 'unresolved';
 
 interface SeededVenue { match: string; area: AreaKey; note?: string; review?: boolean }
-interface SeededSource { key: string; area: AreaKey; note?: string }
+/** `neighborhood` names the town inside a combined area (Island Brewing is
+ *  Carpinteria, not Montecito), so the card can say so (Rebuild Wave 6). */
+interface SeededSource { key: string; area: AreaKey; note?: string; neighborhood?: Neighborhood }
 const SEEDED_VENUES = (venueData.venues as SeededVenue[]).map((v) => ({ ...v, needle: v.match.toLowerCase() }));
 const SEEDED_SOURCES = venueData.sources as SeededSource[];
 
@@ -102,9 +106,13 @@ export function areaForTown(address: string | null): AreaKey | null {
  *  calendar publishes events at that brewery; that is a resolution, not a guess.
  *  Listing sites (independent.com, the city calendar) are deliberately absent. */
 export function seededAreaForSource(source: string | null): AreaKey | null {
+  return seededSourceFor(source)?.area ?? null;
+}
+
+function seededSourceFor(source: string | null): SeededSource | null {
   if (!source) return null;
   const s = source.toLowerCase();
-  return SEEDED_SOURCES.find((x) => s.includes(x.key.toLowerCase()))?.area ?? null;
+  return SEEDED_SOURCES.find((x) => s.includes(x.key.toLowerCase())) ?? null;
 }
 
 export interface AreaResolvable {
@@ -115,6 +123,31 @@ export interface AreaResolvable {
   source: string | null;
   lat: number | null;
   lng: number | null;
+  /** Rebuild Wave 6. Where the row's venue stands (lib/venueResolve.ts), when
+   *  the row has no coordinates of its own and its venue is known. */
+  venueAt?: { lat: number; lng: number } | null;
+}
+
+/** The area whose centre a point is genuinely close to, or null (rule 5). */
+function closeArea(lat: number, lng: number): AreaKey | null {
+  const key = nearestArea(lat, lng);
+  const a = AREA_BY_KEY[key];
+  const near = Math.abs(a.lat - lat) <= MAX_CENTROID_DEGREES && Math.abs(a.lng - lng) <= MAX_CENTROID_DEGREES;
+  return near ? key : null;
+}
+
+/** Rebuild Wave 6. Where a row's venue stands, through the same venue resolver
+ *  the cards and venue pages use: a well-known venue's position, else the
+ *  venue registry's. Null when the venue is unknown or has no position. */
+export function venueLocationFor(
+  r: { venue_id?: string | null; venue_name?: string | null; address: string | null; source: string | null },
+  index: VenueIndex,
+): { lat: number; lng: number } | null {
+  const v = resolveVenue(
+    { venue_id: r.venue_id ?? null, venue_name: r.venue_name ?? null, address: r.address, source: r.source },
+    index,
+  );
+  return v ? venueCoords(v.key, index) : null;
 }
 
 /**
@@ -157,8 +190,8 @@ export function resolveArea(
 
   // 3. The source's own home venue, for single-venue sources only.
   {
-    const key = seededAreaForSource(r.source);
-    if (key) return { via: 'source_venue', neighborhood: AREA_CANONICAL_NEIGHBORHOOD[key] };
+    const src = seededSourceFor(r.source);
+    if (src) return { via: 'source_venue', neighborhood: src.neighborhood ?? AREA_CANONICAL_NEIGHBORHOOD[src.area] };
   }
 
   // 4. An unambiguous postcode. 122 of the unplaced rows sit in 93103, the
@@ -178,12 +211,18 @@ export function resolveArea(
   //    to one. A point out by the airport is not "Downtown" just because
   //    Downtown is the least-far centroid.
   if (r.lat != null && r.lng != null) {
-    const key = nearestArea(r.lat, r.lng);
-    const a = AREA_BY_KEY[key];
-    const near =
-      Math.abs(a.lat - r.lat) <= MAX_CENTROID_DEGREES &&
-      Math.abs(a.lng - r.lng) <= MAX_CENTROID_DEGREES;
-    if (near) return { via: 'coordinates', neighborhood: AREA_CANONICAL_NEIGHBORHOOD[key] };
+    const key = closeArea(r.lat, r.lng);
+    if (key) return { via: 'coordinates', neighborhood: AREA_CANONICAL_NEIGHBORHOOD[key] };
+  }
+
+  // 6. Rebuild Wave 6. Where the row's venue stands, by the same close-centre
+  //    rule: "33 E Canon Perdido St" is the Lobero, and the Lobero is
+  //    Downtown. Only for a row with no coordinates of its own, and only for a
+  //    venue the resolver knows with a position; a bare "Santa Barbara, CA"
+  //    names no venue and stays unresolved.
+  if ((r.lat == null || r.lng == null) && r.venueAt) {
+    const key = closeArea(r.venueAt.lat, r.venueAt.lng);
+    if (key) return { via: 'venue_location', neighborhood: AREA_CANONICAL_NEIGHBORHOOD[key] };
   }
 
   return { via: 'unresolved', neighborhood: null };
@@ -237,7 +276,7 @@ async function fetchCandidates(sb: SupabaseClient) {
   for (let from = 0; ; from += PAGE) {
     const { data, error } = await sb
       .from('things')
-      .select('id, title, status, source, address, lat, lng, neighborhood, nearby_zone, place_id, is_civic, starts_at, ends_at')
+      .select('id, title, status, source, address, lat, lng, neighborhood, nearby_zone, place_id, is_civic, starts_at, ends_at, venue_id, venue_name')
       .in('status', ['published', 'archived'])
       .order('id', { ascending: true })
       .range(from, from + PAGE - 1);
@@ -270,6 +309,8 @@ export async function backfillAreas(
     .select('name, name_norm, neighborhood, place_id, aliases');
   if (dictErr) throw new Error(`areas backfill dictionary: ${dictErr.message}`);
   const dictionary = (dictRows ?? []) as unknown as VenueDictEntry[];
+  // Rebuild Wave 6: the venue index, for rule 6 (where the venue stands).
+  const venueIndex = await loadVenueIndex(sb);
 
   const resolved: BackfillRow[] = [];
   const unresolved: BackfillRow[] = [];
@@ -277,8 +318,8 @@ export async function backfillAreas(
   const byArea: Record<string, number> = {};
 
   for (const r0 of rows) {
-    const r = r0 as typeof r0 & { place_id: string | null };
-    const { via, neighborhood } = resolveArea(r, dictionary);
+    const r = r0 as typeof r0 & { place_id: string | null; venue_id: string | null; venue_name: string | null };
+    const { via, neighborhood } = resolveArea({ ...r, venueAt: venueLocationFor(r, venueIndex) }, dictionary);
 
     const areaKey = areaForNeighborhood(neighborhood);
     const row: BackfillRow = {
@@ -288,7 +329,7 @@ export async function backfillAreas(
       areaLabel: areaKey ? AREA_BY_KEY[areaKey].label : null,
     };
     const h = host(r.source);
-    bySource[h] ??= { venue: 0, seeded_venue: 0, source_venue: 0, postcode: 0, coordinates: 0, unresolved: 0 };
+    bySource[h] ??= { venue: 0, seeded_venue: 0, source_venue: 0, postcode: 0, coordinates: 0, venue_location: 0, unresolved: 0 };
     bySource[h][via]++;
     if (neighborhood) {
       resolved.push(row);
@@ -342,13 +383,13 @@ export function formatBackfillReport(r: BackfillReport, sampleSize = 30): string
   L.push(`  rows scanned (published + archived) : ${r.scanned}`);
   L.push(`  rows with NO area at all            : ${r.candidates}`);
   L.push(`  would resolve                       : ${r.resolved.length}`);
-  for (const via of ['venue', 'seeded_venue', 'source_venue', 'postcode', 'coordinates'] as ResolveVia[]) {
+  for (const via of ['venue', 'seeded_venue', 'source_venue', 'postcode', 'coordinates', 'venue_location'] as ResolveVia[]) {
     L.push(`    via ${via.padEnd(30)} : ${r.resolved.filter((x) => x.via === via).length}`);
   }
   L.push(`  would remain unresolved             : ${r.unresolved.length}`);
   L.push('');
   L.push('  by source host (dict / seeded / source / zip / coords / unresolved):');
-  const total = (c: Record<ResolveVia, number>) => c.venue + c.seeded_venue + c.source_venue + c.postcode + c.coordinates + c.unresolved;
+  const total = (c: Record<ResolveVia, number>) => c.venue + c.seeded_venue + c.source_venue + c.postcode + c.coordinates + c.venue_location + c.unresolved;
   const sources = Object.entries(r.bySource).sort(([, a], [, b]) => total(b) - total(a));
   for (const [h, c] of sources.slice(0, 14)) {
     L.push(`     ${h.padEnd(34)} ${String(c.venue).padStart(4)} /${String(c.seeded_venue).padStart(5)} /${String(c.source_venue).padStart(5)} /${String(c.postcode).padStart(4)} /${String(c.coordinates).padStart(5)} /${String(c.unresolved).padStart(6)}`);

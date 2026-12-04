@@ -35,6 +35,9 @@ export function revalidatePublic() {
   // same catalog.
   revalidatePath("/venue/[key]", "page");
   revalidatePath("/api/home/month");
+  // Rebuild Wave 6: the lasting list pages and the sitemap read it too.
+  for (const p of ["/tonight", "/live-music", "/free", "/family", "/sitemap.xml"]) revalidatePath(p);
+  revalidatePath("/area/[slug]", "page");
 }
 
 /** Rebuild Wave 1 task 5 (R05). The cockpit access decision for this request:

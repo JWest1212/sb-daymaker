@@ -12,6 +12,8 @@ import { isOver } from "@/components/explore/derive";
 import { toFeedItem, type FeedItem } from "@/lib/home/feed";
 import { pictureFor, pictureVariants } from "@/lib/home/picture";
 import { regularWhen } from "@/lib/home/regular";
+import { sbDay } from "@/lib/explore";
+import { spanLabel } from "@/lib/lists/pages";
 import {
   KNOWN_VENUES,
   addressName,
@@ -32,6 +34,9 @@ export interface VenuePage {
   upcoming: FeedItem[];
   /** Weekly regulars here. */
   regulars: FeedItem[];
+  /** Rebuild Wave 6. The dates the upcoming list covers, "Dec 4 to Jan 30",
+   *  or null when nothing dated is listed. */
+  range: string | null;
 }
 
 function usefulAddress(a: string | null | undefined): string | null {
@@ -106,5 +111,10 @@ export function buildVenuePage(key: string, things: Thing[], index: VenueIndex, 
     .filter((t) => t.happening_tier === 2 && regularWhen(t))
     .map((t) => toFeedItem(t, index));
 
-  return { key, name, address, site, directionsHref, upcoming, regulars };
+  // A run that began before today counts from today, as on the lists.
+  const today = sbDay(nowMs);
+  const days = upcoming.map((i) => (i.day && i.day > today ? i.day : today)).sort();
+  const range = days.length ? spanLabel(days[0], days[days.length - 1]) : null;
+
+  return { key, name, address, site, directionsHref, upcoming, regulars, range };
 }

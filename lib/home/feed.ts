@@ -79,6 +79,9 @@ export function whereWord(t: Pick<Thing, "neighborhood" | "nearby_zone" | "addre
   const area = areaForThing(t);
   const town = townOf(t.address);
   if (area === "montecito_carpinteria" && town && town !== "Santa Barbara") return town;
+  // Rebuild Wave 6. A Carpinteria row whose address names no town (a venue
+  // name alone) still says Carpinteria, not the area's short "Montecito".
+  if (area === "montecito_carpinteria" && t.neighborhood === "carpinteria") return "Carpinteria";
   return area ? AREA_BY_KEY[area].short : town;
 }
 

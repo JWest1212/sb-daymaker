@@ -160,3 +160,13 @@ describe("eventJsonLd, Wave 2 (R06)", () => {
     expect(j.endDate).toBe("2026-12-13");
   });
 });
+
+describe("Event endDate is never before startDate (Wave 6)", () => {
+  it("drops an end that lands before the start, keeps a real one", () => {
+    const bad = eventJsonLd({ ...EVENT, starts_at: "2026-12-05T02:00:00+00:00", ends_at: "2026-12-04T20:00:00+00:00" }, "https://x/e");
+    expect(bad.endDate).toBeUndefined();
+    expect(bad.startDate).toBe("2026-12-05T02:00:00+00:00");
+    const good = eventJsonLd(EVENT, "https://x/e");
+    expect(good.endDate).toBe(EVENT.ends_at);
+  });
+});

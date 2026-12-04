@@ -95,9 +95,27 @@ export function hasEnded(
   nowMs: number,
 ): boolean {
   if (row.starts_at == null) return false;
+  const stated = trustedEnd(row.starts_at, row.ends_at);
   const end =
-    row.ends_at != null
-      ? new Date(row.ends_at).getTime()
+    stated != null
+      ? new Date(stated).getTime()
       : new Date(row.starts_at).getTime() + ASSUMED_EVENT_HOURS * HOUR_MS;
   return end < nowMs;
+}
+
+/**
+ * Rebuild Wave 6. The stated end, when it can be true: an end before the start
+ * is no end at all. Some rows landed with the page's local end time stored as
+ * if it were UTC ("6 to 9 pm" ending at 1 PM the same day), which made a
+ * Friday night show read as over by Friday noon. Such an end is ignored, so the
+ * event runs its assumed length from its real start. An unreadable end is
+ * ignored the same way.
+ */
+export function trustedEnd(startsAt: string | null, endsAt: string | null): string | null {
+  if (endsAt == null) return null;
+  const end = Date.parse(endsAt);
+  if (Number.isNaN(end)) return null;
+  if (startsAt == null) return endsAt;
+  const start = Date.parse(startsAt);
+  return Number.isNaN(start) || end >= start ? endsAt : null;
 }

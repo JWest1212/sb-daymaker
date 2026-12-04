@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   hasEnded,
+  trustedEnd,
   freshnessOrFilter,
   freshnessCutoff,
   startFallbackCutoff,
@@ -100,5 +101,27 @@ describe("hasEnded (R1 W7.3, SHR-002)", () => {
   });
   it("an undated place never 'ends'", () => {
     expect(hasEnded({ starts_at: null, ends_at: null }, NOW)).toBe(false);
+  });
+});
+
+// Rebuild Wave 6. Rows that landed with the page's local end time stored as
+// UTC: "6 to 9 pm" on Friday, Dec 4 starting 02:00Z Saturday and "ending"
+// 21:00Z Friday. Read as is, the show was over at 1 PM, before it began.
+describe("an end before the start is no end (Wave 6)", () => {
+  const show = { starts_at: "2026-12-05T02:00:00+00:00", ends_at: "2026-12-04T21:00:00+00:00" };
+
+  it("trustedEnd drops it, keeps a real end, and keeps an end with no start", () => {
+    expect(trustedEnd(show.starts_at, show.ends_at)).toBeNull();
+    expect(trustedEnd(show.starts_at, "2026-12-05T05:00:00+00:00")).toBe("2026-12-05T05:00:00+00:00");
+    expect(trustedEnd(show.starts_at, show.starts_at)).toBe(show.starts_at);
+    expect(trustedEnd(null, "2026-12-05T05:00:00+00:00")).toBe("2026-12-05T05:00:00+00:00");
+    expect(trustedEnd(show.starts_at, "not a date")).toBeNull();
+    expect(trustedEnd(show.starts_at, null)).toBeNull();
+  });
+
+  it("hasEnded does not call the show over at Friday noon, and does once it has run", () => {
+    expect(hasEnded(show, Date.parse("2026-12-04T20:30:00Z"))).toBe(false); // Fri 12:30 PM
+    expect(hasEnded(show, Date.parse("2026-12-05T03:00:00Z"))).toBe(false); // Fri 7 PM, on now
+    expect(hasEnded(show, Date.parse("2026-12-05T06:30:00Z"))).toBe(true); // start + 4h, past
   });
 });

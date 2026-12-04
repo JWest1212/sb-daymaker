@@ -12,15 +12,29 @@ import { eventDateWithYear } from "@/lib/format/eventTime";
  * simply says what it is, up front, before the visitor reads the rest as if it
  * were an upcoming event.
  */
-export function ArchivedBanner({ startsAt }: { startsAt: string | null }) {
+export function ArchivedBanner({
+  startsAt,
+  venue = null,
+}: {
+  startsAt: string | null;
+  /** Rebuild Wave 6 (task 3). The venue's page, when it has one: the passed
+   *  event points to what is next there. */
+  venue?: { name: string; href: string } | null;
+}) {
   const when = startsAt ? eventDateWithYear(startsAt) : null;
   return (
     <aside className="sbd-archived" role="note">
       <p className="sbd-archived__line">
         {when ? `This already happened on ${when}.` : "This already happened."}{" "}
-        <Link href="/" className="sbd-archived__link">
-          Here is what else is on.
-        </Link>
+        {venue ? (
+          <Link href={venue.href} className="sbd-archived__link">
+            See what&rsquo;s next at {venue.name}.
+          </Link>
+        ) : (
+          <Link href="/" className="sbd-archived__link">
+            Here is what else is on.
+          </Link>
+        )}
       </p>
     </aside>
   );

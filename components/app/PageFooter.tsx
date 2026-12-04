@@ -7,6 +7,18 @@ import { usePathname } from "next/navigation";
 import { useTour } from "@/components/tour/useTour";
 import { HOW_IT_WORKS, PROMISE, SUGGEST } from "@/lib/strings";
 
+/** Rebuild Wave 6 (T7). The lasting lists (lib/lists/pages.ts), linked from
+ *  every page so people and crawlers can reach them; the area pages are linked
+ *  from each list. Written out here so this client component does not pull the
+ *  list builders into the browser bundle. */
+const LISTS = [
+  { href: "/tonight", label: "Tonight" },
+  { href: "/weekend", label: "This weekend" },
+  { href: "/live-music", label: "Live music" },
+  { href: "/free", label: "Free" },
+  { href: "/family", label: "Family" },
+];
+
 /**
  * R1 W7.8 (A11Y-005). The same landmark set on every page.
  *
@@ -24,6 +36,13 @@ export function PageFooter({ showTour = true }: { showTour?: boolean }) {
       {/* S3. The promise, said once on the page, here. */}
       <p className="sbd-pagefoot__promise">{PROMISE}</p>
       <p className="sbd-foot__trust">No accounts, no login wall. Saves live on your device.</p>
+      <nav className="sbd-pagefoot__lists" aria-label="Lists">
+        {LISTS.filter((l) => l.href !== pathname).map((l) => (
+          <Link key={l.href} href={l.href} className="sbd-pagefoot__link">
+            {l.label}
+          </Link>
+        ))}
+      </nav>
       <nav className="sbd-pagefoot__nav" aria-label="More">
         {pathname !== "/submit" ? (
           <Link href="/submit" className="sbd-foot__submit sbd-pagefoot__link">

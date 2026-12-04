@@ -68,6 +68,37 @@ function daysBetween(a: string, b: string): number {
   return Math.round((Date.UTC(by, bm - 1, bd) - Date.UTC(ay, am - 1, ad)) / 86_400_000);
 }
 
+const LOCAL_CLOCK = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::\d{2}(?:\.\d+)?)?$/;
+
+/**
+ * Rebuild Wave 6. The end a timed event lands with. The page reader gives an
+ * end as the page states it, "2026-12-04T21:00" with no zone; stored as is,
+ * the database read it as UTC and a 6 to 9 pm show "ended" at 1 PM. A clock
+ * time with no zone is Santa Barbara time; a bare date is that day's 23:59;
+ * an end that carries its own zone stays as given. An end that is unreadable
+ * or before the start lands as no end at all: the event then runs its assumed
+ * length, and nothing guesses a time.
+ */
+export function landedEnd(endISO: string | undefined, startISO: string | null): string | null {
+  if (!endISO) return null;
+  const raw = endISO.trim();
+  let end: string | null = null;
+  const local = raw.match(LOCAL_CLOCK);
+  const day = raw.match(DATE_ONLY);
+  if (local) {
+    const [, y, mo, d, hh, mm] = local.map(Number);
+    end = sbISO(y, mo, d, hh, mm);
+  } else if (day) {
+    const [, y, mo, d] = day.map(Number);
+    end = sbISO(y, mo, d, 23, 59);
+  } else if (!Number.isNaN(Date.parse(raw))) {
+    end = raw;
+  }
+  if (!end) return null;
+  if (startISO && Date.parse(end) < Date.parse(startISO)) return null;
+  return end;
+}
+
 /** SB-local midnight of the first day and 23:59 of the last. */
 export function allDayInstants(d: { start: string; end: string }): { startsAt: string; endsAt: string } {
   const [sy, sm, sd] = d.start.split('-').map(Number);
@@ -201,7 +232,7 @@ export function gate(c: RawCandidate, venues: VenueRecord[] = FALLBACK_VENUES, n
     price_band: mapPrice(c),
     time_of_day_fit: startISO ? bucketTod(startISO) : (recurringTod(c) ?? tod3Default(c)),
     starts_at: startISO ?? allDayAt?.startsAt ?? null,
-    ends_at: allDayAt ? allDayAt.endsAt : (c.endISO ?? null),
+    ends_at: allDayAt ? allDayAt.endsAt : landedEnd(c.endISO, startISO),
     all_day: !!allDayAt,
     verify_method: c.verification?.method === 'code' || c.verification?.method === 'second_check' ? c.verification.method : 'source',
     buy_url: c.buyUrl,
