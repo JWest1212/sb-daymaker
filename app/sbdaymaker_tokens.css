@@ -1,27 +1,36 @@
 /* sbdaymaker_tokens.css · Rebuild Wave 3 (December 2026) · design-system source of truth
    ==========================================================================
-   SB Daymaker design tokens: "Pacific light" (spec V1, V2, V5, V6).
-   A small system on purpose: 10 colors, 7 type sizes, 2 shadows, one radius
-   scale. Build against these; never hardcode a hex in a component.
+   SB Daymaker design tokens. Layout, type and shape from Rebuild Wave 3
+   (spec V1, V2, V5, V6); colors from the "Soft terracotta" palette (3D),
+   chosen December 4, 2026 because it sits closest to the S06 Mission fresco
+   art. A small system on purpose: 12 colors, 7 type sizes, 2 shadows, one
+   radius scale. Build against these; never hardcode a hex in a component.
 
-   Accessibility usage rule: small text uses --ink, --muted or --accent only
-   (each clears 4.5:1 on --surface and on --ground). --warm is a fill for
+   The palette's roles: stucco is the page (--ground), ocean is links,
+   buttons, tabs and the nav (--accent), roof red is event times and saved
+   hearts (--roof-text, --roof), sun is anything live (--warm), ink is text.
+
+   Accessibility usage rule: small text uses --ink, --muted, --accent or
+   --roof-text only (each clears 4.5:1 on --surface and on --ground). --roof
+   is for hearts, icons and fills, never small text. --warm is a fill for
    anything live (the live dot, the live tag) and carries --ink text, never
    the other way round.
    ========================================================================== */
 
 :root {
-  /* ---- COLOR (10) ------------------------------------------------------- */
-  --ground:      #F4F7FA;  /* page background (tinted)                      */
+  /* ---- COLOR (12) ------------------------------------------------------- */
+  --ground:      #FAF5EC;  /* page background: stucco                       */
   --surface:     #FFFFFF;  /* cards, sheets, bars                           */
-  --ink:         #0E2238;  /* primary text            (15.6:1 on surface)   */
-  --muted:       #5B6B7C;  /* secondary text          ( 5.5:1 on surface)   */
-  --rule:        #E1E7EE;  /* hairlines, dividers                           */
-  --accent:      #0B6BCB;  /* links, when lines, active ( 5.3:1 on surface) */
-  --accent-soft: #E7F0FA;  /* selected chip ground, quiet highlights        */
-  --warm:        #F2A33A;  /* anything live: dot, live tag (fill only)      */
-  --warm-soft:   #FDF0DC;  /* the "New" tag ground                          */
-  --danger:      #B42318;  /* errors only                   (6.6:1)          */
+  --ink:         #403A36;  /* primary text            (11.2:1 on surface)   */
+  --muted:       #686360;  /* secondary text          ( 5.9:1 on surface)   */
+  --rule:        #E6E5E5;  /* hairlines, dividers                           */
+  --accent:      #377196;  /* links, buttons, active  ( 5.3:1 on surface)   */
+  --accent-soft: #E8F1F6;  /* selected chip ground, quiet highlights        */
+  --roof:        #C27A5D;  /* saved hearts, fills, icons (3.4:1, no text)   */
+  --roof-text:   #99553A;  /* event times, when lines ( 5.7:1 on surface)   */
+  --warm:        #E8BC6E;  /* anything live: dot, live tag (fill only)      */
+  --warm-soft:   #FBF4E8;  /* the "New" tag ground                          */
+  --danger:      #B42318;  /* errors only               (6.6:1 on surface)  */
 
   /* Semantic names the components read. */
   --bg:         var(--ground);
@@ -73,8 +82,8 @@
   --radius-pill:    999px; /* the live tag only                  */
 
   /* ---- SHADOW (V5): two ------------------------------------------------- */
-  --shadow-card:  0 1px 2px rgba(14, 34, 56, .06), 0 8px 22px rgba(14, 34, 56, .08);
-  --shadow-sheet: 0 -8px 32px rgba(14, 34, 56, .16);
+  --shadow-card:  0 1px 2px rgba(64, 58, 54, .06), 0 8px 22px rgba(64, 58, 54, .08);
+  --shadow-sheet: 0 -8px 32px rgba(64, 58, 54, .16);
 
   /* ---- MOTION (V15): small and purposeful -------------------------------- */
   --ease-out:  cubic-bezier(0.16, 1, 0.3, 1);
@@ -83,29 +92,33 @@
   --dur-pulse: 2400ms;  /* the slow live dot          */
 
   /* ---- LAYOUT ------------------------------------------------------------ */
-  --sbd-header-h: calc(56px + env(safe-area-inset-top, 0px)); /* the brand bar */
+  /* The brand banner scrolls away with the page (December 4, 2026), so
+     sticky bars pin to the top of the screen, below any notch. */
+  --sbd-header-h: env(safe-area-inset-top, 0px);
 
   /* ---- LEGACY NAMES -------------------------------------------------------
      Surfaces not yet rebuilt (guides, share pages, the cockpit) still read the
      old names. Each now points at the new palette, so nothing renders in the
      retired colors while those screens wait for their pass. Do not use these
-     in new code; Wave 9 deletes whatever is still unreferenced.            */
+     in new code; Wave 9 deletes whatever is still unreferenced. The few
+     hex values here are Soft terracotta colors the guides still need (a
+     deep ocean, the roof tint, gold and ridge-green text that clear 4.5:1). */
   --plaster: var(--ground);
   --plaster-2: var(--rule);
   --paper: var(--surface);
   --ink-2: var(--muted);
   --pacific: var(--accent);
-  --pacific-dark: var(--ink);
-  --terracotta: var(--accent);
-  --tile-light: var(--accent-soft);
+  --pacific-dark: #2C5976;
+  --terracotta: var(--roof);
+  --tile-light: #F4E7E2;
   --gold: var(--warm);
-  --sage: var(--muted);
+  --sage: #809373;
   --line: var(--rule);
   --purple: var(--accent);
-  --forest: var(--accent);
-  --gold-text: var(--ink);
-  --sage-text: var(--muted);
-  --terra-text: var(--accent);
+  --forest: var(--sage-text);
+  --gold-text: #926517;
+  --sage-text: #64745A;
+  --terra-text: var(--roof-text);
   --gold-nav-active: var(--accent);
   --tod-morning: var(--accent);
   --tod-midday: var(--accent);
@@ -118,9 +131,9 @@
   --sev-low: var(--accent);
   --rag-red: rgba(180, 35, 24, .14);
   --rag-red-2: rgba(180, 35, 24, .26);
-  --rag-amber: rgba(242, 163, 58, .18);
-  --rag-green: rgba(11, 107, 203, .12);
-  --rag-green-2: rgba(11, 107, 203, .24);
+  --rag-amber: rgba(232, 188, 110, .18);
+  --rag-green: rgba(55, 113, 150, .12);
+  --rag-green-2: rgba(55, 113, 150, .24);
   --text-3xl: var(--text-2xl);
   --radius-sm: var(--radius-control);
   --radius-md: var(--radius-control);

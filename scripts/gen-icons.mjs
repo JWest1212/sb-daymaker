@@ -18,8 +18,8 @@ const SUN = { cx: 16, cy: 19.6, r: 4.4 };
 const HORIZON_PATH = "M11 24.6h10";
 
 // From app/sbdaymaker_tokens.css.
-const INK = "#0E2238";
-const WARM = "#F2A33A";
+const INK = "#403A36";
+const WARM = "#E8BC6E";
 const ARCH = "#FFFFFF";
 
 /**

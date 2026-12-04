@@ -9,8 +9,8 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: "/",
     display: "standalone",
     // Rebuild Wave 3 (V1): the page ground, so the splash and the bar match.
-    background_color: "#F4F7FA",
-    theme_color: "#F4F7FA",
+    background_color: "#FAF5EC",
+    theme_color: "#FAF5EC",
     orientation: "portrait",
     icons: [
       { src: "/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },

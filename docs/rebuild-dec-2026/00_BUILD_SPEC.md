@@ -134,6 +134,8 @@ Owner checks K1 to K5 were not answered. They are Owner actions in Wave 0.
 
 ---
 
+> **Changed, December 4, 2026.** V1: the colors are now the Soft terracotta palette (3D), with the roof red for event times and saved hearts; the values and their contrast are in `app/sbdaymaker_tokens.css`. V12: the compact brand bar is replaced by Jim's painted brand banner, shown whole across the top with search over it, scrolling away with the page. See the changelog.
+
 ## 3. Where answers collided, and how each is resolved
 
 1. **D3 says a failed date check "waits for you". C3 says nothing waits.** C3 wins because Jim wants near-zero cockpit time. A failed code check goes to one second AI check. Pass publishes, anything else is dropped and counted. There is no review queue.

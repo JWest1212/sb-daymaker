@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Wordmark } from "@/components/brand/Mark";
+import { BannerImage } from "@/components/brand/Banner";
 
 /**
  * R1 W7.3 (SHR-002). The frame every recipient page sits in: /s, /p, /r and
@@ -8,7 +8,7 @@ import { Wordmark } from "@/components/brand/Mark";
  *
  * A friend opening a shared link used to land on a page that never said what
  * SB Daymaker is: no mark, no header, one line reading "Someone shared these
- * with you". This puts the same wordmark the app wears at the top, one line
+ * with you". This puts the same banner the app wears at the top, one line
  * saying what the site is, and a way in that is always there, with the four
  * landmarks (header, main, nav, footer) a screen reader expects on every page.
  */
@@ -29,10 +29,12 @@ export function PublicFrame({
     <div className="sbd-public">
       <a href="#main" className="sbd-skip">Skip to content</a>
       <header className="sbd-public__hd">
-        <div className="sbd-public__inner">
-          <Link href="/" className="sbd-bar__home" aria-label="Daymaker, home">
-            <Wordmark />
+        <div className="sbd-public__banner">
+          <Link href="/" className="sbd-bar__home" aria-label="Santa Barbara Daymaker, home">
+            <BannerImage />
           </Link>
+        </div>
+        <div className="sbd-public__inner">
           <p className="sbd-public__explainer">{explainer}</p>
         </div>
       </header>

@@ -54,8 +54,8 @@ export function DetailActions({
           name="heart"
           size={20}
           strokeWidth={2}
-          fill={saved ? "var(--accent)" : "none"}
-          stroke={saved ? "var(--accent)" : "currentColor"}
+          fill={saved ? "var(--roof)" : "none"}
+          stroke={saved ? "var(--roof)" : "currentColor"}
         />
         <span>{saved ? "Saved" : "Save"}</span>
       </button>
