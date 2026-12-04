@@ -1,104 +1,129 @@
 // lib/edition/send.ts
 //
-// The send path (edition_build_spec.md §7). Only ever called from Next.js API
-// routes (the send cron, and later a cockpit "send now" override), never the
-// ingest worker, safe to mark server-only, unlike draft.ts.
+// Rebuild Wave 5, tasks 1 and 5. The Thursday send, on the server (Vercel
+// Cron at 07:00 Pacific, or the cockpit's approve after the time passed).
 //
-// Renders ONCE (spec §0.6 / §6.1, byte-identical per recipient except the
-// unsubscribe link): the email HTML/text is built a single time with a
-// sentinel token in place of the unsubscribe URL, then each recipient's real
-// batch-send message is that same string with the sentinel substituted for
-// their own token. No per-recipient re-render.
+//   1. Sending must be switched on (app_settings.edition_sending; off until Jim
+//      approves Gate D).
+//   2. The edition must be a draft or approved: never one that is held or sent.
+//   3. The list is rebuilt as of now and the checks run again on the four
+//      drafted picks (a pick that has gone bad is replaced from the shortlist).
+//   4. Hold: do not send, mark it held, alert. Short or send: send to the list,
+//      store exactly what went out, refresh the public pages. A short edition
+//      also tells Jim (C2: "an edition held back or sent short").
 
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { loadRenderableEdition } from "./renderData";
-import { renderEditionEmailHtml, renderEditionPlainText } from "./render";
-import { stripEmDashes } from "./emdash";
-import { sendEmailBatch } from "../email";
-
-const UNSUB_SENTINEL = "__SBD_UNSUB_TOKEN__";
-const BATCH_SIZE = 100; // Resend's per-call cap
+import { revalidatePath } from "next/cache";
+import { getPublishedThings } from "@/lib/things";
+import { loadVenueIndex } from "@/lib/venueIndexData";
+import { sendAlertOnce } from "@/lib/alerts";
+import { artFromSite, emailArtUrl } from "./art";
+import { assembleEdition, loadLastIntakeAt, loadLedIds, sendingEnabled, siteUrlFromEnv } from "./build";
+import { checkLines, linkWorks } from "./checks";
+import type { EditionContent } from "./content";
+import { sendToList } from "./deliver";
+import { holdReason } from "./draft";
 
 export interface SendResult {
   ok: boolean;
   sent: number;
+  verdict?: "send" | "short" | "hold";
   skipReason?: string;
 }
 
-export async function sendEdition(sb: SupabaseClient, editionDate: string): Promise<SendResult> {
-  const { data: ed, error: edErr } = await sb
+export async function sendEdition(sb: SupabaseClient, editionDate: string, now: number = Date.now()): Promise<SendResult> {
+  if (!(await sendingEnabled(sb))) {
+    return { ok: false, sent: 0, skipReason: "sending is switched off until Jim approves Gate D" };
+  }
+  const { data: ed, error } = await sb
     .from("editions")
-    .select("id, status")
+    .select("id, status, content")
     .eq("edition_date", editionDate)
     .maybeSingle();
-  if (edErr) throw new Error(`send: edition select failed: ${edErr.message}`);
+  if (error) throw new Error(`send: edition read failed: ${error.message}`);
   if (!ed) return { ok: false, sent: 0, skipReason: "no edition for this date" };
-
-  // Spec §7.2: an edition sends at its normal time whether it was explicitly
-  // approved or just never touched ('draft'), approving is optional, not
-  // required, so the twice-a-week promise holds either way. 'skipped' (Hold)
-  // is the one deliberate exception: an operator clicking Hold is an explicit
-  // "do not send this" and must actually stop the send, not just be a note.
-  // 'failed' (nothing was ever built) and 'sent' (already went out) are also
-  // excluded.
-  if (!["draft", "approved"].includes(ed.status)) {
-    const reason = ed.status === "skipped"
-      ? "status is 'skipped', operator put this edition on hold, so it will NOT send"
-      : `status is '${ed.status}', not eligible to send`;
-    return { ok: false, sent: 0, skipReason: reason };
+  if (!["draft", "approved"].includes(ed.status as string)) {
+    return { ok: false, sent: 0, skipReason: `edition is ${ed.status}, not sent` };
   }
 
-  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.sbdaymaker.com").replace(/\/+$/, "");
-  const edition = await loadRenderableEdition(sb, editionDate, { siteUrl, unsubscribeToken: UNSUB_SENTINEL, dropEndedAt: Date.now() }, true);
-  if (!edition) return { ok: false, sent: 0, skipReason: "could not render edition" };
+  const { data: picks } = await sb
+    .from("edition_picks")
+    .select("thing_id, slot, position")
+    .eq("edition_id", ed.id);
+  const ordered = (picks ?? [])
+    .filter((p) => p.slot === "hero" || p.slot === "secondary")
+    .sort((a, b) => (a.slot === b.slot ? (a.position as number) - (b.position as number) : a.slot === "hero" ? -1 : 1))
+    .map((p) => p.thing_id as string);
+  const drafted = ed.content as EditionContent | null;
 
-  const subject = stripEmDashes(edition.subject); // belt-and-suspenders, an operator-edited subject may not be clean
-  const htmlTemplate = renderEditionEmailHtml(edition);
-  const textTemplate = renderEditionPlainText(edition);
+  const siteUrl = siteUrlFromEnv();
+  const [things, venues, ledIds, lastIntakeAt] = await Promise.all([
+    getPublishedThings(new Date(now), sb),
+    loadVenueIndex(sb),
+    loadLedIds(sb, editionDate),
+    loadLastIntakeAt(sb),
+  ]);
+  const built = await assembleEdition({
+    editionDate,
+    things,
+    venues,
+    now,
+    ledIds,
+    pinId: drafted?.chosenBy === "pin" ? ordered[0] ?? null : null,
+    lastIntakeAt,
+    siteUrl,
+    choose: {
+      mode: "stored",
+      ids: ordered,
+      chosenBy: drafted?.chosenBy ?? "editor",
+      chosen: "the four drafted on Wednesday",
+    },
+    linkCheck: (url, own) => linkWorks(url, own),
+    image: (pic, shape) => emailArtUrl(sb, pic, shape, artFromSite(siteUrl), siteUrl),
+  });
+  const { content, checks } = built;
 
-  // Spec §7.3: confirmed subscribers only, excludes pending, unsubscribed,
-  // bounced, complained by construction (not just convention).
-  const { data: subs, error: subErr } = await sb
-    .from("subscribers")
-    .select("email, unsubscribe_token")
-    .eq("status", "confirmed");
-  if (subErr) throw new Error(`send: subscribers select failed: ${subErr.message}`);
-  const recipients = subs ?? [];
-
-  const nowIso = new Date().toISOString();
-  if (!recipients.length) {
-    await sb.from("editions").update({ status: "sent", sent_at: nowIso, sent_count: 0 }).eq("id", ed.id);
-    return { ok: true, sent: 0 };
-  }
-
-  const allIds: string[] = [];
-  for (let i = 0; i < recipients.length; i += BATCH_SIZE) {
-    const chunk = recipients.slice(i, i + BATCH_SIZE);
-    const messages = chunk.map((r) => {
-      const oneClickUrl = `${siteUrl}/api/unsubscribe?token=${r.unsubscribe_token}`;
-      return {
-        to: r.email as string,
-        subject,
-        html: htmlTemplate.replaceAll(UNSUB_SENTINEL, r.unsubscribe_token as string),
-        text: textTemplate.replaceAll(UNSUB_SENTINEL, r.unsubscribe_token as string),
-        headers: {
-          "List-Unsubscribe": `<${oneClickUrl}>`,
-          "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
-        },
-        tags: [{ name: "edition_id", value: ed.id }],
-      };
+  if (checks.verdict === "hold" || !content) {
+    await sb
+      .from("editions")
+      .update({ status: "skipped", skip_reason: holdReason(checks), checks, ...(content ? { content } : {}) })
+      .eq("id", ed.id);
+    await sendAlertOnce(sb, {
+      condition: `edition_held_${editionDate}`,
+      subject: `the ${editionDate} edition was held at the send`,
+      lines: ["The checks at the send did not pass, so nothing went to the list.", ...checkLines(checks)],
+      detail: { editionId: ed.id },
     });
-    const res = await sendEmailBatch(messages);
-    if (res.ok) allIds.push(...res.ids);
+    return { ok: false, sent: 0, verdict: "hold", skipReason: "held by the checks" };
   }
 
-  await sb.from("editions").update({
-    status: "sent",
-    sent_at: nowIso,
-    sent_count: recipients.length,
-    resend_broadcast_id: allIds.slice(0, 50).join(","),
-  }).eq("id", ed.id);
+  // Claim the send first, so a second cron call or a cockpit click at the same
+  // moment cannot send twice.
+  const { data: claimed } = await sb
+    .from("editions")
+    .update({ status: "sent", sent_at: new Date(now).toISOString(), content, checks, subject: content.subject, preheader: content.preheader })
+    .eq("id", ed.id)
+    .in("status", ["draft", "approved"])
+    .select("id");
+  if (!claimed?.length) return { ok: false, sent: 0, skipReason: "another send already took this edition" };
 
-  return { ok: true, sent: recipients.length };
+  const res = await sendToList(sb, ed.id as string, content, siteUrl);
+  await sb
+    .from("editions")
+    .update({ sent_count: res.accepted, resend_broadcast_id: res.ids.slice(0, 50).join(",") })
+    .eq("id", ed.id);
+
+  if (checks.verdict === "short") {
+    await sendAlertOnce(sb, {
+      condition: `edition_short_${editionDate}`,
+      subject: `the ${editionDate} edition went out short (quiet weekend)`,
+      lines: checkLines(checks),
+    });
+  }
+
+  revalidatePath("/weekend");
+  revalidatePath(`/edition/${editionDate}`);
+  revalidatePath("/digest/sample");
+  return { ok: res.accepted === res.recipients, sent: res.accepted, verdict: checks.verdict };
 }

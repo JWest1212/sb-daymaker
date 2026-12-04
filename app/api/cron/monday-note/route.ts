@@ -7,6 +7,7 @@ import { sendEmail } from "@/lib/email";
 import {
   WEEKLY_TARGET, countErrorsSince, countLiveNext7Days, latestBackup, loadIntakeHealth,
 } from "@/lib/healthServer";
+import { loadEditionStats, statsLine } from "@/lib/edition/stats";
 
 export const dynamic = "force-dynamic";
 
@@ -33,11 +34,12 @@ export async function GET(req: NextRequest) {
   let allClear: boolean;
   try {
     const weekAgo = new Date(now.getTime() - 7 * 86_400_000).toISOString();
-    const [health, live, errors, backup] = await Promise.all([
+    const [health, live, errors, backup, email] = await Promise.all([
       loadIntakeHealth(sb, now),
       countLiveNext7Days(sb, now),
       countErrorsSince(sb, weekAgo),
       latestBackup(sb),
+      loadEditionStats(sb, now).catch(() => null),
     ]);
     const liveOk = live >= WEEKLY_TARGET.min;
     allClear = health.level === "green" && liveOk && (errors ?? 0) === 0;
@@ -50,6 +52,8 @@ export async function GET(req: NextRequest) {
         (health.counts.paused ? `, ${health.counts.paused} paused` : "") + ".",
       errors == null ? "Site errors this week: not counted yet (the error table is not set up)." : `Site errors this week: ${errors}.`,
       backup ? `Latest backup: ${backup.name.replace(/^sbd-backup-|\.json\.gz$/g, "")}.` : "Latest backup: none yet.",
+      // Rebuild Wave 5 (E11): readers, opened, clicked, most-clicked event.
+      statsLine(email),
     ];
   } catch (err) {
     allClear = false;

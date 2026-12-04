@@ -548,6 +548,57 @@ body {
 .sbd-signupslot {
   margin: var(--space-5) 0 0;
 }
+/* Rebuild Wave 5, task 7. The weekend page: a row of day links that jump to
+   each day, and anchors that clear the sticky brand bar. */
+.sbd-weekend__jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+}
+.sbd-weekend__jump .sbd-chip {
+  text-decoration: none;
+}
+.sbd-weekend .sbd-group,
+.sbd-weekend .sbd-signupslot {
+  scroll-margin-top: calc(var(--sbd-header-h) + var(--space-3));
+}
+/* Rebuild Wave 5, task 8. The one-time ask after a first save. */
+.sbd-saveask {
+  position: fixed;
+  left: var(--space-3);
+  right: var(--space-3);
+  bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 560px;
+  margin: 0 auto;
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  color: var(--ink);
+  font-size: var(--text-sm);
+}
+.sbd-saveask__link {
+  flex: 1;
+  color: var(--accent);
+  font-weight: var(--weight-semi);
+  text-decoration: none;
+}
+.sbd-saveask__x {
+  flex: none;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--text-md);
+  cursor: pointer;
+}
 .sbd-empty2 {
   margin: var(--space-6) 0;
   padding: var(--space-5) var(--space-4);

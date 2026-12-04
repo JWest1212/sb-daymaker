@@ -2,8 +2,6 @@ import { NextResponse } from "next/server";
 import { getAdminUser } from "@/lib/reviewServer";
 import { getAdminSupabase } from "@/lib/supabaseAdmin";
 import type { EditionSlot } from "@/lib/edition/types";
-import { rehostImage } from "@/lib/edition/imageHost";
-import { ensureBlurbs, ensureImageOptions } from "@/lib/edition/draft";
 
 export const dynamic = "force-dynamic";
 
@@ -50,13 +48,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     .maybeSingle();
   if (thingErr || !thing) return NextResponse.json({ error: "thing not found or not published" }, { status: 400 });
 
-  // A swapped-in thing may be a bench candidate or an ad-hoc search-all pick, // neither goes through draftEdition()'s initial pass, so it may still be
-  // missing a blurb or short on image options. Same guarantee as a fresh draft,
-  // just scoped to this one thing (see draft.ts for the fuller rationale).
-  await ensureBlurbs(sb, [thing]);
-  await ensureImageOptions(sb, [thing]);
-
-  const hostedUrl = await rehostImage(sb, thing.photo_url);
+  // Rebuild Wave 5: the email carries the event art, not photos, and the send
+  // builds each pick's picture itself (lib/edition/art.ts). Nothing is copied
+  // here any more; the old blurb and photo top-ups went with the old drafter.
+  const hostedUrl: string | null = null;
 
   const { data: existingPick } = await sb
     .from("edition_picks")

@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { trackEvent } from "@/lib/analytics";
-import { CADENCE_LINE, NEWSLETTER_HEADING } from "@/lib/strings";
+import { CADENCE_LINE, NEWSLETTER_DESC, NEWSLETTER_HEADING } from "@/lib/strings";
 
 type Status = "idle" | "busy" | "done" | "already" | "error";
 
@@ -56,6 +56,11 @@ export function EmailSignup() {
       else {
         const already = data.status === "already";
         setStatus(already ? "already" : "done");
+        // Rebuild Wave 5 (E9 B): this device has signed up, so the save ask
+        // (components/saves/FirstSaveAsk.tsx) never needs to show here.
+        try {
+          localStorage.setItem("sbd.subscribed.v1", "1");
+        } catch {}
         // Event 7: a subscribe succeeded. Status only, never the email.
         trackEvent("subscribe_submit", { status: already ? "already" : "pending" });
       }
@@ -68,11 +73,11 @@ export function EmailSignup() {
     <section className="sbd-signup">
       <h2 className="sbd-signup__title">{NEWSLETTER_HEADING}</h2>
       <p className="sbd-signup__desc">
-        The pick of what&rsquo;s on, a few more worth your time, and one evergreen spot.
+        {NEWSLETTER_DESC}
         {" "}{CADENCE_LINE}. No wall, unsubscribe anytime.
       </p>
       <p className="sbd-signup__proof">
-        <a className="sbd-signup__sample" href="/digest/sample">See a sample issue →</a>
+        <a className="sbd-signup__sample" href="/digest/sample">See a sample edition →</a>
       </p>
 
       {status === "done" || status === "already" ? (

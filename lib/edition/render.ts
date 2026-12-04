@@ -1,271 +1,256 @@
 // lib/edition/render.ts
 //
-// The renderer (edition_build_spec.md §6, amended by
-// edition_build_spec_ADDENDUM_mobile.md Part A, mobile-first base sizing).
-// Pure functions: given a fully resolved edition (overrides already applied
-// by the caller, renderData.ts, so this file knows nothing about the DB),
-// produce the email HTML, its plain-text alternative, and preview markup for
-// the permalink page (which reuses this same HTML, so the mobile sizing
-// applies there too, see app/edition/[date]/route.ts).
+// Rebuild Wave 5, tasks 3, 6 and 9 (E1, E6, E7, E12, E9 C). One renderer for
+// the Thursday email, its preview for Jim (with the check results on top) and
+// the public edition page (/edition/[date], /digest/sample).
 //
-// Table-based layout + inline styles (email clients strip <style>, the mockup's
-// CSS custom properties become literal hex values here, sourced from
-// sbdaymaker_tokens.css, never re-invented). The zoned-band effect survives as
-// table-cell background colors. A small <style> block layers in dark-mode
-// overrides (media-query rules can't target inline styles, so key elements
-// also carry class names) and web-font declarations with system-font fallbacks.
-//
-// Sizing note (addendum Part A, then a second pass after real-device
-// testing): these are BASE sizes, not gated behind a min-width media query, // Gmail and others strip media queries, and the mobile-tuned sizes read fine
-// on desktop too. The first live test send (2026-07-09) rendered correctly
-// but too small on iPhone (13px body text, 78px thumbnails, sub-44px tap
-// targets). Part A's addendum sizes were a real improvement but still read
-// small on a second real-device test, body copy topped out at 15-17px,
-// under iOS's own 17pt native body-text baseline (Apple HIG), so a reader's
-// eye is calibrated larger than what shipped. This second pass pushes body
-// copy to 16-19px and titles/headlines further up accordingly, matching how
-// premium mobile-read newsletters (Morning Brew, Stratechery, etc.) size
-// their type, comfortably past the native baseline, not just at it.
-//
-// Em-dash normalization (§6.6) runs here, last, over every assembled string, // belt-and-suspenders even though the drafter's own authored strings
-// (subject/preheader/greeting) are already clean and reused thing fields
-// shouldn't be rewritten upstream of this pass.
+// The look is the new site's (Wave 3 tokens) with email-safe fallbacks: the
+// colors written out, Figtree first then the system faces, tables for layout,
+// every style inline, and one column that fits a 375 pixel phone with no
+// sideways scroll (images scale, nothing has a fixed width wider than the
+// screen). Pure: it reads only the content object.
 
-import { stripEmDashes } from "./emdash";
-import { CADENCE_LINE } from "./cadence";
-import type { EditionType } from "./types";
+import type { EditionContent, EditionPick } from "./content";
+import { checkLines, type EditionChecks } from "./checks";
+import { cleanText } from "../text/stripEmDash";
 
-// ---- tokens (sbdaymaker_tokens.css, literal hex, never re-derived) --------
-const C = {
-  plaster: "#F6F1E7",
-  plaster2: "#EFE7D8",
-  paper: "#FCFAF5",
-  ink: "#241C16",
-  ink2: "#4A4038",
-  pacific: "#16586A",
-  terracotta: "#C0532E",
-  terraText: "#9E3F20",
-  gold: "#E0A82E",
-  goldText: "#7A5E13",
-  line: "#D8CDB8",
+/** Wave 3 tokens, written out (mail apps do not read CSS variables). */
+export const EMAIL = {
+  ground: "#F4F7FA",
+  surface: "#FFFFFF",
+  ink: "#0E2238",
+  muted: "#5B6B7C",
+  rule: "#E1E7EE",
+  accent: "#0B6BCB",
+  accentSoft: "#E7F0FA",
+  warm: "#F2A33A",
+  warmSoft: "#FDF0DC",
+  danger: "#B42318",
 } as const;
+const C = EMAIL;
+// Single quotes only: this sits inside style="..." attributes.
+const FONT = `Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif`;
 
-// Hand-built dark mapping (the app itself has no dark theme to reuse, see
-// file header). Ink becomes the dark ground; Plaster becomes the dark text.
-const DARK = {
-  bg: "#241C16",
-  card: "#2E241C",
-  zone: "#2A2018",
-  text: "#F6F1E7",
-  muted: "#D8CDB8",
-  border: "#4A3F33",
-  accent: "#E8B84A",
-} as const;
+/** The mailing address in the footer (E12): unchanged. */
+export const MAILING_ADDRESS = "SB Daymaker · 78 Brandon Drive, Goleta, CA 93117";
+/** The one cadence line (also lib/strings.ts). */
+export const EDITION_CADENCE = "The weekend in Santa Barbara, every Thursday morning";
 
-const FONT_DISPLAY = "Georgia, 'Times New Roman', serif";
-const FONT_BODY = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif";
-const FONT_MONO = "'Courier New', monospace";
+/** Rows cut at this many characters so a line stays one line on most phones. */
+const ROW_TITLE_MAX = 64;
 
-export interface RenderPick {
-  thingId: string;
-  title: string;
-  blurb: string | null;
-  when: string;
-  neighborhood: string | null;
-  localNote: string | null; // caller passes it through unguarded; renderer applies the length guard
-  imageUrl: string | null;
-  imageAttribution: string | null;
-  dayLabel: string | null; // secondaries only, e.g. "Saturday"
-  href: string;
+export type RenderMode = "email" | "preview" | "web";
+
+export interface RenderOpts {
+  mode: RenderMode;
+  siteUrl: string;
+  /** The recipient's one-tap unsubscribe link (email and preview). */
+  unsubscribeUrl?: string | null;
+  /** The check results, shown on the preview only. */
+  checks?: EditionChecks | null;
 }
 
-export interface RenderableEdition {
-  editionType: EditionType;
-  subject: string;
-  preheader: string;
-  greeting: string;
-  windowLabel: string;
-  dateLabel: string; // e.g. "Thu Jul 9"
-  secondariesLabel: string;
-  nonEventLabel: string;
-  hero: RenderPick | null;
-  secondaries: RenderPick[];
-  nonEvent: RenderPick | null;
-  anchor: RenderPick | null;
-  permalinkUrl: string;
-  subscribeUrl: string;
-  unsubscribeUrl: string | null; // null in the permalink/preview context (no recipient)
-}
-
-const LOCAL_SECRET_MIN_LENGTH = 40;
-
-function esc(input: string | null | undefined): string {
-  if (!input) return "";
-  return input
+function esc(s: string | null | undefined): string {
+  return (cleanText(s ?? "") ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
+    .replace(/"/g, "&quot;");
 }
 
-/** Every assembled string goes through this before it's placed in markup:
- *  escape first (so a stray & in a title doesn't break the table), THEN strip
- *  em dashes (order matters not at all here since, isn't an HTML metachar,
- *  but keeping escape-then-normalize consistent avoids double-processing). */
-function clean(input: string | null | undefined): string {
-  return esc(stripEmDashes(input ?? ""));
+function clip(s: string, max: number): string {
+  if (s.length <= max) return s;
+  const cut = s.slice(0, max);
+  const sp = cut.lastIndexOf(" ");
+  return `${(sp > max * 0.6 ? cut.slice(0, sp) : cut).replace(/[,;:.]$/, "")}...`;
 }
 
-function altText(title: string, attribution: string | null): string {
-  return attribution ? `${title} (photo: ${attribution})` : title;
+const MONTH = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const WEEKDAY = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+function keyParts(key: string): { m: number; d: number; dow: number } {
+  const [y, m, d] = key.split("-").map(Number);
+  return { m, d, dow: new Date(Date.UTC(y, m - 1, d, 12)).getUTCDay() };
 }
 
-/** A flat, on-brand color band, the email-safe equivalent of the mockup's
- *  golden-hour gradient hero. True CSS gradients + text-over-image aren't
- *  reliable across email clients, so "never blank" here means a solid brand
- *  color band, not a pixel-identical gradient. Height matches the real hero
- *  image band (210px, addendum Part A) so the fallback never reads as a
- *  smaller, lesser version of the real thing. */
-function colorBand(height: number, color: string): string {
-  return `<div style="height:${height}px;line-height:${height}px;font-size:1px;background-color:${color};">&nbsp;</div>`;
+/** "Thursday, Dec 10" */
+export function editionDateLabel(key: string): string {
+  const { m, d, dow } = keyParts(key);
+  return `${WEEKDAY[dow]}, ${MONTH[m - 1]} ${d}`;
 }
 
-// Addendum Part A: hero image band grows from ~150px to a fixed 210px at
-// mobile width (fluid width, cropped height) so it carries real visual
-// weight instead of shrinking to whatever the source photo's aspect ratio
-// happens to be. object-fit:cover crops rather than squashes.
-const HERO_IMAGE_HEIGHT = 210;
-// Secondary thumbnails: 78px -> 104px square (addendum Part A).
-const THUMB_SIZE = 104;
-const THUMB_RADIUS = 12;
-
-function heroImageBlock(hero: RenderPick): string {
-  if (hero.imageUrl) {
-    return `<img src="${esc(hero.imageUrl)}" alt="${clean(altText(hero.title, hero.imageAttribution))}" width="600" height="${HERO_IMAGE_HEIGHT}" style="display:block;width:100%;max-width:600px;height:${HERO_IMAGE_HEIGHT}px;object-fit:cover;border:0;" />`;
-  }
-  return colorBand(HERO_IMAGE_HEIGHT, C.terracotta);
+/** "Friday to Sunday, Dec 11 to 13" (or "Dec 31 to Jan 2"). */
+export function windowLabel(days: string[]): string {
+  if (!days.length) return "";
+  const a = keyParts(days[0]);
+  const b = keyParts(days[days.length - 1]);
+  const range = a.m === b.m ? `${MONTH[a.m - 1]} ${a.d} to ${b.d}` : `${MONTH[a.m - 1]} ${a.d} to ${MONTH[b.m - 1]} ${b.d}`;
+  return `${WEEKDAY[a.dow]} to ${WEEKDAY[b.dow]}, ${range}`;
 }
 
-function thumbBlock(pick: RenderPick, size: number): string {
-  if (pick.imageUrl) {
-    return `<img src="${esc(pick.imageUrl)}" alt="${clean(altText(pick.title, pick.imageAttribution))}" width="${size}" height="${size}" style="display:block;width:${size}px;height:${size}px;border-radius:${THUMB_RADIUS}px;border:0;object-fit:cover;" />`;
-  }
-  return `<div style="width:${size}px;height:${size}px;border-radius:${THUMB_RADIUS}px;background-color:${C.pacific};font-size:1px;line-height:${size}px;">&nbsp;</div>`;
+/** "Sat 8 PM · Lobero Theatre · $25" */
+export function factsOf(p: Pick<EditionPick, "when" | "where" | "price">): string {
+  return [p.when, p.where, p.price].filter(Boolean).join(" · ");
 }
 
-function secondaryRow(pick: RenderPick, isFirst: boolean): string {
-  return `
-  <tr><td class="sbd-border" style="padding:16px 20px;border-top:${isFirst ? "none" : `1px solid ${C.line}`};">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-      <td width="${THUMB_SIZE}" valign="top" style="padding-right:14px;">${thumbBlock(pick, THUMB_SIZE)}</td>
-      <td valign="top">
-        ${pick.dayLabel ? `<p class="sbd-fm sbd-accent" style="font-family:${FONT_MONO};font-size:14px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:${C.pacific};margin:0;">${clean(pick.dayLabel)}</p>` : ""}
-        <h3 class="sbd-fd sbd-text" style="font-family:${FONT_DISPLAY};font-weight:700;font-size:25px;line-height:1.2;color:${C.ink};margin:7px 0 8px;">${clean(pick.title)}</h3>
-        <p class="sbd-fm sbd-muted" style="font-family:${FONT_MONO};font-size:16px;color:${C.ink2};margin:0 0 9px;">${clean(pick.when)}${pick.neighborhood ? ` &middot; ${clean(pick.neighborhood)}` : ""}</p>
-        ${pick.blurb ? `<p class="sbd-muted" style="font-size:21px;line-height:1.45;color:${C.ink2};margin:0;">${clean(pick.blurb)}</p>` : ""}
-        <p style="margin:13px 0 0;"><a href="${esc(pick.href)}" class="sbd-accent" style="font-size:18px;font-weight:700;color:${C.pacific};text-decoration:none;">See it &rarr;</a></p>
-      </td>
-    </tr></table>
-  </td></tr>`;
+function thingsWord(n: number): string {
+  return n === 1 ? "thing" : "things";
 }
 
-function specialBlock(label: string, pick: RenderPick, bg: string, labelColor: string): string {
-  return `
-  <tr><td class="sbd-zone" style="background-color:${bg};padding:18px 20px 20px;">
-    <p class="sbd-fm" style="font-family:${FONT_MONO};font-size:15px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:${labelColor};margin:0 0 10px;">${clean(label)}</p>
-    <h3 class="sbd-fd sbd-text" style="font-family:${FONT_DISPLAY};font-weight:700;font-size:26px;line-height:1.2;color:${C.ink};margin:0 0 9px;">${clean(pick.title)}</h3>
-    ${pick.blurb ? `<p class="sbd-muted" style="font-size:21px;line-height:1.45;color:${C.ink2};margin:0 0 13px;">${clean(pick.blurb)}</p>` : ""}
-    <a href="${esc(pick.href)}" class="sbd-accent" style="font-size:18px;font-weight:700;color:${C.pacific};text-decoration:none;">See it &rarr;</a>
-  </td></tr>`;
+// ---- pieces -------------------------------------------------------------------
+
+function checksBox(checks: EditionChecks): string {
+  const tone = checks.verdict === "hold" ? C.danger : checks.verdict === "short" ? C.warm : C.accent;
+  const lines = checkLines(checks)
+    .map((l, i) => `<p style="margin:0 0 6px;font-size:14px;line-height:1.45;color:${i === 0 ? tone : C.ink};${i === 0 ? "font-weight:800;" : ""}">${esc(l)}</p>`)
+    .join("");
+  return `<tr><td style="padding:0 0 16px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:${C.surface};border:2px solid ${tone};border-radius:12px;">
+    <tr><td style="padding:14px 16px;font-family:${FONT};">
+      <p style="margin:0 0 8px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:${C.muted};">Preview for Jim only, not sent to the list</p>
+      ${lines}
+    </td></tr>
+  </table>
+</td></tr>`;
 }
 
-export function renderEditionEmailHtml(ed: RenderableEdition): string {
-  const hero = ed.hero;
-  const showSecret = hero && (hero.localNote?.length ?? 0) >= LOCAL_SECRET_MIN_LENGTH;
+function header(c: EditionContent, siteUrl: string): string {
+  return `<tr><td style="padding:4px 4px 18px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+    <td style="vertical-align:middle;width:36px;"><a href="${esc(siteUrl)}/"><img src="${esc(siteUrl)}/icon-192.png" width="28" height="28" alt="" style="display:block;width:28px;height:28px;border:0;border-radius:7px;"></a></td>
+    <td style="vertical-align:middle;font-family:${FONT};font-size:20px;font-weight:800;color:${C.ink};"><a href="${esc(siteUrl)}/" style="color:${C.ink};text-decoration:none;">Daymaker</a></td>
+    <td align="right" style="vertical-align:middle;font-family:${FONT};font-size:14px;color:${C.muted};">${esc(editionDateLabel(c.editionDate))}</td>
+  </tr></table>
+</td></tr>`;
+}
 
-  const secondariesRows = ed.secondaries.map((p, i) => secondaryRow(p, i === 0)).join("");
-  const nonEventRow = ed.nonEvent ? specialBlock(ed.nonEventLabel, ed.nonEvent, C.paper, C.pacific) : "";
-  const anchorRow = ed.anchor ? specialBlock("Always worth it", ed.anchor, C.plaster2, C.goldText) : "";
+function countBlock(c: EditionContent): string {
+  return `<tr><td style="padding:0 4px 18px;font-family:${FONT};">
+  <h1 style="margin:0 0 6px;font-size:26px;line-height:1.2;font-weight:800;color:${C.ink};">${esc(c.countLine)}</h1>
+  <p style="margin:0;font-size:15px;line-height:1.45;color:${C.muted};">${esc(windowLabel(c.windowDays))}</p>
+</td></tr>`;
+}
 
-  return `<!doctype html>
+function leadCard(p: EditionPick): string {
+  return `<tr><td style="padding:0 0 14px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:${C.surface};border-radius:18px;border:1px solid ${C.rule};">
+    <tr><td style="padding:0;"><a href="${esc(p.href)}"><img src="${esc(p.image)}" width="600" alt="" style="display:block;width:100%;max-width:600px;height:auto;border:0;border-radius:17px 17px 0 0;"></a></td></tr>
+    <tr><td style="padding:16px 18px 18px;font-family:${FONT};">
+      <p style="margin:0 0 6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:${C.accent};">The pick</p>
+      <h2 style="margin:0 0 6px;font-size:22px;line-height:1.25;font-weight:800;"><a href="${esc(p.href)}" style="color:${C.ink};text-decoration:none;">${esc(p.title)}</a></h2>
+      <p style="margin:0;font-size:15px;line-height:1.45;color:${C.accent};font-weight:600;">${esc(factsOf(p))}</p>
+      ${p.sentence ? `<p style="margin:8px 0 0;font-size:16px;line-height:1.5;color:${C.ink};">${esc(p.sentence)}</p>` : ""}
+    </td></tr>
+  </table>
+</td></tr>`;
+}
+
+function otherRow(p: EditionPick, last: boolean): string {
+  return `<tr><td style="padding:14px 16px;${last ? "" : `border-bottom:1px solid ${C.rule};`}">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+    <td style="width:88px;vertical-align:top;padding-right:12px;"><a href="${esc(p.href)}"><img src="${esc(p.image)}" width="88" height="88" alt="" style="display:block;width:88px;height:88px;border:0;border-radius:12px;"></a></td>
+    <td style="vertical-align:top;font-family:${FONT};">
+      <p style="margin:0 0 4px;font-size:17px;line-height:1.3;font-weight:700;"><a href="${esc(p.href)}" style="color:${C.ink};text-decoration:none;">${esc(p.title)}</a></p>
+      <p style="margin:0;font-size:14px;line-height:1.4;color:${C.accent};font-weight:600;">${esc(factsOf(p))}</p>
+      ${p.sentence ? `<p style="margin:6px 0 0;font-size:15px;line-height:1.45;color:${C.ink};">${esc(p.sentence)}</p>` : ""}
+    </td>
+  </tr></table>
+</td></tr>`;
+}
+
+function othersCard(others: EditionPick[]): string {
+  if (!others.length) return "";
+  return `<tr><td style="padding:0 0 22px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:${C.surface};border-radius:18px;border:1px solid ${C.rule};">
+    ${others.map((p, i) => otherRow(p, i === others.length - 1)).join("")}
+  </table>
+</td></tr>`;
+}
+
+function dayBlock(d: EditionContent["days"][number]): string {
+  const rows = d.rows
+    .map(
+      (r) => `<tr>
+      <td style="width:64px;vertical-align:top;padding:9px 8px 9px 0;border-top:1px solid ${C.rule};font-family:${FONT};font-size:14px;line-height:1.4;color:${C.muted};white-space:nowrap;">${esc(r.clock)}</td>
+      <td style="vertical-align:top;padding:9px 0;border-top:1px solid ${C.rule};font-family:${FONT};font-size:15px;line-height:1.4;"><a href="${esc(r.href)}" style="color:${C.ink};text-decoration:none;font-weight:600;">${esc(clip(r.title, ROW_TITLE_MAX))}</a>${r.where ? `<span style="color:${C.muted};"> · ${esc(r.where)}</span>` : ""}</td>
+    </tr>`,
+    )
+    .join("");
+  const seeAll = d.count > 0
+    ? `<p style="margin:10px 0 0;font-family:${FONT};font-size:15px;font-weight:700;"><a href="${esc(d.seeAll)}" style="color:${C.accent};text-decoration:none;">See all ${d.count} on ${esc(d.name)} &rarr;</a></p>`
+    : `<p style="margin:6px 0 0;font-family:${FONT};font-size:15px;color:${C.muted};">Nothing listed yet.</p>`;
+  return `<tr><td style="padding:0 0 22px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:${C.surface};border-radius:18px;border:1px solid ${C.rule};">
+    <tr><td style="padding:14px 16px 14px;">
+      <h3 id="${esc(d.name.toLowerCase())}" style="margin:0 0 8px;font-family:${FONT};font-size:18px;line-height:1.3;font-weight:800;color:${C.ink};">${esc(d.heading)} <span style="font-weight:600;color:${C.muted};">· ${d.count} ${thingsWord(d.count)}</span></h3>
+      ${rows ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table>` : ""}
+      ${seeAll}
+    </td></tr>
+  </table>
+</td></tr>`;
+}
+
+function shareBlock(c: EditionContent, mode: RenderMode): string {
+  const subscribe = mode === "web"
+    ? `<p style="margin:0 0 12px;font-size:16px;line-height:1.5;color:${C.ink};">Get the weekend in your inbox every Thursday morning.</p>
+       <table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="border-radius:12px;background-color:${C.accent};"><a href="${esc(c.links.subscribe)}" style="display:inline-block;padding:13px 22px;font-family:${FONT};font-size:16px;font-weight:700;color:${C.surface};text-decoration:none;border-radius:12px;">Subscribe, it's free</a></td></tr></table>`
+    : `<p style="margin:0;font-size:16px;line-height:1.5;color:${C.ink};">Know someone who'd use this? <a href="${esc(c.links.edition)}" style="color:${C.accent};font-weight:700;">Share this</a> edition with them.</p>`;
+  return `<tr><td style="padding:0 0 22px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:${C.accentSoft};border-radius:18px;">
+    <tr><td id="subscribe" style="padding:16px 18px;font-family:${FONT};">${subscribe}</td></tr>
+  </table>
+</td></tr>`;
+}
+
+function footer(c: EditionContent, o: RenderOpts): string {
+  const why = o.mode === "web"
+    ? `<a href="${esc(c.links.weekend)}" style="color:${C.accent};">See this weekend's full list</a>.`
+    : `You're getting this because you signed up at SB Daymaker.${o.unsubscribeUrl ? ` <a href="${esc(o.unsubscribeUrl)}" style="color:${C.accent};">Unsubscribe</a> in one tap.` : ""}`;
+  return `<tr><td style="padding:4px 4px 8px;font-family:${FONT};">
+  <p style="margin:0 0 8px;font-size:14px;line-height:1.5;color:${C.muted};">${esc(EDITION_CADENCE)}. ${why}</p>
+  <p style="margin:0;font-size:13px;line-height:1.5;color:${C.muted};">${esc(MAILING_ADDRESS)}</p>
+</td></tr>`;
+}
+
+// ---- the whole page -------------------------------------------------------------
+
+export function renderEditionHtml(c: EditionContent, o: RenderOpts): string {
+  const site = o.siteUrl.replace(/\/+$/, "");
+  const title = o.mode === "web" ? `This weekend in Santa Barbara · ${editionDateLabel(c.editionDate)}` : c.subject;
+  const preheader = o.mode === "web" ? "" : `<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:${C.ground};">${esc(c.preheader)}${"&#8199;&#847;".repeat(40)}</div>`;
+  return `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<meta name="supported-color-schemes" content="light dark">
-<title>${clean(ed.subject)}</title>
+<meta name="x-apple-disable-message-reformatting">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
+<title>${esc(title)}</title>
+${o.mode === "web" ? `<meta name="description" content="${esc(c.countLine)}. ${esc(c.preheader)}.">
+<link rel="icon" href="${esc(site)}/icon-192.png">` : ""}
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
 <style>
-  body,table,td,a{ -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%; }
-  table,td{ mso-table-lspace:0pt; mso-table-rspace:0pt; }
-  img{ -ms-interpolation-mode:bicubic; }
-  @media (prefers-color-scheme: dark) {
-    .sbd-bg{ background-color:${DARK.bg} !important; }
-    .sbd-card{ background-color:${DARK.card} !important; }
-    .sbd-zone{ background-color:${DARK.zone} !important; }
-    .sbd-text{ color:${DARK.text} !important; }
-    .sbd-muted{ color:${DARK.muted} !important; }
-    .sbd-border{ border-color:${DARK.border} !important; }
-    .sbd-accent{ color:${DARK.accent} !important; }
-  }
+  body { margin:0; padding:0; -webkit-text-size-adjust:100%; }
+  img { border:0; outline:none; text-decoration:none; }
+  a { color:${C.accent}; }
+  table { border-collapse:collapse; }
+  @media (max-width: 620px) { .sbd-outer { padding:12px 10px !important; } }
 </style>
 </head>
-<body class="sbd-bg" style="margin:0;padding:0;background-color:${C.plaster};font-family:${FONT_BODY};">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;">${clean(ed.preheader)}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="sbd-bg" style="background-color:${C.plaster};">
-<tr><td align="center" style="padding:24px 12px;">
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" class="sbd-card" style="width:600px;max-width:100%;background-color:${C.paper};border-radius:16px;overflow:hidden;">
-
-<tr><td style="padding:20px 20px 14px;">
-  <table role="presentation" cellpadding="0" cellspacing="0"><tr>
-    <td style="width:26px;padding-right:9px;"><div style="width:22px;height:22px;border-radius:999px;background-color:${C.gold};font-size:1px;line-height:22px;">&nbsp;</div></td>
-    <td class="sbd-fd sbd-text" style="font-family:${FONT_DISPLAY};font-weight:700;font-size:30px;color:${C.ink};"><h1 style="margin:0;font:inherit;color:inherit;">SB Daymaker</h1></td>
-  </tr></table>
-  <div style="height:5px;margin-top:14px;border-radius:3px;background-color:${C.gold};font-size:1px;line-height:5px;">&nbsp;</div>
-  <p class="sbd-fm sbd-accent" style="font-family:${FONT_MONO};font-size:15px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:${C.pacific};margin:13px 0 0;">${clean(ed.windowLabel)} &middot; ${clean(ed.dateLabel)}</p>
-  <p class="sbd-muted" style="font-size:21px;line-height:1.5;color:${C.ink2};margin:10px 0 0;">${clean(ed.greeting)}</p>
-</td></tr>
-
-${hero ? `
-<tr><td>${heroImageBlock(hero)}</td></tr>
-<tr><td class="sbd-card" style="background-color:${C.paper};padding:20px 20px 22px;">
-  <p class="sbd-fm" style="font-family:${FONT_MONO};font-size:15px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:${C.terraText};margin:0 0 11px;">&bull;&nbsp;THE MOVE</p>
-  <h2 class="sbd-fd sbd-text" style="font-family:${FONT_DISPLAY};font-weight:700;font-size:36px;line-height:1.15;color:${C.ink};margin:0 0 12px;">${clean(hero.title)}</h2>
-  <p class="sbd-fm sbd-muted" style="font-family:${FONT_MONO};font-size:17px;font-weight:600;color:${C.ink2};margin:0;">${clean(hero.when)}${hero.neighborhood ? ` &middot; <span class="sbd-accent" style="color:${C.pacific};">${clean(hero.neighborhood)}</span>` : ""}</p>
-  ${hero.blurb ? `<p class="sbd-muted" style="font-size:23px;line-height:1.5;color:${C.ink2};margin:14px 0 0;">${clean(hero.blurb)}</p>` : ""}
-  ${showSecret ? `
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:16px;"><tr>
-    <td class="sbd-zone" style="background-color:${C.plaster};border-left:4px solid ${C.gold};border-radius:0 9px 9px 0;padding:16px 18px;">
-      <p class="sbd-fm" style="font-family:${FONT_MONO};font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:${C.goldText};margin:0 0 7px;">Local's secret</p>
-      <p class="sbd-muted" style="font-size:20px;line-height:1.45;color:${C.ink2};margin:0;">${clean(hero.localNote)}</p>
-    </td>
-  </tr></table>` : ""}
-  <p style="margin:20px 0 0;"><a href="${esc(hero.href)}" style="display:inline-block;background-color:${C.pacific};color:${C.paper};text-decoration:none;font-weight:700;font-size:19px;padding:17px 32px;border-radius:999px;">See it &rarr;</a></p>
-</td></tr>` : ""}
-
-${ed.secondaries.length ? `
-<tr><td class="sbd-zone" style="background-color:${C.plaster};padding:2px 0 8px;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="padding:18px 20px 4px;">
-    <p class="sbd-fd sbd-text" style="font-family:${FONT_DISPLAY};font-style:italic;font-weight:600;font-size:26px;color:${C.ink};margin:0;">${clean(ed.secondariesLabel)}</p>
-  </td></tr></table>
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${secondariesRows}</table>
-</td></tr>` : ""}
-
-${nonEventRow ? `<tr><td><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${nonEventRow}</table></td></tr>` : ""}
-${anchorRow ? `<tr><td><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${anchorRow}</table></td></tr>` : ""}
-
-<tr><td class="sbd-bg" style="background-color:${C.plaster};padding:22px 20px;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="sbd-card" style="background-color:${C.paper};border-radius:13px;"><tr><td style="padding:17px 18px;">
-    <p class="sbd-fd sbd-text" style="font-family:${FONT_DISPLAY};font-weight:700;font-size:23px;color:${C.ink};margin:0 0 9px;">Know someone new to town?</p>
-    <p class="sbd-muted" style="font-size:20px;line-height:1.45;color:${C.ink2};margin:0 0 16px;">Forward this along. SB Daymaker tells them what's worth doing in Santa Barbara, twice a week.</p>
-    <a href="${esc(ed.subscribeUrl)}" style="display:inline-block;font-size:18px;font-weight:700;color:${C.paper};background-color:${C.pacific};border-radius:999px;padding:15px 26px;text-decoration:none;">Get it in your inbox &rarr;</a>
-  </td></tr></table>
-  <p class="sbd-muted" style="font-size:17px;line-height:1.45;color:${C.ink2};margin:20px 0 12px;">You're getting this because you asked SB Daymaker what's worth doing in Santa Barbara.</p>
-  <p class="sbd-muted" style="font-size:17px;line-height:1.45;color:${C.ink2};margin:0 0 12px;">${CADENCE_LINE}. No more than that.${ed.unsubscribeUrl ? ` &middot; <a href="${esc(ed.unsubscribeUrl)}" class="sbd-accent" style="color:${C.pacific};">Unsubscribe</a>` : ""}</p>
-  <p class="sbd-fm sbd-muted" style="font-family:${FONT_MONO};font-size:15px;color:${C.ink2};margin:0;">SB Daymaker &middot; 78 Brandon Drive, Goleta, CA 93117</p>
-</td></tr>
-
+<body style="margin:0;padding:0;background-color:${C.ground};">
+${preheader}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:${C.ground};">
+<tr><td align="center" class="sbd-outer" style="padding:20px 12px;">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;">
+${o.mode === "preview" && o.checks ? checksBox(o.checks) : ""}
+${header(c, site)}
+${countBlock(c)}
+${leadCard(c.lead)}
+${othersCard(c.others)}
+${c.days.map(dayBlock).join("\n")}
+${shareBlock(c, o.mode)}
+${footer(c, o)}
 </table>
 </td></tr>
 </table>
@@ -273,74 +258,42 @@ ${anchorRow ? `<tr><td><table role="presentation" width="100%" cellpadding="0" c
 </html>`;
 }
 
-function textRule(width = 40): string {
-  return "-".repeat(width);
-}
-
-export function renderEditionPlainText(ed: RenderableEdition): string {
-  const lines: string[] = [];
-  const push = (s: string) => lines.push(stripEmDashes(s));
-
-  push("SB DAYMAKER");
-  push(`${ed.windowLabel} - ${ed.dateLabel}`);
-  push("");
-  push(ed.greeting);
-  push("");
-
-  if (ed.hero) {
-    push(textRule());
-    push("THE MOVE");
-    push(ed.hero.title);
-    push([ed.hero.when, ed.hero.neighborhood].filter(Boolean).join(" - "));
-    if (ed.hero.blurb) push(ed.hero.blurb);
-    if ((ed.hero.localNote?.length ?? 0) >= LOCAL_SECRET_MIN_LENGTH) {
-      push(`Local's secret: ${ed.hero.localNote}`);
-    }
-    push(`See it: ${ed.hero.href}`);
-    push("");
+export function renderEditionText(c: EditionContent, o: RenderOpts): string {
+  const out: string[] = [];
+  const push = (s = "") => out.push(cleanText(s) ?? s);
+  if (o.mode === "preview" && o.checks) {
+    push("PREVIEW FOR JIM ONLY, NOT SENT TO THE LIST");
+    for (const l of checkLines(o.checks)) push(l);
+    push();
   }
-
-  if (ed.secondaries.length) {
-    push(textRule());
-    push(ed.secondariesLabel.toUpperCase());
-    for (const p of ed.secondaries) {
-      push("");
-      if (p.dayLabel) push(p.dayLabel.toUpperCase());
-      push(p.title);
-      push([p.when, p.neighborhood].filter(Boolean).join(" - "));
-      if (p.blurb) push(p.blurb);
-      push(`See it: ${p.href}`);
-    }
-    push("");
+  push(`DAYMAKER · ${editionDateLabel(c.editionDate)}`);
+  push();
+  push(c.countLine);
+  push(windowLabel(c.windowDays));
+  push();
+  push("THE PICK");
+  push(c.lead.title);
+  push(factsOf(c.lead));
+  if (c.lead.sentence) push(c.lead.sentence);
+  push(c.lead.href);
+  for (const p of c.others) {
+    push();
+    push(p.title);
+    push(factsOf(p));
+    if (p.sentence) push(p.sentence);
+    push(p.href);
   }
-
-  if (ed.nonEvent) {
-    push(textRule());
-    push(ed.nonEventLabel.toUpperCase());
-    push(ed.nonEvent.title);
-    if (ed.nonEvent.blurb) push(ed.nonEvent.blurb);
-    push(`See it: ${ed.nonEvent.href}`);
-    push("");
+  for (const d of c.days) {
+    push();
+    push(`${d.heading.toUpperCase()} · ${d.count} ${thingsWord(d.count)}`);
+    for (const r of d.rows) push(`${r.clock}  ${clip(r.title, ROW_TITLE_MAX)}${r.where ? ` · ${r.where}` : ""}`);
+    if (d.count > 0) push(`See all ${d.count} on ${d.name}: ${d.seeAll}`);
   }
-
-  if (ed.anchor) {
-    push(textRule());
-    push("ALWAYS WORTH IT");
-    push(ed.anchor.title);
-    if (ed.anchor.blurb) push(ed.anchor.blurb);
-    push(`See it: ${ed.anchor.href}`);
-    push("");
-  }
-
-  push(textRule());
-  push("Know someone new to town? Forward this along. SB Daymaker tells them");
-  push("what's worth doing in Santa Barbara, twice a week.");
-  push(`Get it in your inbox: ${ed.subscribeUrl}`);
-  push("");
-  push("You're getting this because you asked SB Daymaker what's worth doing in Santa Barbara.");
-  push(`${CADENCE_LINE}. No more than that.`);
-  if (ed.unsubscribeUrl) push(`Unsubscribe: ${ed.unsubscribeUrl}`);
-  push("SB Daymaker, 78 Brandon Drive, Goleta, CA 93117");
-
-  return lines.join("\n");
+  push();
+  push(`Share this: ${c.links.edition}`);
+  push();
+  push(`${EDITION_CADENCE}.`);
+  if (o.unsubscribeUrl) push(`Unsubscribe in one tap: ${o.unsubscribeUrl}`);
+  push(MAILING_ADDRESS.replace(" · ", ", "));
+  return out.join("\n");
 }

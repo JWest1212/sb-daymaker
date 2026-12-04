@@ -152,22 +152,47 @@ function plain(s: string): string {
     .replace(/[“”"]/g, " ");
 }
 
-/** The subject for a row, by the rules above. Always a subject in the set. */
-export function subjectFor(t: ArtInput): string {
+/** How a row's subject was found: from its own words, its category or
+ *  activity, its area, or the last resort when nothing names one. */
+export type SubjectBasis = "title" | "lead" | "category" | "place" | "activity" | "area" | "default";
+
+/** The subject for a row and how it was found, by the rules above. */
+export function subjectMatch(t: ArtInput): { subject: string; basis: SubjectBasis } {
   const title = plain(t.title ?? "");
-  for (const [subject, re] of RULES) if (re.test(title) && SUBJECTS[subject]) return subject;
+  for (const [subject, re] of RULES) if (re.test(title) && SUBJECTS[subject]) return { subject, basis: "title" };
   const lead = plain(t.blurb ?? "").split(/[.!?](?:\s|$)/)[0] ?? "";
   if (lead) {
-    for (const [subject, re] of RULES) if (LEAD_SUBJECTS.has(subject) && re.test(lead) && SUBJECTS[subject]) return subject;
+    for (const [subject, re] of RULES) {
+      if (LEAD_SUBJECTS.has(subject) && re.test(lead) && SUBJECTS[subject]) return { subject, basis: "lead" };
+    }
   }
   const cat = t.happening_category ? BY_CATEGORY[t.happening_category] : undefined;
-  if (cat && SUBJECTS[cat]) return cat;
+  if (cat && SUBJECTS[cat]) return { subject: cat, basis: "category" };
   const placeCat = t.type === "place" && t.category ? BY_PLACE_CATEGORY[t.category] : undefined;
-  if (placeCat && SUBJECTS[placeCat]) return placeCat;
+  if (placeCat && SUBJECTS[placeCat]) return { subject: placeCat, basis: "place" };
   const act = t.activities?.[0] ? BY_ACTIVITY[t.activities[0]] : undefined;
-  if (act && SUBJECTS[act]) return act;
-  if (t.area && SUBJECTS[`area-${t.area}`]) return `area-${t.area}`;
-  return DEFAULT_SUBJECT;
+  if (act && SUBJECTS[act]) return { subject: act, basis: "activity" };
+  if (t.area && SUBJECTS[`area-${t.area}`]) return { subject: `area-${t.area}`, basis: "area" };
+  return { subject: DEFAULT_SUBJECT, basis: "default" };
+}
+
+/** The subject for a row, by the rules above. Always a subject in the set. */
+export function subjectFor(t: ArtInput): string {
+  return subjectMatch(t).subject;
+}
+
+/** Rebuild Wave 5 (E3). A row "has art" when something about it names a
+ *  picture: its words, category, activity or area. The last-resort picture
+ *  is a placeholder, not art for that row, so the email never leads with it. */
+export function hasOwnArt(t: ArtInput): boolean {
+  return subjectMatch(t).basis !== "default";
+}
+
+/** True when the picture key is a file in the set ("band-3-night"). */
+export function artExists(pic: ArtPic): boolean {
+  const m = pic.match(/^(.+)-(day|night)$/);
+  if (!m) return false;
+  return Object.values(SUBJECTS).some((s) => s.variants.includes(m[1]));
 }
 
 /** FNV-1a, 32 bit. Stable across runs and machines. */

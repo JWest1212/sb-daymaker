@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { figtree } from "./fonts";
 import { SavesProvider } from "@/components/saves/SavesProvider";
+import { FirstSaveAsk } from "@/components/saves/FirstSaveAsk";
 import { TourProvider } from "@/components/tour/TourProvider";
 import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
 import { SvgDefs } from "@/components/visuals";
@@ -61,6 +62,8 @@ export default function RootLayout({
               opens itself, every page's "How it works" can offer it, Plan and
               the not-found page included. */}
           <TourProvider>{children}</TourProvider>
+          {/* Rebuild Wave 5 (E9 B): the one-time ask after a first save. */}
+          <FirstSaveAsk />
         </SavesProvider>
         <ServiceWorkerRegister />
         <Analytics />

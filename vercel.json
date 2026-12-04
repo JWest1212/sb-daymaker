@@ -9,7 +9,7 @@
     },
     {
       "path": "/api/cron/send-edition",
-      "schedule": "0 14 * * 0,4"
+      "schedule": "0 15 * * 4"
     },
     {
       "path": "/api/cron/heartbeat",

@@ -16,6 +16,7 @@ import { countMatchesToReview } from "./venuesServer";
 import { countImagesBacklog } from "./imagesServer";
 import { countOpenFlags } from "./flagsServer";
 import { loadPendingEditions } from "./edition/cockpitServer";
+import { sendAtFor } from "./edition/window";
 import { loadHeroPlan } from "./heroServer";
 import { loadCoverage } from "./coverageServer";
 import { COVERAGE_WINDOWS, COVERAGE_FLOORS, type CoverageResult } from "./coverage";
@@ -25,7 +26,6 @@ import type { HealthLevel, SourceCounts } from "./health";
 const VENUE_MATCHES_ATTENTION_THRESHOLD = 30;
 const EDITION_SENDING_SOON_HOURS = 48;
 const RECENTLY_REJECTED_DAYS = 7;
-const SEND_HOUR_UTC = 14; // mirrors lib/edition/window.ts's SEND_HOUR_UTC
 
 const DROP_REASON_LABEL: Record<string, string> = {
   no_start: "no start-time", duplicate: "duplicate", no_title: "no title",
@@ -145,7 +145,7 @@ export async function loadToday(now: number = Date.now()): Promise<TodayData> {
     let editionHoursUntilSend: number | null = null;
     let editionSendingSoon = false;
     if (nextEdition) {
-      const sendAt = Date.parse(`${nextEdition.edition_date}T${String(SEND_HOUR_UTC).padStart(2, "0")}:00:00Z`);
+      const sendAt = sendAtFor(nextEdition.edition_date);
       editionHoursUntilSend = Math.round((sendAt - now) / 3_600_000);
       editionSendingSoon = nextEdition.status !== "skipped" && editionHoursUntilSend <= EDITION_SENDING_SOON_HOURS;
     }
