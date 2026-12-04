@@ -11,7 +11,7 @@ import { artFor, artSrc, hasOwnArt, variantCount, type ArtPic } from "@/lib/art/
 type PicInput = Pick<
   Thing,
   "id" | "title" | "type" | "happening_category" | "activities" | "neighborhood" | "nearby_zone" | "starts_at"
-> & { all_day?: boolean | null; blurb?: string | null };
+> & { all_day?: boolean | null; blurb?: string | null; art_variant?: string | null };
 
 function input(t: PicInput) {
   return {
@@ -24,6 +24,7 @@ function input(t: PicInput) {
     starts_at: t.starts_at,
     all_day: t.all_day ?? null,
     blurb: t.blurb ?? null,
+    art_variant: t.art_variant ?? null,
   };
 }
 

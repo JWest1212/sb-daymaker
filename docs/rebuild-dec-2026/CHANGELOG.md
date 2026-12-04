@@ -180,3 +180,31 @@ One short entry per wave (spec section 1, rule 9).
 - New nightly area rule: a row with no area takes the area of the venue it resolves to. Island Brewing reads "Carpinteria".
 
 **Database (wave-6.sql):** no schema change. 60 published rows with no area were given one (38 Downtown, 14 Goleta, 7 Carpinteria, 1 Waterfront); only empty columns were written. Applied by Claude.
+
+## Wave 7 · Cockpit (December 2026)
+
+**One screen (C1, C4, task 1)**
+- `/admin` is the cockpit: one status, the Needs you items, a search box and six health lines (nightly intake, live in the next 7 days against 150 to 250, sources, Thursday email, site, guides), each a dot, a number and one sentence. Phone first: one column, every target at least 44px, tokens only. It reads again every minute while open.
+- Green "All clear" uses the accent color with a check mark (the tokens have no green). The status is red whenever the last good intake run is more than 36 hours old or the run log cannot be read, and that item cannot be dismissed.
+- The site line counts errors from the error log. Uptime cannot be measured from inside the app, so it says the site is up when the page rendered.
+
+**Needs you and alerts (C2, task 2)**
+- Items come only from the C2 conditions: intake missed a night or its volume collapsed, the site erroring, an edition held or sent short, a visitor flag ("Fix the time" or "Open the event", and Done), a guide stop whose listing is no longer live. Other items can be dismissed.
+- A new subscriber is an alert only: the first four of a day one by one, from the fifth on one line the next morning, never an address. The first visitor flag of a day is also an alert.
+
+**Search and edit (C6, task 3)**
+- Search finds any event, place or venue; a venue opens its events. The editor hides or shows, changes the title, time or venue, chooses the picture's subject and variant (or goes back to automatic), and pins the event as its day's lead.
+- Every change writes `audit_log` with the steps to restore it, and answers with a 10-second Undo.
+- Hide sets the row to draft with `hidden_at`; the nightly rescue step skips hidden rows, so it stays hidden until shown.
+- A pin now puts the event first in its day's list on the site (home, list pages, `/weekend`) and stays the email lead in the edition window.
+
+**Sources and edition (C5, C7, tasks 4 and 5)**
+- `/admin/sources`: each source's name, last result, and Pause or Resume.
+- `/admin/edition`: the preview, when it sends, which checks passed, and one Hold button. Holding raises nothing. Releasing after the send time re-runs the checks and sends at once.
+
+**Beside the old tabs (task 7)**
+- Login, MFA and `/cockpit` land on `/admin`; the old tabs gain "New cockpit" and stay until Gate E. Nothing was deleted.
+
+**Acceptance:** 375px with no sideways scroll and every target at least 44px on all seven screens, pass. Intake stopped 36 hours reads red, pass (tests, and the live reading at 39 hours on December 4). Hide leaves the public catalog and Undo restores it, pass (live, 241 to 240 to 241). A visitor flag appears as an item and closes in one tap, pass (live test row, then deleted).
+
+**Database (wave-7.sql):** `things.hidden_at` and `things.art_variant`; new table `cockpit_dismissals` (RLS on, service role only); a read policy on `hero_pins` so the site can see pins. Nothing dropped or changed. Applied by Claude.

@@ -81,7 +81,7 @@ export function MfaForm({ mode }: { mode: Mode }) {
       setError("That code didn't work. Codes change every 30 seconds, so try the newest one.");
       return;
     }
-    router.replace("/admin/today");
+    router.replace("/admin");
     router.refresh();
   };
 
@@ -131,7 +131,7 @@ export function MfaForm({ mode }: { mode: Mode }) {
       </form>
       {mode === "enroll" ? (
         <p className="foot">
-          Not now? <a href="/admin/today">Go to the cockpit</a>. You will be asked again next time.
+          Not now? <a href="/admin">Go to the cockpit</a>. You will be asked again next time.
         </p>
       ) : null}
     </main>

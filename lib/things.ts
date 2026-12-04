@@ -57,6 +57,13 @@ export interface Thing {
    *  Lists order by lib/quality/rank.ts rankScore(), which adds editorial_weight on
    *  top. Null until the nightly pass scores the row; optional for fixtures. */
   quality_score?: number | null;
+  /** Rebuild Wave 7 (C6, spec section 3 item 10). Jim pinned this event as the
+   *  lead of its own day: it sits first in that day's list on the site. Set by
+   *  getPublishedThings from hero_pins; absent everywhere else. */
+  pinned_lead?: boolean;
+  /** Rebuild Wave 7 (C6). The picture Jim chose by hand, a variant key of the
+   *  illustrated set ("band-3"). Null: the rules in lib/art/pick.ts choose. */
+  art_variant?: string | null;
   /** Rebuild Wave 2 (D4). A library or class program (lib/programs.ts), derived
    *  from title and source at read time. Public lists fold a day's programs into
    *  one row. Optional so fixtures read as ordinary rows. */
@@ -156,7 +163,7 @@ const BASE_COLS = `id, type, title, blurb, blurb_long, reason_to_go, status, ven
 // fallback select) so a DB that somehow lacks them still renders a degraded feed
 // rather than 400ing both the primary and the fallback. Same "prefer the richer
 // select, fall back if it 400s" posture the activities/local_note columns use.
-const G1_COLS = `quality_tier, hours, verified_at, verified_by, last_confirmed, setting, address, lat, lng, practical_note, slug, updated_at, hero_eligible, is_civic, source, all_day, quality_score, created_at`;
+const G1_COLS = `quality_tier, hours, verified_at, verified_by, last_confirmed, setting, address, lat, lng, practical_note, slug, updated_at, hero_eligible, is_civic, source, all_day, quality_score, created_at, art_variant`;
 // G1.9, `confidence` now comes back with each tag so the read path can order the
 // card/detail chips by it (the card shows the single highest-confidence tag).
 const RELATIONS = `thing_tags ( tag, confidence ),
@@ -225,6 +232,7 @@ function mapThing(row: Record<string, unknown>, dogFriendlyVenueIds: Set<string>
     ends_at: trustedEnd((row.starts_at as string) ?? null, (row.ends_at as string) ?? null),
     all_day: (row.all_day as boolean) ?? false,
     quality_score: row.quality_score == null ? null : Number(row.quality_score),
+    art_variant: (row.art_variant as string) ?? null,
     is_program: isLibraryOrClassProgram({ title: (row.title as string) ?? "", source: (row.source as string) ?? null }),
     buy_url: (row.buy_url as string) ?? null,
     // Gate 1. quality_tier defaults to 1 (full) when unscored/absent, so the
@@ -343,9 +351,34 @@ export async function getPublishedThings(
   // Gate 1 · G1.1, quality_tier=3 is quarantined: never rendered in the public
   // feed (it "sits in the cockpit as needs work"). The admin cockpit uses its own
   // service-role query.
-  return rows
+  const things = rows
     .map((r) => mapThing(r as unknown as Record<string, unknown>, dogFriendlyVenueIds))
     .filter((t) => t.quality_tier !== 3);
+  await markPinnedLeads(sb, things, now);
+  return things;
+}
+
+const SB_DAY_KEY = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit", day: "2-digit",
+});
+
+/**
+ * Rebuild Wave 7 (C6, spec section 3 item 10). A pin means the event sits
+ * first in its own day's list on the site (and leads the Thursday email when
+ * the day is in its weekend, lib/edition/build.ts). A pin only counts on the
+ * event's own Santa Barbara day. Fail-soft: if the pins cannot be read the
+ * lists simply order by score, as before.
+ */
+async function markPinnedLeads(sb: SupabaseClient, things: Thing[], now: Date): Promise<void> {
+  const since = SB_DAY_KEY.format(new Date(now.getTime() - 86_400_000));
+  const { data, error } = await sb.from("hero_pins").select("pin_date, thing_id").gte("pin_date", since);
+  if (error || !data?.length) return;
+  const pinOf = new Map<string, string>();
+  for (const p of data as { pin_date: string; thing_id: string }[]) pinOf.set(p.thing_id, p.pin_date);
+  for (const t of things) {
+    const day = pinOf.get(t.id);
+    if (day && t.starts_at && SB_DAY_KEY.format(new Date(t.starts_at)) === day) t.pinned_lead = true;
+  }
 }
 
 /** Chunk size for the `in("id", ...)` lookup. Keeps the URL well inside any
