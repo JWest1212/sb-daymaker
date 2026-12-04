@@ -12,7 +12,7 @@
 // fonts they reference, so they render even if this visitor never opened them
 // while online. Hashed static assets stay cache-first. Bump CACHE to
 // invalidate everything.
-const CACHE = "sbd-v5";
+const CACHE = "sbd-v6"; // v6: the painted pin app icon (icon-192.png is cached)
 const OFFLINE_URL = "/offline";
 const SHELL = ["/saved"];
 

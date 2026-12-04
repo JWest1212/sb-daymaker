@@ -199,3 +199,9 @@ One short entry per wave (spec section 1, rule 9).
 
 - Every email now wears the Soft terracotta colors: the Thursday email and its preview for Jim, the confirmation and restore-link emails (with a matching dark mode), the alert emails and Monday note, and the nightly ingest digest. In the Thursday email, times on the pick, the rows and the day lists are roof red, as on the site's cards. The confirmation email also fits a phone now: its card was a fixed 600 px and ran off a 390 px screen.
 - Every link preview image uses the palette, from one `OG` set of colors in `lib/seo/ogCard.tsx`. The event and guide previews were blank before: the preview renderer ignores the `inset` shorthand, so their dark backing never drew and the white title sat unreadable on cream. They now spell out the four sides and show the title over an ocean-to-roof backing.
+
+## App icon · the painted pin (December 2026)
+
+- The Home Screen icon is now Jim's painted icon: the roof red map pin with the "D" over the Santa Barbara coast. iPhones and iPads get the picture at its own 180 px; Android gets 192 and 512 px sizes and a shaped (maskable) version, where the picture sits at 82% with its sky and sea carried out to the corners so a circle crop never clips the pin. The browser tab icon (`favicon.ico`, 16, 32 and 48 px) is the same picture.
+- `scripts/gen-icons.mjs` makes every size from `scripts/assets/app-icon-source.png`. The SVG arch icon is gone from the manifest (Android would have picked it over the PNGs), and the service worker's cache is bumped to `sbd-v6` because it keeps a copy of `icon-192.png`.
+- A phone that already has the app on its Home Screen keeps the old icon until it is removed and added again.

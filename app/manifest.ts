@@ -12,8 +12,9 @@ export default function manifest(): MetadataRoute.Manifest {
     background_color: "#FAF5EC",
     theme_color: "#FAF5EC",
     orientation: "portrait",
+    // The painted pin icon (December 4, 2026), made by scripts/gen-icons.mjs.
+    // No SVG entry: Android would pick a scalable icon over these PNGs.
     icons: [
-      { src: "/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
       { src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
       { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
       {
