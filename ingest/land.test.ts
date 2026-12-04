@@ -60,9 +60,15 @@ describe('toThingRow, Doc 19 §6 Phase 5 neighborhood self-heal', () => {
   });
 
   it('does not auto-write on a street-tier (0.6) suggestion, leaves the candidate value as-is', () => {
-    // default fixture address "123 State St" is a funk_zone street match (0.6), below the 0.75 floor
-    const row = toThingRow(candidate({ address: '123 State St' }), []);
+    // The dictionary's street tier (0.6) is below the 0.75 floor. A street with
+    // no block number is not in the Wave 4 street table either.
+    const row = toThingRow(candidate({ address: 'State St' }), []);
     expect(row.neighborhood).toBeNull();
+  });
+
+  it('places a numbered address by the street table (Rebuild Wave 4, R2)', () => {
+    const row = toThingRow(candidate({ address: '123 State St' }), []);
+    expect(row.neighborhood).toBe('funk_zone');
   });
 
   it('defaults to an empty dictionary when none is passed (run.ts DRY_RUN preview call site)', () => {

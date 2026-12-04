@@ -55,7 +55,21 @@
     { "match": "Cacique", "area": "downtown_state", "note": "eastside street intersections" },
     { "match": "Salsipuedes", "area": "downtown_state", "note": "eastside street" },
     { "match": "Voluntario", "area": "downtown_state", "note": "eastside street" },
-    { "match": "Micheltorena", "area": "downtown_state", "note": "downtown street" }
+    { "match": "Micheltorena", "area": "downtown_state", "note": "downtown street" },
+    { "match": "Paseo Nuevo", "area": "downtown_state", "note": "651 Paseo Nuevo, State St (Rebuild Wave 4)" },
+    { "match": "The Red Piano", "area": "downtown_state", "note": "519 State St" },
+    { "match": "Faulkner Gallery", "area": "downtown_state", "note": "Central Library, 40 E Anapamu St" },
+    { "match": "Storke Placita", "area": "downtown_state", "note": "De la Guerra Plaza" },
+    { "match": "Night Lizard Brewing", "area": "downtown_state", "note": "607 State St" },
+    { "match": "EOS Lounge", "area": "downtown_state", "note": "500 Anacapa St" },
+    { "match": "Uptown Lounge", "area": "upper_state", "note": "3126 State St" },
+    { "match": "Yoga Soup", "area": "waterfront_harbor", "note": "28 Parker Way, by East Beach" },
+    { "match": "Santa Barbara City College", "area": "mesa", "note": "721 Cliff Dr" },
+    { "match": "Old Mission Santa Barbara", "area": "mission_riviera", "note": "2201 Laguna St" },
+    { "match": "SB Mission", "area": "mission_riviera", "note": "2201 Laguna St" },
+    { "match": "First Presbyterian Church Santa Barbara", "area": "mission_riviera", "note": "21 E Constance Ave, 93105" },
+    { "match": "Trinity Evangelical Lutheran", "area": "upper_state", "note": "909 N La Cumbre Rd" },
+    { "match": "Carr Winery", "area": "downtown_state", "note": "414 N Salsipuedes St" }
   ],
   "sources": [
     { "key": "carrwinery.com", "area": "downtown_state", "note": "414 N Salsipuedes St" },
@@ -66,6 +80,9 @@
     { "key": "ussb.org", "area": "downtown_state", "note": "1535 Santa Barbara St" },
     { "key": "caminorealmarketplace.net", "area": "goleta_isla_vista", "note": "7004 Marketplace Dr, Goleta" },
     { "key": "sbcaw.org", "area": "downtown_state", "note": "631 Garden St" },
-    { "key": "sbhumane.org", "area": "goleta_isla_vista", "note": "5399 Overpass Rd, Goleta" }
+    { "key": "sbhumane.org", "area": "goleta_isla_vista", "note": "5399 Overpass Rd, Goleta" },
+    { "key": "corktreecellars.com", "area": "montecito_carpinteria", "neighborhood": "carpinteria", "note": "910 Linden Ave, Carpinteria (Rebuild Wave 4)" },
+    { "key": "camasb.org", "area": "downtown_state", "note": "CAMA plays the Granada and the Lobero, both Downtown" },
+    { "key": "sbimprov.com", "area": "downtown_state", "note": "1525 Santa Barbara St" }
   ]
 }
