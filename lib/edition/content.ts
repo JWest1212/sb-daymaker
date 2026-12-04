@@ -16,6 +16,7 @@ import type { FeedItem } from "@/lib/home/feed";
 import type { Row } from "@/lib/home/view";
 import { cardPrice, descriptionAddsSomething, withoutTitleEcho } from "@/lib/home/cardFacts";
 import { cleanText } from "@/lib/text/stripEmDash";
+import { cardWhen } from "@/lib/format/eventTime";
 import type { Weekend } from "./weekend";
 
 /** Up to this many one-line rows under each day. */
@@ -136,13 +137,22 @@ function abs(siteUrl: string, href: string): string {
   return href.startsWith("http") ? href : `${siteUrl}${href}`;
 }
 
+/** A pick's when line. The site labels a run of dates by its pattern
+ *  ("Sundays and Saturdays, next Dec 12"); an email names the time this
+ *  weekend and says there are more ("Sat 7 PM, and other dates"). */
+export function pickWhen(t: Thing, item: FeedItem): string {
+  if (!item.dates || item.dates < 2 || !t.starts_at || item.regular) return item.when;
+  const one = cardWhen(t);
+  return one ? `${one}, and other dates` : item.when;
+}
+
 export function pickFor(t: Thing, item: FeedItem, siteUrl: string, image: string): EditionPick {
   const where = item.venue ?? item.where ?? null;
   return {
     id: t.id,
     title: decodeEntities(item.title),
     href: abs(siteUrl, item.href),
-    when: item.when,
+    when: pickWhen(t, item),
     where,
     price: cardPrice(t),
     sentence: oneSentence(t, item.venue),

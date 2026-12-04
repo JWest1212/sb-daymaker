@@ -6,7 +6,8 @@ import { draftTargetFor, isThursday, nextEditionDate, scheduledSendPassed, sendA
 import { buildWeekend, windowDaysFor } from "./weekend";
 import { buildShortlist, exclusionOf } from "./shortlist";
 import { byScore, chooseFour, resolveId, validateChoice, type EditorClient } from "./editor";
-import { countLineFor, daysFor, futureOnly, oneSentence, preheaderFor, subjectFor, MIN_EVENTS } from "./content";
+import { countLineFor, daysFor, futureOnly, oneSentence, pickWhen, preheaderFor, subjectFor, MIN_EVENTS } from "./content";
+import type { FeedItem } from "@/lib/home/feed";
 import { checkLines, judge, linkWorks } from "./checks";
 import { assembleEdition, editionDateForWeekendOf, type AssembleInput } from "./build";
 import { EDITION_CADENCE, MAILING_ADDRESS, renderEditionHtml, renderEditionText, windowLabel } from "./render";
@@ -214,6 +215,13 @@ describe("the editor (E3)", () => {
 });
 
 describe("words (E5)", () => {
+  it("names this weekend's time for a pick that runs on several dates", () => {
+    const t = thing({ starts_at: new Date(at("2026-12-12", "19:00")).toISOString() });
+    const run = { when: "Sundays and Saturdays, next Dec 12", dates: 4 } as FeedItem;
+    expect(pickWhen(t, run)).toBe("Sat 7 PM, and other dates");
+    const once = { when: "Sat 7 PM" } as FeedItem;
+    expect(pickWhen(t, once)).toBe("Sat 7 PM");
+  });
   it("subject is the lead at its venue and the count; preheader is the day counts", () => {
     expect(subjectFor({ title: "Rent", where: "Ensemble Theatre" }, 86)).toBe("Rent at Ensemble Theatre, and 85 more this weekend");
     expect(preheaderFor([{ name: "Friday", count: 22 }, { name: "Saturday", count: 38 }, { name: "Sunday", count: 26 }])).toBe(
