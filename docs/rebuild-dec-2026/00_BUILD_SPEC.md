@@ -543,6 +543,8 @@ Three to six variants for the busiest subjects (band, wine, beer, farmers market
 
 ## Appendix B · Locked art style (V4), to be confirmed at Gate B
 
+> **Replaced, December 4, 2026.** Jim chose a new style, S06 Mission fresco, after the style and color rounds, and the live set in `public/art` is now the S06 set (182 pictures, same names). Its prompts, rules, checks and record of every try are on the branch `claude/sb-daymaker-logo-brief-j0pyf8` under `docs/rebuild-dec-2026/s06-full-set/`. The lock below is kept as history.
+
 **Style lock (prepend to every request):**
 > Flat-shaded editorial illustration with a light gouache texture. Limited palette: deep Pacific blue, navy, warm white, sun gold and roof-tile red. Santa Barbara coastal setting. Simple shapes and generous empty space. Subject centered and readable at thumbnail size. Square image. No faces, no text, no lettering, no logos, no borders, no watermark.
 
