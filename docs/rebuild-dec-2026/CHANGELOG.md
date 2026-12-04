@@ -154,6 +154,7 @@ One short entry per wave (spec section 1, rule 9).
 
 **Measure (E11, N05, task 12)**
 - The webhook verifies with `RESEND_WEBHOOK_SECRET`, counts opens and clicks by the edition tag, and now keeps who opened and clicked (a one-way hash of the address, never the address) and clicks per link. The Monday note adds one line: readers, opened, clicked, most-clicked event.
+- Found on December 4: production has no `RESEND_WEBHOOK_SECRET`, so the live webhook answers every call "not configured" and nothing is counted. That, as well as the old address, is why opens and clicks read zero. Setting it in Vercel is Jim's step; the counter test waits for it.
 
 **Sample page and removals (N04, R09, tasks 13 and 14)**
 - `/digest/sample` shows the latest sent edition's page with past events left out, or this weekend built live when none went out in six days.
