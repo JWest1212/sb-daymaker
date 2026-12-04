@@ -1,296 +1,218 @@
 // lib/edition/draft.ts
 //
-// The drafter orchestrator (edition_build_spec.md §3). Deterministic,
-// sponsor-blind, idempotent while status='draft' (§3.1/§3.8). Takes an
-// already-constructed service-role SupabaseClient so it runs identically from
-// the ingest/ GitHub Action (getDb(), SUPABASE_SERVICE_ROLE) and, later, a
-// cockpit "regenerate draft" action (getAdminSupabase(), SUPABASE_SECRET_KEY).
+// Rebuild Wave 5, tasks 1 to 5. The Wednesday draft of the Thursday edition.
+// Runs in the nightly worker on the GitHub schedule (ingest/draftEdition.ts),
+// with the service client. One pass:
 //
-// Each selected pick's photo_url is re-hosted into edition-media (spec §3.5), // see lib/edition/imageHost.ts. Re-hosting is best-effort: on any failure it
-// falls back to the original photo_url rather than blocking the draft.
+//   1. read the catalog, the venue index, a pinned lead, the last 12 leads and
+//      when the intake last ran;
+//   2. build the weekend list, the shortlist of 20 and ask the editor for the
+//      best four (lib/edition/build.ts);
+//   3. run the checks (E4) and store the edition: content, checks, picks and
+//      the shortlist (for the cockpit);
+//   4. hold it and alert Jim when the checks say hold; hold it for Gate D while
+//      sending is switched off, and send Jim a preview.
+//
+// It rebuilds a draft, or an edition it held itself (skip_reason starts
+// "Held:"), never one that was sent, and never one Jim held by hand.
 
 import { randomUUID } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { whenString } from "../review";
-import type { DraftResult, DraftThing, EditionSelection, EditionSlot, EditionType } from "./types";
-import { EDITION_CONFIG, windowDaysFor } from "./window";
-import { selectEdition } from "./select";
-import { resolveEditionCopy } from "./copyPools";
-import { titleCaseNeighborhood } from "./format";
-import { rehostImage } from "./imageHost";
-import { discoverMoreImages } from "./imageDiscovery";
-import { enrich } from "../../ingest/enrich";
-import type { Candidate } from "../../packages/shared/types";
+import { getPublishedThings } from "../things";
+import { loadVenueIndex } from "../venueIndexData";
+import { sendAlertOnce, type AlertOutcome } from "../alerts";
+import type { EditorClient } from "./editor";
+import { emailArtUrl, type ArtSource } from "./art";
+import {
+  AUTO_HOLD_PREFIX, assembleEdition, loadLastIntakeAt, loadLedIds, loadPin, sendingEnabled,
+} from "./build";
+import { checkLines, linkWorks, type EditionChecks } from "./checks";
+import type { EditionContent } from "./content";
+import { sendPreview } from "./deliver";
+import { sendAtFor } from "./window";
 
-const THING_SELECT = `id, type, title, blurb, blurb_long, local_note, reason_to_go,
-  happening_tier, happening_category, editorial_weight, neighborhood, starts_at, ends_at,
-  hero_eligible, photo_url, photo_source, photo_attribution, photo_options, created_at, last_confirmed,
-  recurring_schedules ( day_of_week, start_time, end_time, frequency, label )`;
-// Deliberately NOT selected: is_featured, sponsor_id (spec §0.2, sponsor-blindness
-// enforced by never reading these columns, not just by convention).
-
-const COOLDOWN_EDITIONS = 12;
-
-async function fetchPublishedThings(sb: SupabaseClient): Promise<DraftThing[]> {
-  // Rebuild Wave 2 (D4): the quality score ranks the shortlist. Selected in a
-  // first try so a database without the column yet still drafts (by weight).
-  const published = (select: string) => sb.from("things").select(select).eq("status", "published");
-  const scored = await published(`${THING_SELECT}, quality_score, all_day`);
-  const { data, error } = scored.error ? await published(THING_SELECT) : scored;
-  if (error) throw new Error(`draft: things select failed: ${error.message}`);
-  return (data ?? []).map((r) => ({
-    ...(r as unknown as DraftThing),
-    recurring: ((r as { recurring_schedules?: unknown[] }).recurring_schedules ?? []) as DraftThing["recurring"],
-  }));
+export interface DraftOptions {
+  siteUrl: string;
+  artSource: ArtSource;
+  editor: EditorClient | null;
+  now?: number;
+  /** Rebuild even a draft Jim has not touched (always true in practice) or an
+   *  edition held by hand. Never rebuilds a sent one. */
+  force?: boolean;
+  /** Email Jim the preview. Defaults to on while sending is switched off. */
+  preview?: boolean;
+  /** For tests and dry runs. */
+  linkCheck?: (url: string, own: boolean) => Promise<boolean>;
+  lastIntakeAt?: string | null;
+  /** Dry run: build and check, write nothing, send nothing. */
+  dryRun?: boolean;
 }
 
-async function resolveWindowHeroPin(sb: SupabaseClient, windowDays: string[]): Promise<string | null> {
-  const { data, error } = await sb.from("hero_pins").select("pin_date, thing_id").in("pin_date", windowDays);
-  if (error) throw new Error(`draft: hero_pins select failed: ${error.message}`);
-  const byDate = new Map((data ?? []).map((p) => [p.pin_date as string, p.thing_id as string]));
-  for (const d of windowDays) if (byDate.has(d)) return byDate.get(d)!;
-  return null;
+export interface DraftResult {
+  ok: boolean;
+  editionId: string | null;
+  editionDate: string;
+  status: "draft" | "skipped" | "noop";
+  reason?: string;
+  checks?: EditionChecks;
+  content?: EditionContent | null;
+  preview?: "sent" | "failed" | "not_asked" | "no_recipient";
+  /** The hold alert's outcome, when one was raised. */
+  alert?: AlertOutcome;
 }
 
-async function fetchCooldownIds(sb: SupabaseClient, beforeDate: string): Promise<Set<string>> {
-  const { data: eds, error } = await sb
-    .from("editions")
-    .select("id")
-    .lt("edition_date", beforeDate)
-    .order("edition_date", { ascending: false })
-    .limit(COOLDOWN_EDITIONS);
-  if (error) throw new Error(`draft: cooldown editions select failed: ${error.message}`);
-  const ids = (eds ?? []).map((e) => e.id as string);
-  if (!ids.length) return new Set();
-  const { data: picks, error: pErr } = await sb.from("edition_picks").select("thing_id").in("edition_id", ids);
-  if (pErr) throw new Error(`draft: cooldown picks select failed: ${pErr.message}`);
-  return new Set((picks ?? []).map((p) => p.thing_id as string));
+export function holdReason(checks: EditionChecks): string {
+  const failed = checks.results.filter((r) => !r.ok && r.key !== "count").map((r) => `${r.label}: ${r.detail}`);
+  return `${AUTO_HOLD_PREFIX} the checks failed. ${failed.join(" ")}`.trim();
 }
 
-function allSelectedThings(selection: EditionSelection): DraftThing[] {
-  return [
-    ...selection.hero.picks,
-    ...selection.secondary.picks,
-    ...selection.nonevent.picks,
-    ...selection.anchor.picks,
-  ];
-}
+export const GATE_D_REASON = `${AUTO_HOLD_PREFIX} sending stays off until Jim approves Gate D (Rebuild Wave 5). Built and checked; not sent.`;
 
-type BlurbSource = Pick<DraftThing, "id" | "type" | "title" | "blurb" | "happening_tier" | "happening_category" | "neighborhood">;
-
-/** Every selected pick gets a real blurb, not a blank line or (per the cockpit's
- *  own bug this fixes) a title standing in for one. A published thing can reach
- *  the drafter blurb-less if the nightly enrich() call missed it, this is a
- *  batch, draft-time (not send-time) Claude Haiku call, same tiering/cost
- *  category as the nightly enrich pass, just scoped to this issue's picks.
- *  Fills genuinely MISSING blurbs only (never overwrites one that already
- *  exists) and persists to the CANONICAL thing, benefiting the main site and
- *  every future edition, not just this one. Exported: the swap route reuses
- *  this for a single newly-swapped-in thing, which may never have gone
- *  through the initial draft-time pass (it could be a bench candidate or an
- *  ad-hoc search-all pick, neither of which draftEdition() touches). */
-export async function ensureBlurbs(sb: SupabaseClient, things: BlurbSource[]): Promise<void> {
-  const missing = things.filter((t) => !t.blurb);
-  if (!missing.length) return;
-  const cands: Candidate[] = missing.map((t) => ({
-    id: t.id, type: t.type as Candidate["type"], status: "needs_review", title: t.title,
-    tier: t.happening_tier as Candidate["tier"], happening_category: t.happening_category as Candidate["happening_category"],
-    neighborhood: (t.neighborhood as Candidate["neighborhood"]) ?? undefined, address: "", price_band: null,
-    time_of_day_fit: [], starts_at: null, ends_at: null, source_url: "",
-    last_confirmed: "", start_strategy: "none",
-  }));
-  const enriched = await enrich(cands, { sb });
-  for (const c of enriched) {
-    if (!c.blurb) continue;
-    const { error } = await sb
-      .from("things").update({ blurb: c.blurb, blurb_long: c.blurb_long ?? null }).eq("id", c.id);
-    if (error) throw new Error(`draft: ensureBlurbs update ${c.id}: ${error.message}`);
-  }
-}
-
-const MIN_IMAGE_OPTIONS = 6;
-type ImageSource = Pick<DraftThing, "id" | "photo_options" | "neighborhood" | "happening_category">;
-
-/** Every selected pick gets at least 6 real image options waiting in the cockpit
- *  swap picker, not whatever the nightly resolver happened to find (often fewer,
- *  since Pexels doesn't always return a full page for a specific query). Reuses
- *  the same widen-and-persist logic as the cockpit's own "find more options"
- *  button (imageDiscovery.ts), just run proactively at draft time instead of
- *  waiting for an operator to click. Sequential, not parallel, to stay gentle on
- *  Pexels's rate limit, this runs twice a week for ~5 picks, not on a hot path.
- *  Exported for the same reason as ensureBlurbs above: reused by the swap route
- *  for a single newly-swapped-in thing. */
-export async function ensureImageOptions(sb: SupabaseClient, things: ImageSource[]): Promise<void> {
-  for (const t of things) {
-    // Retired pexels entries don't count toward the minimum (Jim, 2026-07-11), // a row padded with them still gets widened, and the persist scrubs them.
-    const current = (t.photo_options ?? []).filter((o) => o.url && o.source !== "pexels");
-    if (current.length >= MIN_IMAGE_OPTIONS) continue;
-    const options = await discoverMoreImages({
-      neighborhood: t.neighborhood,
-      happening_category: t.happening_category,
-      photo_options: t.photo_options ?? [],
-    });
-    const { error } = await sb.from("things").update({ photo_options: options }).eq("id", t.id);
-    if (error) throw new Error(`draft: ensureImageOptions update ${t.id}: ${error.message}`);
-  }
-}
-
-/** thing -> its edition_picks row shape (spec §2.2). `position` renders each
- *  slot's chosen order; overrides are always null at draft time (cockpit-only). */
-async function pickRow(
-  sb: SupabaseClient,
-  editionId: string,
-  slot: EditionSlot,
-  position: number,
-  t: DraftThing,
-) {
-  return {
-    edition_id: editionId,
-    thing_id: t.id,
-    slot,
-    position,
-    cached_image_url: await rehostImage(sb, t.photo_url),
-    is_manual: false,
-  };
-}
-
-function candidateRows(editionId: string, slot: EditionSlot, bench: DraftThing[], selectedIds: Set<string>) {
-  return bench.map((t, i) => ({
-    edition_id: editionId,
-    slot,
-    thing_id: t.id,
-    rank: i,
-    selected: selectedIds.has(t.id),
-  }));
-}
-
-export async function draftEdition(
-  sb: SupabaseClient,
-  editionDate: string,
-  editionType: EditionType,
-): Promise<DraftResult> {
+export async function draftEdition(sb: SupabaseClient, editionDate: string, opts: DraftOptions): Promise<DraftResult> {
+  const now = opts.now ?? Date.now();
   const { data: existing, error: exErr } = await sb
     .from("editions")
-    .select("id, status")
+    .select("id, status, skip_reason")
     .eq("edition_date", editionDate)
     .maybeSingle();
-  if (exErr) throw new Error(`draft: existing edition lookup failed: ${exErr.message}`);
-  if (existing && existing.status !== "draft") {
-    return {
-      ok: false,
-      editionId: existing.id,
-      editionDate,
-      editionType,
-      status: existing.status as DraftResult["status"],
-      skipReason: `edition already ${existing.status}, idempotent no-op`,
-    };
+  if (exErr) throw new Error(`draft: edition lookup failed: ${exErr.message}`);
+  if (existing) {
+    const autoHeld = existing.status === "skipped" && String(existing.skip_reason ?? "").startsWith(AUTO_HOLD_PREFIX);
+    const rebuildable = existing.status === "draft" || autoHeld || (opts.force && existing.status !== "sent");
+    if (!rebuildable) {
+      return {
+        ok: false,
+        editionId: existing.id,
+        editionDate,
+        status: "noop",
+        reason: `edition is ${existing.status}${existing.skip_reason ? ` (${existing.skip_reason})` : ""}; left as it is`,
+      };
+    }
   }
-  const editionId = existing?.id ?? randomUUID();
+  const editionId: string = existing?.id ?? randomUUID();
 
-  const windowDays = windowDaysFor(editionType, editionDate);
-  const [things, heroPinThingId, cooldownIds] = await Promise.all([
-    fetchPublishedThings(sb),
-    resolveWindowHeroPin(sb, windowDays),
-    fetchCooldownIds(sb, editionDate),
+  const [things, venues, pinId, ledIds, lastIntakeAt, sending] = await Promise.all([
+    getPublishedThings(new Date(now), sb),
+    loadVenueIndex(sb),
+    loadPin(sb, editionDate),
+    loadLedIds(sb, editionDate),
+    opts.lastIntakeAt !== undefined ? Promise.resolve(opts.lastIntakeAt) : loadLastIntakeAt(sb),
+    sendingEnabled(sb),
   ]);
 
-  const selection = selectEdition({
+  const built = await assembleEdition({
+    editionDate,
     things,
-    heroPinThingId,
-    cooldownIds,
-    editionType,
-    windowDays,
-    editionDateKey: editionDate,
+    venues,
+    now,
+    ledIds,
+    pinId,
+    lastIntakeAt,
+    siteUrl: opts.siteUrl,
+    choose: { mode: "editor", client: opts.editor },
+    linkCheck: opts.linkCheck ?? ((url, own) => linkWorks(url, own)),
+    image: opts.dryRun
+      ? async (pic) => `${opts.siteUrl}/art/1024/${pic}.webp`
+      : (pic, shape) => emailArtUrl(sb, pic, shape, opts.artSource, opts.siteUrl),
   });
+  const { content, checks } = built;
 
-  const heroPick = selection.hero.picks[0] ?? null;
-  const realPickCount =
-    selection.secondary.picks.length + selection.nonevent.picks.length + selection.anchor.picks.length;
+  const held = checks.verdict === "hold";
+  const status: DraftResult["status"] = held || !sending ? "skipped" : "draft";
+  const reason = held ? holdReason(checks) : !sending ? GATE_D_REASON : undefined;
 
-  // Failure vs thin (spec §3.9 / anatomy §5): thin never skips; failure does.
-  if (!heroPick || realPickCount === 0) {
-    const skipReason = !heroPick
-      ? "no hero candidate (ranked pool and evergreen fallback both empty)"
-      : "no real picks beyond hero, cannot assemble a minimum viable issue";
-    await sb.from("editions").upsert(
-      { id: editionId, edition_date: editionDate, edition_type: editionType, status: "failed", skip_reason: skipReason },
-      { onConflict: "id" },
-    );
-    return { ok: false, editionId, editionDate, editionType, status: "failed", skipReason };
+  if (opts.dryRun) {
+    // A dry run writes no edition and sends nothing to the list or to Jim's
+    // preview, but a hold still raises the alert, marked as a dry run, so the
+    // alarm itself is tested (Wave 5 acceptance check).
+    let alert: DraftResult["alert"];
+    if (held) {
+      alert = await sendAlertOnce(sb, {
+        condition: `edition_held_dryrun_${editionDate}`,
+        subject: `(dry run) the ${editionDate} edition would be held and not sent`,
+        lines: [
+          "This is a dry run: nothing was written and nothing was sent to the list.",
+          "On a real run the checks below would hold the Thursday email.",
+          ...checkLines(checks),
+        ],
+        detail: { editionDate, verdict: checks.verdict, dryRun: true },
+      });
+    }
+    return { ok: !held, editionId, editionDate, status, reason, checks, content, alert };
   }
-
-  // Every selected pick gets a real blurb and a full bench of image options
-  // before the cockpit ever opens (see ensureBlurbs/ensureImageOptions above).
-  const selectedThings = allSelectedThings(selection);
-  await ensureBlurbs(sb, selectedThings);
-  await ensureImageOptions(sb, selectedThings);
-
-  const cfg = EDITION_CONFIG[editionType];
-  const copy = resolveEditionCopy(editionId, editionType, {
-    hero_title: heroPick.title,
-    hero_neighborhood: heroPick.neighborhood ? titleCaseNeighborhood(heroPick.neighborhood) : null,
-    hero_when: whenString(heroPick.happening_tier, heroPick.starts_at, heroPick.recurring, heroPick),
-    edition_weekday: cfg.weekdayLabel,
-    window_label: cfg.windowLabel,
-    pick_count: selection.secondary.picks.length,
-    heroIsEvergreen: selection.hero.source === "evergreen",
-  });
 
   const { error: upErr } = await sb.from("editions").upsert(
     {
       id: editionId,
       edition_date: editionDate,
-      edition_type: editionType,
-      status: "draft",
-      subject: copy.subject,
-      preheader: copy.preheader,
-      greeting: copy.greeting,
+      edition_type: "weekend",
+      status,
+      subject: content?.subject ?? null,
+      preheader: content?.preheader ?? null,
+      greeting: null,
+      content,
+      checks,
+      skip_reason: reason ?? null,
+      approved_at: null,
+      scheduled_send_at: new Date(sendAtFor(editionDate)).toISOString(),
     },
     { onConflict: "id" },
   );
-  if (upErr) throw new Error(`draft: editions upsert failed: ${upErr.message}`);
+  if (upErr) throw new Error(`draft: edition write failed: ${upErr.message}`);
 
-  // Idempotent refresh (§3.1): only reached when status was 'draft' or the row
-  // is new, so clearing + rewriting picks/candidates is always safe here.
-  const [{ error: delPicksErr }, { error: delCandErr }] = await Promise.all([
-    sb.from("edition_picks").delete().eq("edition_id", editionId),
-    sb.from("edition_candidates").delete().eq("edition_id", editionId),
-  ]);
-  if (delPicksErr) throw new Error(`draft: edition_picks clear failed: ${delPicksErr.message}`);
-  if (delCandErr) throw new Error(`draft: edition_candidates clear failed: ${delCandErr.message}`);
-
-  const pickRows = await Promise.all([
-    pickRow(sb, editionId, "hero", 0, heroPick),
-    ...selection.secondary.picks.map((t, i) => pickRow(sb, editionId, "secondary", i, t)),
-    ...selection.nonevent.picks.map((t, i) => pickRow(sb, editionId, "nonevent", i, t)),
-    ...selection.anchor.picks.map((t, i) => pickRow(sb, editionId, "anchor", i, t)),
-  ]);
-  const { error: picksErr } = await sb.from("edition_picks").insert(pickRows);
-  if (picksErr) throw new Error(`draft: edition_picks insert failed: ${picksErr.message}`);
-
-  const selectedIds = new Set(pickRows.map((r) => r.thing_id));
-  const candRows = [
-    ...candidateRows(editionId, "hero", selection.hero.rankedBench, selectedIds),
-    ...candidateRows(editionId, "secondary", selection.secondary.rankedBench, selectedIds),
-    ...candidateRows(editionId, "nonevent", selection.nonevent.rankedBench, selectedIds),
-    ...candidateRows(editionId, "anchor", selection.anchor.rankedBench, selectedIds),
-  ];
-  if (candRows.length) {
-    const { error: candErr } = await sb.from("edition_candidates").insert(candRows);
-    if (candErr) throw new Error(`draft: edition_candidates insert failed: ${candErr.message}`);
+  // The picks (lead in the hero slot, the rest as secondaries) and the
+  // shortlist, so the cockpit's edition desk shows and swaps them.
+  await sb.from("edition_picks").delete().eq("edition_id", editionId);
+  await sb.from("edition_candidates").delete().eq("edition_id", editionId);
+  if (content) {
+    const four = [content.lead, ...content.others];
+    const { error: pErr } = await sb.from("edition_picks").insert(
+      four.map((p, i) => ({
+        edition_id: editionId,
+        thing_id: p.id,
+        slot: i === 0 ? "hero" : "secondary",
+        position: i === 0 ? 0 : i - 1,
+        cached_image_url: p.image,
+        is_manual: false,
+      })),
+    );
+    if (pErr) throw new Error(`draft: picks write failed: ${pErr.message}`);
+  }
+  const chosen = new Set(built.ids);
+  const bench = built.shortlist.flatMap((c, rank) =>
+    (["hero", "secondary"] as const).map((slot) => ({
+      edition_id: editionId,
+      slot,
+      thing_id: c.thing.id,
+      rank,
+      selected: slot === "hero" ? c.thing.id === built.ids[0] : chosen.has(c.thing.id) && c.thing.id !== built.ids[0],
+    })),
+  );
+  if (bench.length) {
+    const { error: cErr } = await sb.from("edition_candidates").insert(bench);
+    if (cErr) throw new Error(`draft: shortlist write failed: ${cErr.message}`);
   }
 
-  return {
-    ok: true,
-    editionId,
-    editionDate,
-    editionType,
-    status: "draft",
-    heroSource: selection.hero.source,
-    counts: {
-      secondaries: selection.secondary.picks.length,
-      nonevent: selection.nonevent.picks.length,
-      anchor: selection.anchor.picks.length,
-    },
-  };
+  let alert: DraftResult["alert"];
+  if (held) {
+    alert = await sendAlertOnce(sb, {
+      condition: `edition_held_${editionDate}`,
+      subject: `the ${editionDate} edition is held and will not send`,
+      lines: [
+        "The checks before sending did not pass, so the Thursday email is held.",
+        ...checkLines(checks),
+        "Fix the cause (or pin a different lead in the cockpit) and run the draft again.",
+      ],
+      detail: { editionId, verdict: checks.verdict },
+    });
+  }
+
+  let preview: DraftResult["preview"] = "not_asked";
+  const wantPreview = opts.preview ?? !sending;
+  if (wantPreview && content) {
+    const res = await sendPreview(sb, editionId, content, checks, opts.siteUrl);
+    preview = res.to ? (res.ok ? "sent" : "failed") : "no_recipient";
+  }
+
+  return { ok: !held, editionId, editionDate, status, reason, checks, content, preview, alert };
 }

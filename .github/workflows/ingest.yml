@@ -10,16 +10,18 @@ name: nightly-ingest
 on:
   schedule:
     - cron: '0 7 * * *'
-    # Edition drafter: 13:00 UTC Wed/Sat (06:00 PDT, 05:00 PST). Runs
-    # draftEdition.ts INSTEAD of the regular ingest (see the steps' `if:`
-    # conditions below). Wave 5 moves this to the Wednesday-only schedule.
-    - cron: '0 13 * * 3,6'
+    # Rebuild Wave 5 (E2). The Thursday edition is drafted on Wednesday at
+    # 20:00 UTC (noon Pacific standard time, 1 PM daylight time), so even
+    # GitHub's usual delay of a few hours finishes by 17:00 Pacific. Runs
+    # draftEdition.ts INSTEAD of the regular ingest (see the steps' `if:`).
+    - cron: '0 20 * * 3'
   workflow_dispatch:
     inputs:
-      draft_edition:
-        description: 'Draft the next edition on demand (ingest/draftEdition.ts, auto Wed/Sat mode)'
-        type: boolean
-        default: false
+      # Rebuild Wave 5. One input, so the form stays within GitHub's input limit.
+      edition:
+        description: 'Draft the Thursday edition now, instead of the nightly ingest: draft, preview (also emails Jim), dry-run, or dry-run-stale (pretends the intake is stale). Optionally a date after it: preview 2026-12-10'
+        type: string
+        default: ''
       enrich_backfill:
         description: 'Re-enrich all needs_review rows with no blurb (ENRICH_BACKFILL=1)'
         type: boolean
@@ -106,7 +108,7 @@ jobs:
           NEXT_PUBLIC_SITE_URL: ${{ secrets.NEXT_PUBLIC_SITE_URL }}
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
       - name: Nightly ingest
-        if: github.event.schedule != '0 13 * * 3,6' && inputs.publish_gate_now != true
+        if: github.event.schedule != '0 20 * * 3' && inputs.publish_gate_now != true && inputs.edition == ''
         run: npx tsx ingest/run.ts
         env:
           ENRICH_BACKFILL: ${{ inputs.enrich_backfill == true && '1' || '' }}
@@ -146,8 +148,18 @@ jobs:
           # Wave 4: SeatGeek backstop (free client_id; omit to skip)
           SEATGEEK_CLIENT_ID: ${{ secrets.SEATGEEK_CLIENT_ID }}
       - name: Draft the edition
-        if: github.event.schedule == '0 13 * * 3,6' || inputs.draft_edition == true
+        if: github.event.schedule == '0 20 * * 3' || inputs.edition != ''
         run: npx tsx ingest/draftEdition.ts
         env:
+          # "draft", "preview", "dry-run" or "dry-run-stale", optionally a date.
+          EDITION_RUN: ${{ inputs.edition }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE: ${{ secrets.SUPABASE_SERVICE_ROLE }}
+          # The weekly editor (Sonnet). Without it the quality score picks the four.
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          # Jim's preview and the held-edition alert.
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          RESEND_FROM: ${{ secrets.RESEND_FROM }}
+          DIGEST_TO: ${{ secrets.DIGEST_TO }}
+          ALERT_TO: ${{ secrets.ALERT_TO || secrets.DIGEST_TO }}
+          NEXT_PUBLIC_SITE_URL: ${{ secrets.NEXT_PUBLIC_SITE_URL }}

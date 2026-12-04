@@ -1,3 +1,4 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabase } from "./supabase";
 import { freshnessOrFilter } from "./poolFilter";
 import type { OccasionKey } from "./occasions";
@@ -287,8 +288,14 @@ const POOL_MAX_PAGES = 10;
  * The cascade sort keys (`happening_tier`, then `starts_at` downstream) are
  * unchanged, per the R1 invariants. Filtering is added around them, never inside.
  */
-export async function getPublishedThings(now: Date = new Date()): Promise<Thing[]> {
-  const sb = getSupabase();
+export async function getPublishedThings(
+  now: Date = new Date(),
+  /** Rebuild Wave 5. The edition drafter runs in the nightly worker, which
+   *  has the service client and not the public one; it passes its own. The
+   *  same public rules apply either way (they are stated in the query). */
+  client?: SupabaseClient | null,
+): Promise<Thing[]> {
+  const sb = client ?? getSupabase();
   if (!sb) return [];
   const freshness = freshnessOrFilter(now);
 
@@ -310,7 +317,7 @@ export async function getPublishedThings(now: Date = new Date()): Promise<Thing[
 
   const [probe, dogFriendlyVenueIds] = await Promise.all([
     page(SELECT_WITH_ACTIVITIES, 0),
-    getDogFriendlyVenueIds(),
+    getDogFriendlyVenueIds(undefined, client ?? undefined),
   ]);
   const select = probe.error ? SELECT : SELECT_WITH_ACTIVITIES;
   const first = probe.error ? await page(SELECT, 0) : probe;

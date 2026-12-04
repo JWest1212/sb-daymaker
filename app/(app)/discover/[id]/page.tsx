@@ -12,6 +12,7 @@ import { GuideWalkSection } from "@/components/discover/GuideWalkSection";
 import { isNowNoteFresh } from "@/lib/guides";
 import type { StopDisplay } from "@/components/discover/GuideWalkSection";
 import { FlagButton } from "@/components/detail/FlagButton";
+import { EmailSignup } from "@/components/signup/EmailSignup";
 import { GuideShare } from "@/components/discover/GuideShare";
 import { guideBreadcrumbJsonLd } from "@/lib/seo/jsonLd";
 import { guidePath, isUuid } from "@/lib/seo/site";
@@ -213,6 +214,10 @@ export default async function GuidePage({
               />
             )}
           </section>
+          {/* Rebuild Wave 5, task 11 (E8). The signup block closes every guide. */}
+          <section className="sbd-section sbd-signupslot">
+            <EmailSignup />
+          </section>
           {/* G3.6, one-tap correction flag for the guide (no PII). */}
           <div className="sbd-detail__flag">
             <FlagButton guideId={guide.id} />
@@ -397,6 +402,11 @@ export default async function GuidePage({
       <div className="sbd-gd-sharerow">
         <GuideShare path={guidePath(guide)} title={guide.title} />
       </div>
+
+      {/* Rebuild Wave 5, task 11 (E8). The signup block closes every guide. */}
+      <section className="sbd-section sbd-signupslot">
+        <EmailSignup />
+      </section>
 
       {/* G3.6, one-tap correction flag for the guide (no PII). */}
       <div className="sbd-detail__flag">

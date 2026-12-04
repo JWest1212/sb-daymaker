@@ -55,7 +55,11 @@ export const DAYPART = { morning: "Morning", afternoon: "Afternoon", evening: "E
 // --- Newsletter ------------------------------------------------------------
 /** The one cadence string (lives beside the email renderer, re-exported here). */
 export { CADENCE_LINE };
-export const NEWSLETTER_HEADING = "Santa Barbara, twice a week";
+export const NEWSLETTER_HEADING = "The weekend, every Thursday";
+/** Rebuild Wave 5 (E1). What the email is, in one line, for the signup block. */
+export const NEWSLETTER_DESC = "Everything happening in Santa Barbara this weekend: the best four, then the rest by day.";
+/** Rebuild Wave 5 (E9 B). The one-time ask after a first save. */
+export const SAVE_ASK_LINE = "Want the weekend sent to you on Thursdays?";
 /** The newsletter's one name (EML-002: it was "weekend digest", "Weekend
  *  digest" and "SB Daymaker digest"). Sentence case in running text. */
 export const NEWSLETTER = "Newsletter";

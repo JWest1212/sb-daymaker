@@ -6,7 +6,7 @@
 
 import type { Thing } from "@/lib/things";
 import { areaForThing } from "@/lib/areas";
-import { artFor, artSrc, variantCount, type ArtPic } from "@/lib/art/pick";
+import { artFor, artSrc, hasOwnArt, variantCount, type ArtPic } from "@/lib/art/pick";
 
 type PicInput = Pick<
   Thing,
@@ -29,6 +29,11 @@ function input(t: PicInput) {
 
 export function pictureFor(t: PicInput, bump = 0): ArtPic {
   return artFor(input(t), bump);
+}
+
+/** Rebuild Wave 5 (E3): something about the row names its picture. */
+export function hasPicture(t: PicInput): boolean {
+  return hasOwnArt(input(t));
 }
 
 export function pictureVariants(t: PicInput): number {
