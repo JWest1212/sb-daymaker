@@ -55,6 +55,11 @@ MANUAL_CROPS = {
     ("dinner-1-night", 1): (28, 24, 1000, 996),  # a ragged plaster margin
     ("farmers-market-5-day", 1): (68, 64, 954, 950),  # a photo of a canvas, face x 61..961, y 56..1000
     ("farmers-market-2-day", 1): (166, 157, 858, 849),  # a small canvas photographed on a wall, face x 157..866, y 145..855
+    ("area-funk_zone-1-night", 1): (46, 44, 980, 978),  # a white deckle margin
+    ("area-montecito_carpinteria-1-night", 1): (36, 32, 990, 986),  # a ragged plaster margin
+    ("area-mission_riviera-1-night", 1): (0, 0, 980, 980),  # a faint signature at x 30..75, y 985..1000
+    ("festival-parade-1-night", 1): (0, 30, 940, 970),  # a signature at x 964..1004, y 991..1011; off-center crop
+    ("hike-5-day", 1): (20, 0, 1004, 984),  # a faint signature at x 623..666, y 989..996
 }
 
 

@@ -55,10 +55,34 @@ Jim switched from the Gemini app to the Gemini API on Dec 3. He stocked $30 for 
   - The rules ask for an off-center, painted-from-life view, never mirror symmetrical or cartoonish.
   - The flagged scenes were rewritten. `wine-2` read as Tuscany and `theater-4` as any theater, so they were rewritten too.
 - **18 of the 25 remade:** every sample picture without a clear Santa Barbara element was remade with the new prompts.
-- **Daily limit:** Google allows this account (Tier 1) 250 requests a day for this model, and the earlier style rounds used most of Dec 3's. The run paused at 47 of 167 and continues after midnight Pacific.
+- **Daily limit:** Google allows this account (Tier 1) 250 requests a day for this model, and the earlier style rounds used most of Dec 3's. The run paused at 47 of 167 and finished on Dec 4 (below).
 - **Free fixes:** pictures that came back as a photo of a canvas, with a ragged plaster margin or with a faint signature are cropped to the clean painted area in `finish.py` (`MANUAL_CROPS`), with no new call.
 - **Automatic check:** `scripts/s06-full-set/check.mjs` asks a Gemini vision model about each finished picture: faces, lettering, frames, dark night, symmetry, cartoonishness and its Santa Barbara element. Results go in `checks.jsonl`, and Claude still looks at every picture.
 
+## The Dec 4 run
+
+The daily limit reset at midnight Pacific, and the run finished the set on Dec 4.
+
+- **Main run:** 120 pictures, 119 back on the first pass. `storytime-2-night` failed after four waits and was made in the first remake batch.
+- **Spend limit:** besides the 250 a day, Google has a short-term spend-based rate limit. Running the image calls and the vision check at the same time tripped it.
+  - The runner waits and retries a 429 or 503, and a call that never succeeds is not billed.
+  - Check records that errored are checked again on the next run of `check.mjs`.
+  - The remakes ran two at a time to stay under it.
+- **Free crops:** 12 more pictures are cropped in `finish.py` (`MANUAL_CROPS`), for photos of a canvas, ragged plaster or deckle margins, and small signatures. `festival-parade-1-night` is cropped off-center, which drops its signature and eases its symmetry.
+  - Several "marks in a corner" from the check were only plaster texture or cracks when zoomed in, and were kept.
+- **Angled scenes:** eight scenes that came back mirror symmetrical were rewritten with an angled, off-center view: `museum-1`, `gallery-4`, `theater-1`, `theater-3`, `wine-4`, `classical-1`, `dj-1` and `spectator-sports-1`.
+- **Remakes, first batch (13):** the missing `storytime-2-night`, three with lettering or numbers (`family-festival-1-night`, `area-upper_state-1-night`, `spectator-sports-1-day`) and nine symmetrical ones with the angled scenes.
+- **Remakes, second batch (7):** `cocktails-1-night` (a flat blue block), `beer-4-night` (a navy patch), `beach-3-day` (mirrored chairs), `beer-1-night` (too dark), `wildlife-1-night` (flat, close to cartoonish), `sunset-1-night` (flat) and `museum-1-day` (its second try looked like a 3D render).
+  - `beach-3`, and the night light of `beer-1` and `beer-4`, were reworded in `subjects.json` first.
+- **Kept after a look:** a few small off-scene details (an open laptop in `library-class-5-day`, a blue curtain in `storytime-3-day`), flat color blocks in `storytime-2-day` and `storytime-3-night`, and pelicans in `on-the-water` (birds are banned only in the logo).
+
+## Where it ended
+
+- **182 of 182** pictures finished in `art/`: 15 of Jim's own paintings and 167 from the API.
+- **38** came from a later try, and **21** are cropped in code at no cost.
+- **Cost:** 210 billed calls, $28.14 of the $28.50 cap ($9.51 on Dec 3, $18.63 on Dec 4). About two pictures' worth ($0.36) is left.
+- **Review page:** https://claude.ai/artifact/Qr8JxtWcv7F7fbHGHxdni9 shows every pair, with what was remade or cropped and why.
+
 ## Next
 
-The API run does the naming, trimming, sizing and checking itself (`generate.mjs`, `finish.py`, `check.mjs`). The finished set in `art/` is laid out like `public/art`, but it goes into the live app only when Jim approves.
+The API run does the naming, trimming, sizing and checking itself (`generate.mjs`, `finish.py`, `check.mjs`). The finished set in `art/` is laid out like `public/art`, but it goes into the live app only when Jim approves. Until then nothing in `public/art`, the manifest or the live app changes.

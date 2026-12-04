@@ -408,7 +408,7 @@ Wine (wine-5). Scene: a cheese board, a bottle with no label and two glasses on 
 
 Beer (beer-1). Scene: two pint glasses of amber beer on a wooden table in a taproom with steel brewing tanks behind. Santa Barbara touch: the big roll-up door opens onto a Funk Zone street with a palm tree and the green mountains beyond.
 7. beer-1-day: daylight from a big roll-up door.
-8. beer-1-night: warm pendant lights glowing over the table.
+8. beer-1-night: warm pendant lights glowing over the table, the taproom walls pale and warmly lit, a peach dusk sky through the open door.
 
 HOW TO DELIVER: Make all 8 images in this one reply, one after another, without stopping to ask me anything, to offer options or to check whether to continue. Above each image, write its number and name exactly as listed (for example "1. wine-3-day") in your reply text, never inside the image. One image per numbered line: no grids, collages or extra variations. After the last image, write "Batch 8 of 22 done."
 ```
@@ -452,7 +452,7 @@ Beer (beer-3). Scene: a flight of four small beer glasses on a wooden paddle on 
 
 Beer (beer-4). Scene: shiny steel brewing tanks in a warehouse with a pint glass resting on a barrel. Santa Barbara touch: through a big open warehouse door, a palm tree and the green Santa Ynez Mountains.
 5. beer-4-day: light from high warehouse windows.
-6. beer-4-night: warm work lights glowing on the tanks.
+6. beer-4-night: warm work lights glowing on the tanks, the warehouse walls pale and warmly lit, a peach dusk sky through the open door.
 
 Beer (beer-5). Scene: a relaxed beer garden seen from one corner: weathered wooden picnic tables set at easy angles, not lined up, under a big shade tree with string lights; on the nearest table a glass pitcher of beer and two half-full pint glasses, painted true to life: translucent amber with fine bubbles and a soft natural foam head. Santa Barbara touch: a white stucco wall with a red tile roof edge along one side of the garden, a palm tree and the green Santa Ynez Mountains beyond.
 7. beer-5-day: dappled sun under the trees, the lights unlit.
@@ -686,7 +686,7 @@ THIS BATCH, 7 images, in this order, one separate image for each numbered line:
 Beach (beach-2). Scene: the long wooden Stearns Wharf stretching out from the sand into a bright blue ocean, a few palm trees along the beach, soft green mountains behind. Santa Barbara touch: Stearns Wharf and the green mountains behind. The day version already exists, so make only the night version.
 1. beach-2-night: the wharf's lamps glowing at twilight, a peach sky reflected on the calm water.
 
-Beach (beach-3). Scene: two beach chairs facing the ocean with the Channel Islands on the horizon. Santa Barbara touch: the Channel Islands on the horizon.
+Beach (beach-3). Scene: two beach chairs set at different angles on the sand, seen from one side, facing the ocean with the Channel Islands on the horizon. Santa Barbara touch: the Channel Islands on the horizon.
 2. beach-3-day: bright sun, a blue sea.
 3. beach-3-night: sunset: a peach and gold sky over the islands.
 
