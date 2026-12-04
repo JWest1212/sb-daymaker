@@ -57,10 +57,10 @@ export function renderAlertEmail(
   footer = "SB Daymaker alarm. Each problem alerts once per day (site errors at most once per hour).",
 ): { html: string; text: string } {
   const html =
-    `<div style="font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.5;color:#0E2238;max-width:560px">` +
+    `<div style="font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.5;color:#403A36;max-width:560px">` +
     `<p style="font-weight:700;margin:0 0 12px">${escapeHtml(subject)}</p>` +
     lines.map((l) => `<p style="margin:0 0 8px">${escapeHtml(l)}</p>`).join("") +
-    `<p style="margin:16px 0 0;color:#5B6B7C;font-size:14px">${escapeHtml(footer)}</p>` +
+    `<p style="margin:16px 0 0;color:#686360;font-size:14px">${escapeHtml(footer)}</p>` +
     `</div>`;
   const text = [subject, "", ...lines, "", footer].join("\n");
   return { html, text };
