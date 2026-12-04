@@ -75,7 +75,8 @@ await write("public/icon-512.png", 512);
 // favicon.ico: an ICO directory with 16, 32 and 48 px PNG entries.
 {
   const sizes = [16, 32, 48];
-  const pngs = await Promise.all(sizes.map((s) => sized(s).png(PNG).toBuffer()));
+  // Entries must be RGBA PNGs: the build's ICO decoder refuses plain RGB.
+  const pngs = await Promise.all(sizes.map((s) => sized(s).ensureAlpha().png(PNG).toBuffer()));
   const header = Buffer.alloc(6);
   header.writeUInt16LE(0, 0);
   header.writeUInt16LE(1, 2);
