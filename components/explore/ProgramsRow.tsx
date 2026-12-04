@@ -8,7 +8,7 @@
 // lib/programs.ts (isLibraryOrClassProgram); the fold is collapsePrograms.
 
 import { useId, useState } from "react";
-import { artUrlFor } from "@/lib/home/picture";
+import { artUrlFor, artUrlsFor } from "@/lib/home/picture";
 import { ListCard, SBIcon } from "@/components/ui";
 import { thingPath } from "@/lib/seo/site";
 import { programsLabel } from "@/lib/programs";
@@ -28,6 +28,7 @@ export function ProgramsRow({
   const listId = useId();
   const label = programsLabel(items.length);
 
+  const art = artUrlsFor(items);
   return (
     <div className="sbd-programs">
       <button
@@ -57,7 +58,7 @@ export function ProgramsRow({
                   blurb={cardBlurb(t)}
                   when={many ? seriesMeta(t, g!.cadence, t.starts_at) : cardMeta(t)}
                   dateCount={many ? g!.occurrences.length : undefined}
-                  photo={artUrlFor(t)}
+                  photo={art.get(t.id) ?? artUrlFor(t)}
                   photoAlt={imageAlt(t)}
                   visual={cardVisual(t)}
                 />

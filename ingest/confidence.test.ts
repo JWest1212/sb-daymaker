@@ -14,7 +14,7 @@ function thing(over: Partial<ThingForConfidence>): ThingForConfidence {
     address: '1221 State St, Santa Barbara, CA',
     blurb: 'A great night out.',
     photo_url: 'https://images.example.com/x.jpg',
-    photo_source: 'wikimedia',
+    photo_source: 'motif',
     nearby_zone: 'downtown',
     activities: ['live_music'],
     last_confirmed: '2026-07-16',

@@ -14,7 +14,7 @@ const FULL: TierInput = {
   nearby_zone: "downtown",
   local_note: "Go just before closing to catch the light without the crowd.",
   photo_url: "https://example.com/tower.jpg",
-  photo_source: "wikimedia",
+  photo_source: "motif",
   price_band: null,
   free: true,
 };

@@ -1,9 +1,9 @@
 "use client";
 
 import { RESET } from "@/lib/strings";
-import { artUrlFor } from "@/lib/home/picture";
+import { artUrlFor, artUrlsFor } from "@/lib/home/picture";
 
-import { useState, useEffect, useMemo, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { WelcomeStrip } from "@/components/tour/WelcomeStrip";
 import { thingPath } from "@/lib/seo/site";
 import Link from "next/link";
@@ -144,6 +144,7 @@ function TodayLead({ tier1 }: { tier1: Thing[] }) {
   const byLeadId = new Map(groups.map((g) => [g.lead.id, g]));
   // Rebuild Wave 2 (D4): the day's library and class programs fold into one row.
   const rows = collapsePrograms(groups.map((g) => g.lead), feedDayOf);
+  const art = artUrlsFor(rows.flatMap((r) => (r.kind === "programs" ? [] : [r.thing])));
   return (
     <div className="sbd-feed-section__list">
       {rows.map((row, i) => {
@@ -173,7 +174,7 @@ function TodayLead({ tier1 }: { tier1: Thing[] }) {
                 : cardMeta(g.lead)
             }
             dateCount={g.occurrences.length > 1 ? g.occurrences.length : undefined}
-            photo={artUrlFor(g.lead)}
+            photo={art.get(g.lead.id) ?? artUrlFor(g.lead)}
             photoAlt={imageAlt(g.lead)}
             visual={cardVisual(g.lead)}
           />
@@ -342,6 +343,8 @@ export function CascadeFeed({
   const tier1 = items.filter((t) => t.happening_tier === 1);
   const tier2 = items.filter((t) => t.happening_tier === 2);
   const tier3 = items.filter((t) => t.happening_tier === 3);
+  const tier2Art = artUrlsFor(tier2);
+  const tier3Art = artUrlsFor(tier3);
   const hasLead = tier1.length > 0 || pick != null || pickIsStatic;
 
   if (tier1.length === 0 && tier2.length === 0 && tier3.length === 0 && !hasLead) {
@@ -458,7 +461,7 @@ export function CascadeFeed({
                     title={t.title}
                     blurb={cardBlurb(t)}
                     when={recurringWhen(t) ?? cardFacts(t).join(" · ")}
-                    photo={artUrlFor(t)}
+                    photo={tier2Art.get(t.id) ?? artUrlFor(t)}
                     photoAlt={imageAlt(t)}
                     visual={cardVisual(t)}
                   />
@@ -498,7 +501,7 @@ export function CascadeFeed({
                     title={t.title}
                     blurb={cardBlurb(t)}
                     when={cardMeta(t)}
-                    photo={artUrlFor(t)}
+                    photo={tier3Art.get(t.id) ?? artUrlFor(t)}
                     photoAlt={imageAlt(t)}
                     visual={cardVisual(t)}
                   />

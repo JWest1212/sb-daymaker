@@ -692,7 +692,6 @@
    cue), so the source reads even without color vision. */
 .sbd-cockpit .cc-src { position: absolute; top: 8px; left: 8px; z-index: 2; font-family: var(--font-mono); font-size: var(--text-dense-4); font-weight: 600; letter-spacing: .05em; text-transform: uppercase; padding: 4px 9px; border-radius: var(--radius-pill); background: var(--ink); color: var(--paper); }
 .sbd-cockpit .cc-src.google { background: var(--pacific-dark); }
-.sbd-cockpit .cc-src.wikimedia { background: var(--sage-text); }
 
 .sbd-cockpit .empty-note { font-size: var(--text-dense-14); color: var(--ink-2); padding: 6px 0; }
 .sbd-cockpit .empty-note a { color: var(--pacific); text-decoration: none; border-bottom: 1px dotted var(--pacific); }

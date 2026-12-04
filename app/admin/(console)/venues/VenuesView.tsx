@@ -96,7 +96,7 @@ function VenueDetailSheet({
           </label>
           <div className="veditor-row">
             <label className="veditor-field">
-              Latitude (needed to fetch Wikimedia candidates)
+              Latitude
               <input value={lat} onChange={(e) => setLat(e.target.value)} placeholder="34.4208" />
             </label>
             <label className="veditor-field">

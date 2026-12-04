@@ -8,7 +8,7 @@ import type { Thing } from "@/lib/things";
 import { areaForThing } from "@/lib/areas";
 import { artFor, artSrc, hasOwnArt, variantCount, type ArtPic } from "@/lib/art/pick";
 
-type PicInput = Pick<
+export type PicInput = Pick<
   Thing,
   "id" | "title" | "type" | "happening_category" | "activities" | "neighborhood" | "nearby_zone" | "starts_at"
 > & { all_day?: boolean | null; blurb?: string | null };
@@ -48,4 +48,21 @@ export function pictureSrc(pic: ArtPic, size: 256 | 1024 = 256): string {
  *  <img src>: every public picture slot uses this, never a stored photo. */
 export function artUrlFor(t: PicInput, size: 256 | 1024 = 256, bump = 0): string {
   return artSrc(artFor(input(t), bump), size);
+}
+
+/** Rebuild Wave 4 (acceptance: no two neighbouring cards share a picture).
+ *  The art file for each row of a list, in order, stepping a row to its next
+ *  variant when it would repeat the row above and the subject has another.
+ *  The same rule the home feed applies (lib/home/feed.ts buildHorizon). */
+export function artUrlsFor(list: PicInput[], size: 256 | 1024 = 256): Map<string, string> {
+  const out = new Map<string, string>();
+  let prev: ArtPic | null = null;
+  for (const t of list) {
+    let pic = pictureFor(t);
+    const n = pictureVariants(t);
+    for (let bump = 1; pic === prev && bump < n; bump++) pic = pictureFor(t, bump);
+    out.set(t.id, artSrc(pic, size));
+    prev = pic;
+  }
+  return out;
 }

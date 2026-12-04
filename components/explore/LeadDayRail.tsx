@@ -1,5 +1,5 @@
 import { ListCard } from "@/components/ui";
-import { artUrlFor } from "@/lib/home/picture";
+import { artUrlFor, artUrlsFor } from "@/lib/home/picture";
 import { thingPath } from "@/lib/seo/site";
 import { collapseSeries, feedDayOf, groupByDay } from "@/lib/explore";
 import { collapsePrograms } from "@/lib/programs";
@@ -39,6 +39,8 @@ export function LeadDayRail({ items }: { items: Thing[] }) {
       {days.map(({ dayLabel, dateNum, items: dayItems }) => {
         const firstStarts = dayItems[0]?.starts_at ?? null;
         const headLabel = firstStarts ? formatDayLabel(firstStarts) : dayLabel;
+        const dayRows = collapsePrograms(dayItems, feedDayOf);
+        const art = artUrlsFor(dayRows.flatMap((r) => (r.kind === "programs" ? [] : [r.thing])));
 
         return (
           <div className="sbd-daygroup" key={`${dayLabel}-${dateNum}`}>
@@ -49,7 +51,7 @@ export function LeadDayRail({ items }: { items: Thing[] }) {
             <div className="sbd-daygroup__list">
               {/* Rebuild Wave 2 (D4): the day's library and class programs fold
                   into one row that opens on tap. */}
-              {collapsePrograms(dayItems, feedDayOf).map((row, i) => {
+              {dayRows.map((row, i) => {
                 if (row.kind === "programs") {
                   return (
                     <div
@@ -80,7 +82,7 @@ export function LeadDayRail({ items }: { items: Thing[] }) {
                     }
                     dateCount={byLeadId.get(t.id)?.occurrences.length}
                     href={thingPath(t)}
-                    photo={artUrlFor(t)}
+                    photo={art.get(t.id) ?? artUrlFor(t)}
                     photoAlt={imageAlt(t)}
                     visual={cardVisual(t)}
                   />
