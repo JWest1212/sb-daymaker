@@ -1,4 +1,5 @@
 import { thingPath } from "@/lib/seo/site";
+import { artUrlFor } from "@/lib/home/picture";
 import { useEffect, useRef } from "react";
 import { ListCard } from "@/components/ui";
 import { byDayThenScore, collapseSeries, feedDayOf, groupByWeek } from "@/lib/explore";
@@ -106,7 +107,7 @@ export function RockGrid({
                       : cardMeta(g.lead)
                   }
                   dateCount={g.occurrences.length > 1 ? g.occurrences.length : undefined}
-                  photo={g.lead.photo_url ?? undefined}
+                  photo={artUrlFor(g.lead)}
                   photoAlt={imageAlt(g.lead)}
                   visual={cardVisual(g.lead)}
                 />

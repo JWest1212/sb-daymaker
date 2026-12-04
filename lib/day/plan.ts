@@ -142,7 +142,7 @@ export function sharePayload(day: string, title: string, stops: SavedRow[], legs
         category: "Event",
         thingId: r.item.id,
         slug: r.slug,
-        photo_url: null,
+        pic: r.item.pic,
         meal: null,
         transition: leg ? { label: leg.label } : null,
       };

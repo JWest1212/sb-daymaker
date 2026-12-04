@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { artUrlFor } from "@/lib/home/picture";
 import { thingPath } from "@/lib/seo/site";
 import { ListCard, Button } from "@/components/ui";
 import { PublicFrame } from "@/components/public/PublicFrame";
@@ -44,7 +45,7 @@ export function SharedListView({ items, nowMs }: { items: Thing[]; nowMs: number
                 blurb={cardBlurb(t)}
                 when={[alreadyHappenedLine(t, nowMs), cardFacts(t).join(" · ")].filter(Boolean).join(" · ")}
                 href={thingPath(t)}
-                photo={t.photo_url ?? undefined}
+                photo={artUrlFor(t)}
                 photoAlt={imageAlt(t)}
                 visual={cardVisual(t)}
               />

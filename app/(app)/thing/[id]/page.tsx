@@ -221,7 +221,8 @@ export default async function ThingPage({
   // "<" escaped (Next's JSON-LD guide) so a scraped title can never close the tag.
   // Rebuild Wave 6. The Event's location names the venue the page shows, when
   // the row carries no venue name of its own (the resolver found it).
-  const ldThing = venue && !t.venue_name ? { ...t, venue_name: venue.name } : t;
+  // Rebuild Wave 4: the image is the painting, never a stored photo.
+  const ldThing = { ...t, venue_name: t.venue_name ?? venue?.name ?? null, art: absoluteUrl(pictureSrc(pic, 1024)) };
   const jsonLd = JSON.stringify(thingJsonLd(ldThing, absoluteUrl(thingPath(t)), thingPath(t))).replace(/</g, "\\u003c");
 
   return (

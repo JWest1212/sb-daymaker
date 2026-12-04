@@ -43,3 +43,9 @@ export function pictureVariants(t: PicInput): number {
 export function pictureSrc(pic: ArtPic, size: 256 | 1024 = 256): string {
   return artSrc(pic, size);
 }
+
+/** Rebuild Wave 4 (section 6.4, step 1). The art file for a row, ready for an
+ *  <img src>: every public picture slot uses this, never a stored photo. */
+export function artUrlFor(t: PicInput, size: 256 | 1024 = 256, bump = 0): string {
+  return artSrc(artFor(input(t), bump), size);
+}

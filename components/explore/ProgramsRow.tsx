@@ -8,6 +8,7 @@
 // lib/programs.ts (isLibraryOrClassProgram); the fold is collapsePrograms.
 
 import { useId, useState } from "react";
+import { artUrlFor } from "@/lib/home/picture";
 import { ListCard, SBIcon } from "@/components/ui";
 import { thingPath } from "@/lib/seo/site";
 import { programsLabel } from "@/lib/programs";
@@ -56,7 +57,7 @@ export function ProgramsRow({
                   blurb={cardBlurb(t)}
                   when={many ? seriesMeta(t, g!.cadence, t.starts_at) : cardMeta(t)}
                   dateCount={many ? g!.occurrences.length : undefined}
-                  photo={t.photo_url ?? undefined}
+                  photo={artUrlFor(t)}
                   photoAlt={imageAlt(t)}
                   visual={cardVisual(t)}
                 />

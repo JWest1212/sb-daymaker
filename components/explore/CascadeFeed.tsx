@@ -1,6 +1,7 @@
 "use client";
 
 import { RESET } from "@/lib/strings";
+import { artUrlFor } from "@/lib/home/picture";
 
 import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { WelcomeStrip } from "@/components/tour/WelcomeStrip";
@@ -118,7 +119,7 @@ function TodayPick({
       meta={meta || undefined}
       contextEyebrow={contextEyebrow}
       ribbonLabel={ribbonLabel}
-      photo={pick.photo_url ?? undefined}
+      photo={artUrlFor(pick)}
       photoAlt={imageAlt(pick)}
       tone="gold"
     />
@@ -173,7 +174,7 @@ function TodayLead({ tier1 }: { tier1: Thing[] }) {
                 : cardMeta(g.lead)
             }
             dateCount={g.occurrences.length > 1 ? g.occurrences.length : undefined}
-            photo={g.lead.photo_url ?? undefined}
+            photo={artUrlFor(g.lead)}
             photoAlt={imageAlt(g.lead)}
             visual={cardVisual(g.lead)}
           />
@@ -472,7 +473,7 @@ export function CascadeFeed({
                     title={t.title}
                     blurb={cardBlurb(t)}
                     when={recurringWhen(t) ?? cardFacts(t).join(" · ")}
-                    photo={t.photo_url ?? undefined}
+                    photo={artUrlFor(t)}
                     photoAlt={imageAlt(t)}
                     visual={cardVisual(t)}
                   />
@@ -512,7 +513,7 @@ export function CascadeFeed({
                     title={t.title}
                     blurb={cardBlurb(t)}
                     when={cardMeta(t)}
-                    photo={t.photo_url ?? undefined}
+                    photo={artUrlFor(t)}
                     photoAlt={imageAlt(t)}
                     visual={cardVisual(t)}
                   />

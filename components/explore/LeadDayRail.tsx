@@ -1,4 +1,5 @@
 import { ListCard } from "@/components/ui";
+import { artUrlFor } from "@/lib/home/picture";
 import { thingPath } from "@/lib/seo/site";
 import { collapseSeries, feedDayOf, groupByDay } from "@/lib/explore";
 import { collapsePrograms } from "@/lib/programs";
@@ -79,7 +80,7 @@ export function LeadDayRail({ items }: { items: Thing[] }) {
                     }
                     dateCount={byLeadId.get(t.id)?.occurrences.length}
                     href={thingPath(t)}
-                    photo={t.photo_url ?? undefined}
+                    photo={artUrlFor(t)}
                     photoAlt={imageAlt(t)}
                     visual={cardVisual(t)}
                   />

@@ -170,7 +170,12 @@ export interface SharedPlanPayload {
      *  a shared plan is a readable URL. Optional: plans shared before this still
      *  carry only the id, and that id now 308s to the slug anyway. */
     slug?: string | null;
+    /** Old shared plans may still carry a photo address; it is never shown
+     *  (Rebuild Wave 4, section 6.4). */
     photo_url?: string | null;
+    /** Rebuild Wave 4. The stop's S06 painting, as lib/art/pick.ts names it
+     *  ("band-3-night"); plans shared before this show the colour block. */
+    pic?: string | null;
     /** Gate 4 · G4.5, the meal chip label ("lunch"/"dinner"/"breakfast"). */
     meal?: Meal | null;
     /** Gate 4 · G4.4, the transition line to render *above* this stop (walk/drive

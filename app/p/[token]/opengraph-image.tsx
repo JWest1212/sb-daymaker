@@ -2,6 +2,7 @@ import { ImageResponse } from "next/og";
 import { OG } from "@/lib/seo/ogCard";
 import { getSharedStateOnce as getSharedState } from "@/lib/sharesServer";
 import type { SharedPlanPayload } from "@/lib/plan/types";
+import { ogArtDataUri } from "@/lib/seo/ogArt";
 
 // Gate 4 · G4.7, the shared-plan "day card" OG image. A shared /p/[token] link
 // previews as a designed artifact (title + the day's itinerary line) rather than
@@ -40,10 +41,18 @@ export default async function Image({ params }: { params: Promise<{ token: strin
     .map((s) => (s.meal ? `${s.title} (${s.meal})` : s.title))
     .join("   ·   ");
   const more = stopCount > 4 ? `  +${stopCount - 4} more` : "";
+  // Rebuild Wave 4 (task 10): the first stop's painting under the scrim. Plans
+  // shared before the stops carried a painting keep the colour backing.
+  const art = await ogArtDataUri(stops.find((s) => s.pic)?.pic ?? null);
 
   return new ImageResponse(
     (
       <div style={{ height: "100%", width: "100%", display: "flex", flexDirection: "column", position: "relative", background: `linear-gradient(135deg, ${OG.accentDeep}, ${OG.accent})` }}>
+        {art ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={art} alt="" style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0, width: "100%", height: "100%", objectFit: "cover" }} />
+        ) : null}
+        {art ? <div style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0, background: OG.scrim(0.35, 0.85) }} /> : null}
         <div style={{ position: "relative", display: "flex", flexDirection: "column", justifyContent: "space-between", height: "100%", padding: 72 }}>
           <div style={{ fontSize: 28, letterSpacing: 6, textTransform: "uppercase", color: OG.ground, opacity: 0.82, display: "flex" }}>
             SB Daymaker · A day in Santa Barbara
