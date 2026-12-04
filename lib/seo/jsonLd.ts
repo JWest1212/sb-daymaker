@@ -8,6 +8,7 @@
 
 import { absoluteUrl } from "./site";
 import { allDayDateBounds } from "../format/eventTime";
+import { trustedEnd } from "../poolFilter";
 
 export interface JsonLdThing {
   id: string;
@@ -135,7 +136,8 @@ export function eventJsonLd(t: JsonLdThing, canonical: string): Json {
     "@type": "Event",
     name: t.title,
     startDate: days ? days.start : t.starts_at ?? undefined,
-    endDate: days ? days.end : t.ends_at ?? undefined,
+    // Rebuild Wave 6. Never an endDate before the startDate.
+    endDate: days ? days.end : trustedEnd(t.starts_at, t.ends_at) ?? undefined,
     eventStatus: "https://schema.org/EventScheduled",
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
     description: description(t),
@@ -216,6 +218,45 @@ export function thingJsonLd(t: JsonLdThing, canonical: string, canonicalPath: st
     { name: t.title, path: canonicalPath },
   ]);
   return [primary, crumb];
+}
+
+/**
+ * Rebuild Wave 6 (T7). ItemList for a list page, Google's "summary page"
+ * form: each entry is a position and the absolute address of the event's own
+ * page, which carries the Event data itself. `name` labels the list. A list
+ * with nothing in it emits no ItemList at all.
+ */
+export function itemListJsonLd(name: string, paths: string[]): Json | null {
+  const unique = [...new Set(paths)];
+  if (!unique.length) return null;
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name,
+    numberOfItems: unique.length,
+    itemListElement: unique.map((path, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      url: absoluteUrl(path),
+    })),
+  };
+}
+
+/** A list page's structured data: the ItemList, when it has entries, and the
+ *  Home > Page breadcrumb. */
+export function listPageJsonLd(name: string, canonicalPath: string, paths: string[]): Json[] {
+  const list = itemListJsonLd(name, paths);
+  const crumb = breadcrumbJsonLd([
+    { name: "SB Daymaker", path: "/" },
+    { name, path: canonicalPath },
+  ]);
+  return list ? [list, crumb] : [crumb];
+}
+
+/** JSON-LD as a string safe to put inside a <script> tag ("<" escaped, per
+ *  Next's JSON-LD guide, so a scraped title can never close the tag). */
+export function jsonLdScript(data: unknown): string {
+  return JSON.stringify(data).replace(/</g, "\\u003c");
 }
 
 /** Breadcrumb for a guide page: Home > Discover SB > Guide. */

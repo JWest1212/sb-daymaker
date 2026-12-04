@@ -10,7 +10,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { v5 as uuidv5 } from 'uuid';
-import { gate, resolveVenue, venuesFromTable, normalizeVenueName, FALLBACK_VENUES } from './gate';
+import { gate, landedEnd, resolveVenue, venuesFromTable, normalizeVenueName, FALLBACK_VENUES } from './gate';
 import type { SeedRow } from './parseSeed';
 import type { RawCandidate, Tier } from '../packages/shared/types';
 
@@ -284,5 +284,35 @@ describe('venue lookup from the venues table (Rebuild Wave 1, R07)', () => {
   it('normalizes case, accents, punctuation, "&" and a leading "The"', () => {
     expect(normalizeVenueName('The Alcázar Theater!')).toBe('alcazar theater');
     expect(normalizeVenueName('SOhO Restaurant & Music Club')).toBe('soho restaurant and music club');
+  });
+});
+
+// Rebuild Wave 6. The page reader states an end with no zone. It is Santa
+// Barbara time, never UTC, and an end before the start never lands.
+describe('landedEnd reads a stated end as Santa Barbara time (Wave 6)', () => {
+  const start = '2026-12-04T18:00:00-08:00'; // Fri 6 PM
+  it('a clock time with no zone is local', () => {
+    expect(landedEnd('2026-12-04T21:00', start)).toBe('2026-12-04T21:00:00-08:00');
+    expect(landedEnd('2026-12-04T21:00:00', start)).toBe('2026-12-04T21:00:00-08:00');
+    expect(landedEnd('2026-07-04 22:30', '2026-07-04T20:00:00-07:00')).toBe('2026-07-04T22:30:00-07:00');
+  });
+  it('a bare date is the end of that day, an end with a zone stays as given', () => {
+    expect(landedEnd('2026-12-06', start)).toBe('2026-12-06T23:59:00-08:00');
+    expect(landedEnd('2026-12-05T05:00:00Z', start)).toBe('2026-12-05T05:00:00Z');
+  });
+  it('an end before the start, or unreadable, or absent, lands as none', () => {
+    expect(landedEnd('2026-12-04T13:00', start)).toBeNull();
+    expect(landedEnd('2026-12-04T20:00:00Z', start)).toBeNull();
+    expect(landedEnd('9 pm', start)).toBeNull();
+    expect(landedEnd(undefined, start)).toBeNull();
+  });
+  it('the gate lands the local end', () => {
+    const res = gate(
+      { ...base, startISO: '2026-12-04T18:00:00-08:00', endISO: '2026-12-04T21:00' },
+      FALLBACK_VENUES,
+      new Date('2026-12-01T12:00:00Z'),
+    );
+    expect(res.ok).toBe(true);
+    expect(res.candidate!.ends_at).toBe('2026-12-04T21:00:00-08:00');
   });
 });

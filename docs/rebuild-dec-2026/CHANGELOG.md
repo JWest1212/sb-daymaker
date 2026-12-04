@@ -162,3 +162,21 @@ One short entry per wave (spec section 1, rule 9).
 - Rows dated each Sunday and Thursday to December 31 are held placeholders, so the code still on `main` could not draft or send the old twice-weekly edition while this wave was built.
 
 **Database (wave-5.sql):** the `app_settings` table with the sending switch (off); `editions.content`, `checks`, `preview_sent_at`; new tables `edition_reader_events` and `edition_link_clicks` with the `increment_edition_link_click` function; `subscribers.welcome_edition_at`. Nothing dropped or changed. Applied by Claude.
+
+## Wave 6 · Search pages and collections (December 2026)
+
+**Pages (T7, G7, tasks 1 and 2)**
+- `/tonight`, `/live-music`, `/free`, `/family`, one `/area/[slug]` for each of the 8 areas, and every venue page. Each states its date range and count under the heading ("Dec 3 to 9 · 30 things happening"). The collections are these pages: "Free this week" is `/free`, "Family this weekend" is `/family` (the weekend, then "After this weekend"), "Live music tonight" leads `/live-music` (the next 7 days). Area pages cover 30 days by day, the weekly regulars and the places there. Every list links the others; the footer links the five topic pages.
+
+**Sitemap and past events (task 3)**
+- The sitemap adds the 4 topic pages, the 8 area pages and every venue page that lists something; events leave it once they are over. Their pages stay, say so, and link "See what's next at [venue]".
+- 248 addresses live before this wave, 266 after (the spec's 86 predates the catalog's growth).
+
+**Structured data (task 4)**
+- ItemList (each entry the event's own page) and a breadcrumb on every list, area, venue and weekend page.
+- Checked five events against Google's Event fields: all pass after two fixes. 16 upcoming rows had an end before their start (the page's local end stored as UTC), so a 6 to 9 pm show read as over by 1 PM; an end before the start is now ignored everywhere, and the gate reads a zoneless end as Santa Barbara time. An Event with no venue name of its own now names the venue its page shows. Google's validators refuse automated requests from the build machine; Jim checks five links by hand.
+
+**Areas**
+- New nightly area rule: a row with no area takes the area of the venue it resolves to. Island Brewing reads "Carpinteria".
+
+**Database (wave-6.sql):** no schema change. 60 published rows with no area were given one (38 Downtown, 14 Goleta, 7 Carpinteria, 1 Waterfront); only empty columns were written. Applied by Claude.

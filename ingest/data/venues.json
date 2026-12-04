@@ -60,7 +60,7 @@
   "sources": [
     { "key": "carrwinery.com", "area": "downtown_state", "note": "414 N Salsipuedes St" },
     { "key": "draughtsmenaleworks.com", "area": "goleta_isla_vista", "note": "53 Santa Felicia Dr, Goleta" },
-    { "key": "islandbrewingcompany.com", "area": "montecito_carpinteria", "note": "5049 6th St, Carpinteria" },
+    { "key": "islandbrewingcompany.com", "area": "montecito_carpinteria", "neighborhood": "carpinteria", "note": "5049 6th St, Carpinteria" },
     { "key": "margerumwines.com", "area": "downtown_state", "note": "19 E Mason St" },
     { "key": "sbhistorical.org", "area": "downtown_state", "note": "136 E De la Guerra St" },
     { "key": "ussb.org", "area": "downtown_state", "note": "1535 Santa Barbara St" },

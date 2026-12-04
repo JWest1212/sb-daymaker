@@ -1111,3 +1111,22 @@ body {
 .sbd-fill {
   min-height: calc(100svh - var(--sbd-header-h));
 }
+
+/* Rebuild Wave 6 (T7). The footer's row of lasting lists: wraps, never
+   scrolls sideways, each link a full tap target (.sbd-pagefoot__link). */
+.sbd-pagefoot__lists {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 var(--space-4);
+  margin: 0 0 var(--space-2);
+}
+.sbd-pagefoot__lists a {
+  color: var(--accent);
+  font-weight: var(--weight-semi);
+  text-decoration: none;
+}
+.sbd-pagefoot__lists a:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}

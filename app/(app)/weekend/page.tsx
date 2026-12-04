@@ -6,6 +6,7 @@ import { weekendKeys } from "@/lib/explore";
 import { buildWeekend } from "@/lib/edition/weekend";
 import { windowLabel } from "@/lib/edition/render";
 import type { Row } from "@/lib/home/view";
+import { jsonLdScript, listPageJsonLd } from "@/lib/seo/jsonLd";
 import { EventCard } from "@/components/card/EventCard";
 import { EmailSignup } from "@/components/signup/EmailSignup";
 
@@ -49,9 +50,12 @@ export default async function WeekendPage() {
   const { fri, sat, sun } = weekendKeys(now);
   const weekend = buildWeekend(things, venues, [fri, sat, sun], now);
   const days = weekend.days;
+  // Rebuild Wave 6 (T7). The weekend's ItemList and breadcrumb for search.
+  const json = jsonLdScript(listPageJsonLd("This weekend in Santa Barbara", "/weekend", weekend.items.map((i) => i.href)));
 
   return (
     <section className="sbd-feed sbd-weekend" aria-labelledby="sbd-weekend-h">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: json }} />
       <h1 id="sbd-weekend-h" className="sbd-feed__h">
         This weekend in Santa Barbara
       </h1>

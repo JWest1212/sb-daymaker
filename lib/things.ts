@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabase } from "./supabase";
-import { freshnessOrFilter } from "./poolFilter";
+import { freshnessOrFilter, trustedEnd } from "./poolFilter";
 import type { OccasionKey } from "./occasions";
 import type { Zone } from "./zones";
 import type { ActivityKey } from "./activities";
@@ -220,7 +220,9 @@ function mapThing(row: Record<string, unknown>, dogFriendlyVenueIds: Set<string>
     price_band: (row.price_band as string) ?? null,
     free: (row.free as boolean) ?? null,
     starts_at: (row.starts_at as string) ?? null,
-    ends_at: (row.ends_at as string) ?? null,
+    // Rebuild Wave 6. An end before the start is dropped here, once, so no
+    // card, list, sitemap or "already happened" line ever reads it.
+    ends_at: trustedEnd((row.starts_at as string) ?? null, (row.ends_at as string) ?? null),
     all_day: (row.all_day as boolean) ?? false,
     quality_score: row.quality_score == null ? null : Number(row.quality_score),
     is_program: isLibraryOrClassProgram({ title: (row.title as string) ?? "", source: (row.source as string) ?? null }),

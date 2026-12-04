@@ -6,6 +6,8 @@ import { getPublishedThingsCached } from "@/lib/cachedData";
 import { getVenueIndex } from "@/lib/venueIndexServer";
 import { buildVenuePage } from "@/lib/venuePage";
 import { pageMeta } from "@/lib/seo/pageMeta";
+import { jsonLdScript, listPageJsonLd } from "@/lib/seo/jsonLd";
+import { happeningLine } from "@/lib/lists/pages";
 import { EventCard } from "@/components/card/EventCard";
 import { BackButton } from "@/components/detail/BackButton";
 import { EmailSignup } from "@/components/signup/EmailSignup";
@@ -45,12 +47,26 @@ export default async function VenuePage({ params }: { params: Promise<{ key: str
   const v = await loadVenue(key);
   if (!v) notFound();
   const n = v.upcoming.length;
+  // Rebuild Wave 6 (T7). The venue's list for search: an ItemList of what is
+  // on here and the Home > Venue breadcrumb.
+  const json = jsonLdScript(
+    listPageJsonLd(v.name, `/venue/${v.key}`, [...v.upcoming, ...v.regulars].map((i) => i.href)),
+  );
 
   return (
     <div className="sbd-page sbd-venue">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: json }} />
       <BackButton />
       <h1 className="sbd-page__h1">{v.name}</h1>
       {v.address ? <p className="sbd-page__sub">{v.address}</p> : null}
+      {/* Rebuild Wave 6 (task 2). The count and the dates, in plain words. */}
+      {v.range ? (
+        <p className="sbd-page__sub">
+          {v.range} · {happeningLine(n)}
+        </p>
+      ) : v.regulars.length ? (
+        <p className="sbd-page__sub">Every week · {happeningLine(v.regulars.length)}</p>
+      ) : null}
       {v.site || v.directionsHref ? (
         <div className="sbd-actions">
           {v.site ? (
