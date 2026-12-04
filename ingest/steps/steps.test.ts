@@ -88,8 +88,7 @@ describe('modes: pickMode', () => {
 
   it('keeps the modes still in use', () => {
     for (const flag of [
-      'ENRICH_BACKFILL', 'IMAGE_BACKFILL', 'IMAGE_BACKFILL_PUBLISHED', 'IMAGE_BACKFILL_FOOD', 'REPEAT_BACKFILL',
-      'CONFIDENCE_GATE_APPLY', 'RETIRE_DRYRUN', 'RETIRE_APPLY', 'AREAS_DRYRUN', 'AREAS_BACKFILL',
+      'ENRICH_BACKFILL', 'CONFIDENCE_GATE_APPLY', 'RETIRE_DRYRUN', 'RETIRE_APPLY', 'AREAS_DRYRUN', 'AREAS_BACKFILL',
       'TITLES_DRYRUN', 'TITLES_BACKFILL',
     ]) {
       expect(typeof pickMode({ [flag]: '1' }), flag).toBe('function');
@@ -103,6 +102,8 @@ describe('modes: pickMode', () => {
       'DEDUPE_VENUE_SHADOW', 'DEDUPE_ADJUDICATE_SHADOW', 'EVENT_SOURCES_BACKFILL', 'CIVIC_DRYRUN',
       'CIVIC_BACKFILL', 'HERO_ELIGIBLE_DRYRUN', 'HERO_ELIGIBLE_APPLY', 'RECAT_MEALS_DRYRUN',
       'RECAT_MEALS_APPLY', 'SERIES_DRYRUN', 'SERIES_BACKFILL',
+      // Rebuild Wave 4, section 6.4: the image backfills are gone.
+      'IMAGE_BACKFILL', 'IMAGE_BACKFILL_PUBLISHED', 'IMAGE_BACKFILL_FOOD', 'REPEAT_BACKFILL',
     ]) {
       expect(pickMode({ [flag]: '1' }), flag).toBeNull();
     }
@@ -110,7 +111,7 @@ describe('modes: pickMode', () => {
 
   it('checks the flags in their old order', () => {
     const enrichOnly = pickMode({ ENRICH_BACKFILL: '1' });
-    expect(pickMode({ ENRICH_BACKFILL: '1', IMAGE_BACKFILL: '1' })).toBe(enrichOnly);
+    expect(pickMode({ ENRICH_BACKFILL: '1', RETIRE_APPLY: '1' })).toBe(enrichOnly);
   });
 });
 

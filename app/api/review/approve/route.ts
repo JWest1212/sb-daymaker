@@ -6,7 +6,8 @@ import { ensureSlugsForThings } from "@/lib/slug/ensureSlug";
 
 export const dynamic = "force-dynamic";
 
-// POST { ids: string[], photo?, edits?, hero_eligible? }
+// POST { ids: string[], edits?, hero_eligible? }
+// Rebuild Wave 4 (section 6.4): no photo is ever written here; every picture is S06 art.
 // The single write path to status='published'. With `edits` (one card only) it
 // applies the founder's pending changes AND publishes in one press (§A5). Bulk
 // approve passes just { ids }. AI never sets a start time, edits carry no time.
@@ -16,9 +17,8 @@ export async function POST(req: Request) {
   const sb = getAdminSupabase();
   if (!sb) return NextResponse.json({ error: "not configured" }, { status: 500 });
 
-  const { ids, photo, edits, hero_eligible, overlay_id } = (await req.json()) as {
+  const { ids, edits, hero_eligible, overlay_id } = (await req.json()) as {
     ids?: string[];
-    photo?: { url: string; source: string };
     edits?: EditPayload;
     hero_eligible?: boolean;
     overlay_id?: string;
@@ -47,7 +47,6 @@ export async function POST(req: Request) {
       patch.neighborhood = p.neighborhood && (NEIGHBORHOODS as readonly string[]).includes(p.neighborhood) ? p.neighborhood : null;
       changed.neighborhood = patch.neighborhood;
     }
-    if (photo?.url) { patch.photo_url = photo.url; patch.photo_source = photo.source; }
     if (typeof hero_eligible === "boolean") patch.hero_eligible = hero_eligible;
 
     let tags: string[] | undefined;
@@ -79,7 +78,6 @@ export async function POST(req: Request) {
 
   const today = new Date().toISOString().slice(0, 10);
   const patch: Record<string, unknown> = { status: "published", last_confirmed: today };
-  if (photo?.url) { patch.photo_url = photo.url; patch.photo_source = photo.source; }
   if (typeof hero_eligible === "boolean") patch.hero_eligible = hero_eligible;
 
   // ---- single card with pending edits: apply + publish in one press (§A5) ----

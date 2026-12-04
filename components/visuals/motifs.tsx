@@ -16,7 +16,12 @@
 // reused via var() rather than re-hardcoded, since the mockup's hex values for
 // those three are exact matches.
 
-import type { MotifKey } from "@/lib/visualAssignment";
+/** The colour motifs a card falls back to if its painting cannot load. Moved
+ *  here from lib/visualAssignment.ts when that was removed (Rebuild Wave 4). */
+export const MOTIF_KEYS = [
+  "stage", "sunset", "market", "trail", "wharf", "mission", "books", "taproom", "beach",
+] as const;
+export type MotifKey = (typeof MOTIF_KEYS)[number];
 
 function MotifFrame({ children }: { children: React.ReactNode }) {
   return (

@@ -3,7 +3,7 @@
 // Doc 19 §4, the neighborhood resolver, the reusable core of the Neighborhood
 // Sweep. Pure and side-effect-free: callers (the sweep and ingest/land.ts) pass
 // in the already-fetched venue dictionary (the `venue_neighborhoods` table, NOT
-// the unrelated image-matching `venues` table in lib/venuePool.ts) rather than
+// the unrelated image-matching `venues` table in lib/venueMatch.ts) rather than
 // this module doing its own DB I/O, same convention as bestVenueMatch there.
 // No AI, no per-request calls, no paid geocoding.
 

@@ -28,9 +28,8 @@ import { consumeEnrichDirectives } from '../enrichDirectives';
 import { retirePastEvents } from '../retire';
 import { computeDataConfidence, type SourceMeta, type ThingForConfidence } from '../confidence';
 import { decideLeftover, decideRescue, type LeftoverInput } from '../publishGate';
-import { matchVenuesByPlaceId, matchVenuesByConfidence, refreshVenuePhotoServingUrls, prefetchDeskCandidates } from './describe';
+import { matchVenuesByPlaceId, matchVenuesByConfidence } from './describe';
 import { recomputeQualityScores } from './quality';
-import type { VenueFallbackEvent } from '../digest';
 import type { Candidate } from '../../packages/shared/types';
 import type { Gated } from './check';
 
@@ -114,7 +113,6 @@ export async function landNight(
 
 export interface UpkeepResult {
   closed: number;
-  venueFallbacks: VenueFallbackEvent[];
 }
 
 /** The catalog passes of a live, scheduled run, in their fixed order. */
@@ -136,24 +134,10 @@ export async function runNightlyUpkeep(sb: SupabaseClient, toLand: Candidate[]):
   if (venueMatched) console.log(`  venue-match          auto-attached ${venueMatched} thing(s) by exact place_id`);
 
   // Rebuild Wave 2 (C9 venue half): attach a venue when the name and the
-  // location together clear the confidence line (lib/venuePool.ts). Each
+  // location together clear the confidence line (lib/venueMatch.ts). Each
   // attach writes an audit_log row.
   const venueConfident = await isolated('venue-confidence', () => matchVenuesByConfidence(sb), 0);
   if (venueConfident) console.log(`  venue-confidence     auto-attached ${venueConfident} thing(s) by name and location`);
-
-  // Card Imagery Build Spec Phase 2 §5.5, nightly compliant Google URI refresh.
-  const refresh = await isolated('venue-refresh', () => refreshVenuePhotoServingUrls(sb), null);
-  const venueFallbacks = refresh?.fallbacks ?? [];
-  if (refresh && (refresh.refreshed || refresh.overCap || refresh.failed || refresh.fallbacks.length)) {
-    console.log(
-      `  venue-refresh        refreshed ${refresh.refreshed} · skipped ${refresh.skipped} (fresh/unassigned) · ` +
-        `over-cap ${refresh.overCap} · failed ${refresh.failed} · dead-photo fallbacks ${refresh.fallbacks.length}`,
-    );
-  }
-
-  // Images desk Part C, nightly free Wikimedia candidate prefetch.
-  const prefetch = await isolated('desk-prefetch', () => prefetchDeskCandidates(sb), null);
-  if (prefetch?.searched) console.log(`  desk-prefetch        searched ${prefetch.searched} imageless thing(s) · widened ${prefetch.widened}`);
 
   // Data Arch Redesign 24 Phase 1, keep data_confidence current every night.
   const scored = await isolated('confidence', () => recomputeConfidenceScores(sb), null);
@@ -240,7 +224,7 @@ export async function runNightlyUpkeep(sb: SupabaseClient, toLand: Candidate[]):
     console.log(`  archive-past         archived ${retired.archived} of ${retired.matched} matched · skipped ${retired.skippedPendingEdit.length} with a pending edit`);
   }, undefined);
 
-  return { closed, venueFallbacks };
+  return { closed };
 }
 
 /** Data Arch Redesign 26 Phase 4, corroboration bookkeeping (Doc 16 §2.4,

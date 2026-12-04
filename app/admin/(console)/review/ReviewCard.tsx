@@ -6,14 +6,10 @@ import {
   chipLabel, confidenceTier, NEIGHBORHOODS, OCCASION_TAGS,
   type ChipKind, type QueueRow, type ReviewDraft,
 } from "@/lib/review";
-import { ImagePicker } from "./ImagePicker";
 import { WeightNudge } from "../WeightNudge";
 
 const TIER_LABEL: Record<number, string> = {
   1: "TIER 1 · EVENT", 2: "TIER 2 · RECURRING", 3: "TIER 3 · PLACE",
-};
-const SOURCE_CLASS: Record<string, string> = {
-  google: "places", pexels: "soho", wikimedia: "places", owned: "tm", placeholder: "placeholder",
 };
 
 /** Paste-ready snippet panel shown for registry-candidate items (§3.5). */
@@ -73,19 +69,15 @@ const priceLabel = (b: string | null) => (b == null ? "price n/a" : b === "free"
 const norm = (s: string | null | undefined) => (s ?? "").trim();
 
 export function ReviewCard({
-  item, active, editing, hero, pickIndex, fetching, draft,
-  onAct, onCycle, onTryFetch, onSelect, onDraftChange, onToggleTag, onToast, leaving,
+  item, active, editing, hero, draft,
+  onAct, onSelect, onDraftChange, onToggleTag, onToast, leaving,
 }: {
   item: QueueRow;
   active: boolean;
   editing: boolean;
   hero: boolean;
-  pickIndex: number;
-  fetching: boolean;
   draft: ReviewDraft | null;
   onAct: (kind: "approve" | "edit" | "reject" | "hero") => void;
-  onCycle: (dir: "prev" | "next") => void;
-  onTryFetch: () => void;
   onSelect: () => void;
   onDraftChange: (patch: Partial<ReviewDraft>) => void;
   onToggleTag: (tag: string) => void;
@@ -103,11 +95,6 @@ export function ReviewCard({
   const dispBlurb = d ? (norm(d.blurb) || null) : item.blurb;
   const dispNeighborhood = d ? (d.neighborhood || null) : item.neighborhood;
   const dispTags = d ? d.tags : item.tags;
-  const usePick = pickIndex > 0 || editing;
-  const pickedOpt = item.photo_options[pickIndex];
-  const dispPhotoUrl = usePick && pickedOpt?.url ? pickedOpt.url : item.photo_url;
-  const dispPhotoSource = (usePick && pickedOpt?.source ? pickedOpt.source : item.photo_source) ?? "placeholder";
-  const thumbCls = dispPhotoUrl ? (SOURCE_CLASS[dispPhotoSource] ?? "") : "placeholder";
 
   // What changed vs the stored row (drives the gold "Edited:" banner).
   const changes: string[] = [];
@@ -119,7 +106,6 @@ export function ReviewCard({
     const sameTags = d.tags.length === item.tags.length && d.tags.every((t) => item.tags.includes(t));
     if (!sameTags) changes.push("tags");
   }
-  if (pickIndex > 0) changes.push("photo");
 
   return (
     <article
@@ -128,20 +114,7 @@ export function ReviewCard({
     >
       {isOverlay ? <div className="overlay-kicker">✎ Founder edit of a live thing, the live version stays up until you approve</div> : null}
       <div className="card-grid">
-        {editing ? (
-          <ImagePicker
-            options={item.photo_options}
-            index={pickIndex}
-            onCycle={onCycle}
-            onTryFetch={onTryFetch}
-            fetching={fetching}
-          />
-        ) : (
-          <div className={`thumb ${dispPhotoUrl ? "" : "placeholder"} ${thumbCls}`}>
-            {dispPhotoUrl ? <img src={dispPhotoUrl} alt="" className="thumb-img" /> : null}
-            <span className="src-pill">{dispPhotoSource}</span>
-          </div>
-        )}
+        <div className="thumb placeholder" aria-hidden="true" />
 
         <div className="body">
           <div className="row1">
@@ -265,7 +238,7 @@ export function ReviewCard({
                 {isOverlay ? "Discard edit" : "Reject"} <span className="k">R</span>
               </button>
               <span className="right">
-                {editing ? "◂ ▸ cycle images" : chip === "green" ? "✓ trusted source" : chip === "amber" ? "⚠ needs a glance" : "place"}
+                {chip === "green" ? "✓ trusted source" : chip === "amber" ? "⚠ needs a glance" : "place"}
               </span>
             </div>
           )}

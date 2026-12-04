@@ -13,7 +13,6 @@ import type { Thing } from "@/lib/things";
 import type { Weather } from "@/lib/weather";
 import { collapseSeries, feedDayOf, type Horizon } from "@/lib/explore";
 import { collapsePrograms } from "@/lib/programs";
-import { dedupeFeedVenuePhotos, type PoolPhoto } from "@/lib/venuePool";
 import { cardBlurb, cardFacts, cardPlace, cardVisual, heroEyebrow, heroTime, isGrayDay, recurringWhen, imageAlt, cardMeta, seriesMeta } from "./derive";
 import { RockGrid } from "./RockTile";
 import { LeadDayRail } from "./LeadDayRail";
@@ -244,7 +243,7 @@ function LeadSection({
 }
 
 export function CascadeFeed({
-  items: rawItems,
+  items,
   horizon,
   pick = null,
   pickIsFallback = false,
@@ -254,7 +253,6 @@ export function CascadeFeed({
   hasActiveFilters = false,
   onShowClosestMatches,
   relaxedNote = null,
-  venuePools,
   resultCount,
 }: {
   items: Thing[];
@@ -279,10 +277,6 @@ export function CascadeFeed({
   /** Drops the most-recently-added filter (repeatedly, if needed) until something
    *  shows, or all filters are gone. Required when `hasActiveFilters` is true. */
   onShowClosestMatches?: () => void;
-  /** Card Imagery Build Spec Phase 2 §5.4, approved venue photo pools, keyed by
-   *  venue_id. Optional: callers that don't pass one (there are none left, but the
-   *  type stays permissive) simply skip the per-feed dedupe pass. */
-  venuePools?: Record<string, PoolPhoto[]>;
   /** Rebuild Wave 1 task 10 (R11). The home page's one count, computed once in
    *  ExploreClient and shown by DiscoveryControls; the feed announces the same
    *  number instead of adding up its own. */
@@ -303,15 +297,6 @@ export function CascadeFeed({
   const feedRef = useRef<HTMLDivElement>(null);
   const onMonthShowMore = useCallback(() => setMonthShownCount((c) => c + 8), []);
 
-  // §5.4, walk THIS render's feed order and de-repeat a venue's pool photo across
-  // same-day siblings (e.g. three SOhO events sharing one ingest-time hash
-  // collision); falls to the gradient once a venue's pool is exhausted this render.
-  // Every downstream section (TodayLead, LeadDayRail, RockGrid, tier2/3 lists) reads
-  // from this single deduped array, so the pass only needs to run once, here.
-  const items = useMemo(
-    () => (venuePools ? dedupeFeedVenuePhotos(rawItems, venuePools) : rawItems),
-    [rawItems, venuePools],
-  );
 
   // Reset collapsed state and pagination on horizon change, during render
   // (React's "adjust state when a prop changes"), not in an effect.

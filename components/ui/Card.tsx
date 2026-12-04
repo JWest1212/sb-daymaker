@@ -9,7 +9,7 @@ import { Pill, DateEyebrow, PlacePill } from "./Pill";
 import { CardActions } from "./CardActions";
 import { SBIcon } from "./SBIcon";
 import { MOTIFS, BigTypeArt, BIGTYPE_TINT_CLASS } from "@/components/visuals";
-import type { MotifKey } from "@/lib/visualAssignment";
+import type { MotifKey } from "@/components/visuals/motifs";
 
 /** Card Imagery Build Spec Phase 3 §6.2, the motif tier's render-order input.
  *  `undefined`/no match means "no motif assigned", the card falls through to the

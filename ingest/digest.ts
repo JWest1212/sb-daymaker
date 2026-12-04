@@ -1,7 +1,7 @@
 // ingest/digest.ts
 //
 // The nightly summary email (Doc 11 §8/§9). Composes from this run's source_runs +
-// ingest_drops + image stats and emails the founder.
+// ingest_drops and emails the founder.
 // Reuses lib/email.ts (Resend). No-op (logs) if RESEND_API_KEY or DIGEST_TO is unset.
 //
 // Rebuild Wave 2: there is no review queue. The email leads with the D8 week
@@ -12,7 +12,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { sendEmail } from '../lib/email';
 import { sourceHealth, type SourceHealthRow } from '../lib/review';
-import type { ResolveStats } from './images';
 import type { RunRow } from './land';
 import { d8Lines, funnelLine, funnelTotals, type D8Week } from './funnel';
 
@@ -23,24 +22,12 @@ const REASON_LABEL: Record<string, string> = {
   not_trusted: 'undated item from an untrusted source', unverifiable_submission: 'suggestion that could not be checked',
 };
 
-export interface VenueFallbackEvent {
-  venueName: string;
-  /** What the dead Google photo was replaced with, 'wikimedia' if a strong
-   *  candidate was found and auto-approved into the pool, 'none' if the venue's
-   *  pool just lost a slot (falls through to gradient/motif once exhausted). */
-  replacement: 'wikimedia' | 'none';
-}
-
 export interface DigestSummary {
   landed: number;
   gateDropped: number;
   dedupeDropped: number;
-  images: ResolveStats | null;
   runs: RunRow[];
   closed: number;
-  /** Card Imagery Build Spec Phase 2 §5.5 addendum, 2026-07-10 (Jim's ask), *  confirmed-dead Google venue photos auto-replaced this run, so he can
-   *  re-review the stand-in and go find a better photo himself if he wants one. */
-  venueFallbacks?: VenueFallbackEvent[];
   /** Rebuild Wave 1 (R03). Sources that normally yield but returned nothing,
    *  or errored, on each of their last 3 nights. Nothing is paused any more:
    *  this list is the alert, and the source keeps running every night. */
@@ -89,9 +76,6 @@ export async function sendDigest(sb: SupabaseClient, s: DigestSummary): Promise<
 
   const runs = runsRes.data ?? [];
   const down = runs.filter((r) => !r.ok);
-  const img = s.images;
-  const overCap = img?.overCap ?? 0;
-  const rejectedRelevance = img?.rejectedRelevance ?? 0;
   const failedEditions = failedEditionsRes.data ?? [];
   const heldEditions = heldEditionsRes.data ?? [];
   const belowBaseline = ((sourcesRes.data ?? []) as SourceHealthRow[])
@@ -129,9 +113,6 @@ export async function sendDigest(sb: SupabaseClient, s: DigestSummary): Promise<
         (totals.secondChecked ? ` · ${totals.secondPassed} of ${totals.secondChecked} passed the second check` : ''))}
       ${line('Dropped', `${drops.length}${breakdown ? ` (${breakdown})` : ''}`)}
       ${line('Left in review', String(queued ?? 0))}
-      ${img ? line('Images', `${img.free} free · ${img.google} Google · ${img.placeholder} placeholder`) : ''}
-      ${rejectedRelevance ? line('Images flagged irrelevant', `${rejectedRelevance} → placeholder instead`) : ''}
-      ${overCap ? line('⚠ Over photo cap', `${overCap} cards → placeholder (resets next month)`) : ''}
       ${s.closed ? line('Closed & archived', String(s.closed)) : ''}
       ${down.length ? line('⚠ Sources down', down.map((d) => d.source).join(', ')) : ''}
       ${belowBaseline.length ? line('🔻 Below own baseline',
@@ -143,8 +124,6 @@ export async function sendDigest(sb: SupabaseClient, s: DigestSummary): Promise<
         failedEditions.map((e) => `${e.edition_date} (${e.edition_type}): ${e.skip_reason ?? 'unknown'}`).join('; ')) : ''}
       ${heldEditions.length ? line('⏸ Edition on hold',
         heldEditions.map((e) => `${e.edition_date} (${e.edition_type})`).join(', ') + ', will NOT send; approving it sends immediately') : ''}
-      ${s.venueFallbacks?.length ? line('📷 Venue photo(s) replaced',
-        s.venueFallbacks.map((f) => `${f.venueName} → ${f.replacement === 'wikimedia' ? 'Wikimedia (auto-approved stand-in)' : 'motif (no strong Wikimedia candidate found)'}`).join('; ')) : ''}
     </table>
     ${d8Rows ? `<h2 style="font-size:16px;margin:0 0 6px">The coming week</h2><ul style="font-size:14px;margin:0 0 18px;padding-left:18px">${d8Rows}</ul>` : ''}
     ${shadowRows ? `<h2 style="font-size:16px;margin:0 0 6px">Readers running side by side</h2><ul style="font-size:14px;margin:0 0 18px;padding-left:18px">${shadowRows}</ul>` : ''}
@@ -152,7 +131,6 @@ export async function sendDigest(sb: SupabaseClient, s: DigestSummary): Promise<
     <table style="border-collapse:collapse;font-size:13px;margin-bottom:22px">${sourceRows}</table>
     <a href="${site}/admin" style="display:inline-block;background:#377196;color:#FFFFFF;text-decoration:none;font-weight:600;padding:11px 20px;border-radius:999px">Open the cockpit →</a>
     ${(failedEditions.length || heldEditions.length) ? `<a href="${site}/admin/edition-draft" style="display:inline-block;margin-left:10px;background:#99553A;color:#FFFFFF;text-decoration:none;font-weight:600;padding:11px 20px;border-radius:999px">Review the edition →</a>` : ''}
-    ${s.venueFallbacks?.length ? `<a href="${site}/admin/venues" style="display:inline-block;margin-left:10px;background:#64745A;color:#FFFFFF;text-decoration:none;font-weight:600;padding:11px 20px;border-radius:999px">Review venue photos →</a>` : ''}
     ${(belowBaseline.length || silentSources.length) ? `<a href="${site}/admin/coverage" style="display:inline-block;margin-left:10px;background:#B42318;color:#FFFFFF;text-decoration:none;font-weight:600;padding:11px 20px;border-radius:999px">Review source health →</a>` : ''}
   </div>`;
 

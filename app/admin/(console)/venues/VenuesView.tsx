@@ -5,7 +5,6 @@ import { thingPath } from "@/lib/seo/site";
 import type { VenuesData, VenueRow, MatchProposal, NoMatchThing } from "@/lib/venuesServer";
 import type { StrongMatch, WeakMatch, NoMatch, PlaceCandidate } from "@/app/api/admin/venues/lookup-place-ids/route";
 import type { AttachedThing } from "@/app/api/admin/venues/[id]/things/route";
-import { BudgetChip } from "../BudgetChip";
 import { Sheet } from "../../ui/Sheet";
 import { TIER_WORD, DISMISS_SKIP_FOR_NOW, DISMISS_KEEP_MOTIF_FOREVER } from "../../ui/vocab";
 
@@ -14,122 +13,17 @@ const MATCHES_PAGE_SIZE = 25;
 type CatcherTier = "all" | "1" | "2" | "3";
 type VenueTab = "matches" | "nomatch" | "placeid" | "registry" | "dogfriendly";
 
-/** "google" -> "Google", "wikimedia" -> "Wikimedia", the source pill always
- *  spells the source out (not just a color cue), 2026-07-10 addendum. */
-function sourceLabel(source: string): string {
-  return source.charAt(0).toUpperCase() + source.slice(1);
-}
-
-function PhotoStrip({
-  venue, onFetch, onFetchGoogle, onApprove, onRemove, onReorder, fetching,
-}: {
-  venue: VenueRow;
-  onFetch: () => void;
-  /** 2026-07-10 addendum: an always-available override (Jim's ask), Wikimedia
-   *  stays the default via onFetch, but Google is never gated behind a
-   *  quantity threshold; it's just a deliberate second click, always there. */
-  onFetchGoogle: () => void;
-  onApprove: (photoId: string) => void;
-  onRemove: (photoId: string) => void;
-  onReorder: (photoId: string, dir: "up" | "down") => void;
-  fetching: boolean;
-}) {
-  return (
-    <>
-      <div className="photostrip-heading">
-        <h4>Approved pool ({venue.approvedPhotos.length})</h4>
-      </div>
-      {venue.approvedPhotos.length === 0 ? (
-        <p className="empty-note">No approved photos yet, fetch candidates below and approve a few (3-5 is the target pool size).</p>
-      ) : (
-        <div className="approvedstrip">
-          {venue.approvedPhotos.map((p, i) => (
-            <div className="approvedcard" key={p.id}>
-              <div className="ac-media">
-                {p.serving_url ? <img src={p.serving_url} alt="" /> : null}
-                <span className={`cc-src ${p.source}`}>{sourceLabel(p.source)}</span>
-                <div className="acbtns">
-                  <button className="btn btn-quiet btn-sm" disabled={i === 0} onClick={() => onReorder(p.id, "up")} aria-label="Move earlier">◀</button>
-                  <button className="btn btn-quiet btn-sm" disabled={i === venue.approvedPhotos.length - 1} onClick={() => onReorder(p.id, "down")} aria-label="Move later">▶</button>
-                  <button className="btn btn-reject btn-sm" onClick={() => onRemove(p.id)} aria-label={`Remove ${sourceLabel(p.source)} photo from the approved pool`}>✕</button>
-                </div>
-              </div>
-              {p.attribution ? <p className="cc-caption">{p.attribution}</p> : null}
-            </div>
-          ))}
-        </div>
-      )}
-
-      <div className="photostrip-heading">
-        <h4>Candidates ({venue.candidatePhotos.length})</h4>
-        <button className="btn btn-edit btn-sm" onClick={onFetch} disabled={fetching || (!venue.place_id && !venue.lat)}>
-          {fetching ? "Fetching…" : "Fetch free candidates (Wikimedia · no cost)"}
-        </button>
-        <button
-          className="btn btn-quiet btn-sm"
-          onClick={onFetchGoogle}
-          disabled={fetching || !venue.place_id}
-          title={!venue.place_id ? "Add a place_id in the editor above first" : undefined}
-        >
-          {fetching ? "Fetching…" : "Fetch via Google (1 paid call · counts to budget)"}
-        </button>
-        <BudgetChip />
-      </div>
-      {!venue.place_id ? (
-        <p className="empty-note" style={{ marginTop: -4, fontWeight: 600 }}>
-          ⚠ &ldquo;Fetch via Google&rdquo; is greyed out, this venue has no place_id yet. Add one in the editor
-          above (Google&rsquo;s Place ID Finder, linked below, can look it up).
-        </p>
-      ) : null}
-      <p className="empty-note" style={{ marginTop: -4 }}>
-        &ldquo;Fetch free candidates&rdquo; is strictly free (Wikimedia, never expires), it never spends a Google
-        call, no matter how few results come back. Google only fetches on &ldquo;Fetch via Google&rdquo;, a
-        deliberate second click. Google returns the same up-to-10 photos every time (there&rsquo;s no &ldquo;load
-        more&rdquo; on its end) and each click spends real cap budget, so re-clicking it won&rsquo;t turn up
-        anything new unless Google&rsquo;s own listing for this place has changed.
-      </p>
-      {!venue.place_id && !venue.lat ? (
-        <p className="empty-note">This venue has no coordinates either, so &ldquo;Fetch candidates&rdquo; is also greyed out, add at least one via the editor above.</p>
-      ) : venue.candidatePhotos.length === 0 ? (
-        <p className="empty-note">No candidates fetched yet.</p>
-      ) : (
-        <div className="candidategrid">
-          {venue.candidatePhotos.map((p) => (
-            <div className="candidatecard" key={p.id}>
-              <div className="cc-media">
-                {p.serving_url ? <img src={p.serving_url} alt="" /> : null}
-                <span className={`cc-src ${p.source}`}>{sourceLabel(p.source)}</span>
-                <div className="ccbtns">
-                  <button className="btn btn-approve btn-sm" onClick={() => onApprove(p.id)}>Approve</button>
-                  <button className="btn btn-reject btn-sm" onClick={() => onRemove(p.id)}>Reject</button>
-                </div>
-              </div>
-              {p.attribution ? <p className="cc-caption">{p.attribution}</p> : null}
-            </div>
-          ))}
-        </div>
-      )}
-    </>
-  );
-}
-
 function VenueDetailSheet({
-  venue, onClose, onSave, onArchive, onFetch, onFetchGoogle, onApprove, onRemove, onReorder, onDetached, onToast, fetching,
+  venue, onClose, onSave, onArchive, onDetached, onToast,
 }: {
   venue: VenueRow;
   onClose: () => void;
   onSave: (patch: { display_name?: string; radius_m?: number; place_id?: string | null; lat?: number | null; lng?: number | null }) => void;
   onArchive: () => void;
-  onFetch: () => void;
-  onFetchGoogle: () => void;
-  onApprove: (photoId: string) => void;
-  onRemove: (photoId: string) => void;
-  onReorder: (photoId: string, dir: "up" | "down") => void;
   /** V-8, fired after a successful detach so the parent can refresh the grid
    *  card's attachedCount; this sheet manages its own list's optimistic removal. */
   onDetached: () => void;
   onToast: (msg: string) => void;
-  fetching: boolean;
 }) {
   const [name, setName] = useState(venue.display_name);
   const [radius, setRadius] = useState(String(venue.radius_m));
@@ -138,7 +32,7 @@ function VenueDetailSheet({
   const [lng, setLng] = useState(venue.lng != null ? String(venue.lng) : "");
   const [attached, setAttached] = useState<AttachedThing[] | null>(null);
   // Derived, not its own state, avoids a synchronous setState at the top of
-  // the fetch effect below (same shape as BudgetChip.tsx's fetch-on-mount).
+  // the fetch effect below.
   const [attachedForVenueId, setAttachedForVenueId] = useState<string | null>(null);
   const loadingAttached = attachedForVenueId !== venue.id;
   // Reset the form when the venue (or its saved fields) changes, during render
@@ -232,7 +126,7 @@ function VenueDetailSheet({
             <button
               className="btn btn-quiet btn-sm"
               onClick={() => {
-                if (window.confirm(`Archive "${venue.display_name}"?\n\nIts attached things keep their venue_id and last photo, they just stop rotating/matching further. Reversible from the archived-venues list.`)) onArchive();
+                if (window.confirm(`Archive "${venue.display_name}"?\n\nIts attached things keep their venue_id, they just stop matching further. Reversible from the archived-venues list.`)) onArchive();
               }}
             >
               Archive venue
@@ -265,15 +159,6 @@ function VenueDetailSheet({
             </div>
           )}
 
-          <PhotoStrip
-            venue={venue}
-            onFetch={onFetch}
-            onFetchGoogle={onFetchGoogle}
-            onApprove={onApprove}
-            onRemove={onRemove}
-            onReorder={onReorder}
-            fetching={fetching}
-          />
     </Sheet>
   );
 }
@@ -282,7 +167,6 @@ export function VenuesView({ initial }: { initial: VenuesData }) {
   const [data, setData] = useState<VenuesData>(initial);
   const [dismissed, setDismissed] = useState<Set<string>>(new Set());
   const [detailId, setDetailId] = useState<string | null>(null);
-  const [fetching, setFetching] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [archivedOpen, setArchivedOpen] = useState(false);
   const [strongMatches, setStrongMatches] = useState<StrongMatch[] | null>(null);
@@ -336,55 +220,6 @@ export function VenuesView({ initial }: { initial: VenuesData }) {
   const dismissMatch = useCallback((thingId: string) => {
     setDismissed((prev) => new Set(prev).add(thingId));
   }, []);
-
-  const doFetch = useCallback(async (venue: VenueRow, includeGoogle = false) => {
-    setFetching(true);
-    const res = await fetch("/api/admin/venues/photos/fetch", {
-      method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ venue_id: venue.id, include_google: includeGoogle }),
-    }).then((r) => r.json()).catch(() => null);
-    setFetching(false);
-    if (res?.ok) {
-      showToast(
-        res.googleFetched
-          ? `Found ${res.count} candidate(s) (${res.wikimediaCount} Wikimedia + ${res.googleCount} Google)`
-          : res.capHit
-            ? "Monthly photo budget reached, resets on the 1st"
-            : `Found ${res.wikimediaCount} Wikimedia candidate(s)`,
-      );
-    } else showToast(res?.error ?? "Fetch failed");
-    await refresh();
-  }, [refresh, showToast]);
-
-  const doApprove = useCallback(async (photoId: string) => {
-    const res = await fetch("/api/admin/venues/photos/approve", {
-      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ photo_id: photoId }),
-    }).then((r) => r.json()).catch(() => null);
-    if (res?.ok) showToast("Approved");
-    else showToast(res?.error ?? "Approve failed");
-    await refresh();
-  }, [refresh, showToast]);
-
-  const doRemove = useCallback(async (photoId: string) => {
-    const res = await fetch("/api/admin/venues/photos/remove", {
-      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ photo_id: photoId }),
-    }).then((r) => r.json()).catch(() => null);
-    if (res?.ok) {
-      // V-9, a removed approved photo can re-resolve things that were serving it.
-      if (res.reassigned) showToast(`Removed, ${res.reassigned} thing(s) re-picked from the remaining pool`);
-    } else {
-      showToast(res?.error ?? "Remove failed");
-    }
-    await refresh();
-  }, [refresh, showToast]);
-
-  const doReorder = useCallback(async (photoId: string, dir: "up" | "down") => {
-    const res = await fetch("/api/admin/venues/photos/reorder", {
-      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ photo_id: photoId, direction: dir }),
-    }).then((r) => r.json()).catch(() => null);
-    if (!res?.ok) showToast(res?.error ?? "Reorder failed");
-    await refresh();
-  }, [refresh, showToast]);
 
   const doSave = useCallback(async (venueId: string, patch: { display_name?: string; radius_m?: number; place_id?: string | null; lat?: number | null; lng?: number | null }) => {
     const res = await fetch("/api/admin/venues/edit", {
@@ -512,8 +347,7 @@ export function VenuesView({ initial }: { initial: VenuesData }) {
   }, [removeCatcherItem, showToast]);
 
   // V-2 / V-5, both the typeahead attach and the one-click weak-guess route
-  // through the SAME /venues/match the main "Matches to review" pane uses (it
-  // already applies a pool photo immediately when one exists).
+  // through the SAME /venues/match the main "Matches to review" pane uses.
   const doAttach = useCallback(async (thingId: string, venueId: string, venueName: string) => {
     setCatcherBusy(true);
     const res = await fetch("/api/admin/venues/match", {
@@ -597,13 +431,12 @@ export function VenuesView({ initial }: { initial: VenuesData }) {
   const visibleStrongMatches = (strongMatches ?? []).filter((p) => !placeIdDismissed.has(p.venue_id));
   const visibleWeakMatches = weakMatches.filter((w) => !placeIdDismissed.has(w.venue_id));
   const detailVenue = data.venues.find((v) => v.id === detailId) ?? null;
-  const venuesNeedingPhotosCount = data.venues.filter((v) => v.approvedPhotos.length === 0).length;
 
   const TABS: { key: VenueTab; label: string; count: number }[] = [
     { key: "matches", label: "Matches to review", count: visibleMatches.length },
     { key: "nomatch", label: "No confident match", count: data.noMatchCatcher.length },
     { key: "placeid", label: "Place ID lookup", count: visibleStrongMatches.length + visibleWeakMatches.length },
-    { key: "registry", label: "Venue registry", count: venuesNeedingPhotosCount },
+    { key: "registry", label: "Venue registry", count: data.venues.length },
     { key: "dogfriendly", label: "Dog Friendly", count: dogSuggestedUnconfirmedCount },
   ];
 
@@ -613,9 +446,8 @@ export function VenuesView({ initial }: { initial: VenuesData }) {
         <h1 className="qtitle">Venues<span className="count"> {data.venues.length} active</span></h1>
       </div>
       <p className="vsub">
-        Founder-curated venues + photo pools (Card Imagery Phase 2). Approve a fuzzy match to attach a thing to a
-        venue; curate 3-5 approved photos per venue so its events rotate through real, vetted photos instead of a
-        generic auto-pick.
+        Founder-curated venues. Approve a fuzzy match to attach a thing to a venue. Every picture on the site is
+        S06 art, so venues carry no photos.
       </p>
 
       <div className="venue-tabs" role="tablist" aria-label="Venues sections">
@@ -747,7 +579,7 @@ export function VenuesView({ initial }: { initial: VenuesData }) {
                           <option value="">Choose a venue…</option>
                           {data.venues.map((v) => (
                             <option key={v.id} value={v.id}>
-                              {v.display_name} ({v.approvedPhotos.length} photo{v.approvedPhotos.length === 1 ? "" : "s"})
+                              {v.display_name}
                             </option>
                           ))}
                         </select>
@@ -910,15 +742,6 @@ export function VenuesView({ initial }: { initial: VenuesData }) {
             <button className="vcard" key={v.id} onClick={() => setDetailId(v.id)}>
               <span className="vname">{v.display_name}</span>
               <span className="vmeta">{v.attachedCount} thing{v.attachedCount === 1 ? "" : "s"} attached</span>
-              <span className={`vmeta${v.approvedPhotos.length === 0 ? " warn" : ""}`}>
-                {v.approvedPhotos.length} approved photo{v.approvedPhotos.length === 1 ? "" : "s"}
-              </span>
-              <div className="vthumbrow">
-                {v.approvedPhotos.slice(0, 4).map((p) => (
-                  <div className="vthumb" key={p.id}>{p.serving_url ? <img src={p.serving_url} alt="" /> : null}</div>
-                ))}
-                {v.approvedPhotos.length === 0 ? <div className="vthumb-empty">none</div> : null}
-              </div>
             </button>
           ))}
         </div>
@@ -987,14 +810,8 @@ export function VenuesView({ initial }: { initial: VenuesData }) {
           onClose={() => setDetailId(null)}
           onSave={(patch) => doSave(detailVenue.id, patch)}
           onArchive={() => doArchive(detailVenue.id)}
-          onFetch={() => doFetch(detailVenue)}
-          onFetchGoogle={() => doFetch(detailVenue, true)}
-          onApprove={doApprove}
-          onRemove={doRemove}
-          onReorder={doReorder}
           onDetached={doDetach}
           onToast={showToast}
-          fetching={fetching}
         />
       ) : null}
 

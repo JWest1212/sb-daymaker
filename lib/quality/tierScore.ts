@@ -52,7 +52,7 @@ export interface TierBreakdown {
   location: boolean;   // an address, real coordinates, or a zone to point at
   insiderFact: boolean;// a real Local's Secret or concrete logistics fact
   daypartOk: boolean;  // copy doesn't contradict the true time of day (Gate 0)
-  realImage: boolean;  // a real photo, or an intentional motif (no fake photo)
+  realImage: boolean;  // always true: every thing has its S06 art (Rebuild Wave 4, 6.4)
   price: boolean;      // Free, a real band, or ticketed with an outbound
 }
 
@@ -91,12 +91,10 @@ export function tierBreakdown(input: TierInput): TierBreakdown {
       hasDaypartConflict(input.blurb_long, input.starts_at))
   );
 
-  // A real image, or an intentional motif/big-type (which makes no pretense of
-  // being a photo). A bare "placeholder" source is not a real image.
-  const realImage =
-    (!!input.photo_url && input.photo_source !== "placeholder") ||
-    input.visual_kind === "motif" ||
-    input.visual_kind === "bigtype";
+  // Rebuild Wave 4 (section 6.4): every thing shows its S06 art, picked from
+  // its kind and area, so the picture is never what holds a thing back. The
+  // stored photo fields are empty for every row and are no longer read.
+  const realImage = true;
 
   // A resolved price: Free, a real band, or a ticketed event handing off outbound.
   const price =

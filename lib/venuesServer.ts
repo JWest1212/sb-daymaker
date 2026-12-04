@@ -1,28 +1,13 @@
 // lib/venuesServer.ts
 //
 // Card Imagery Build Spec Phase 2 §5.3, server-only data access for the cockpit's
-// Venues tab. Mirrors lib/reviewServer.ts / lib/heroServer.ts's pattern: service-role
+// Venues tab (Rebuild Wave 4, section 6.4: no venue photos any more). Mirrors lib/reviewServer.ts / lib/heroServer.ts's pattern: service-role
 // reads, no auth check here (the route/page caller gates via getAdminUser()).
 
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getAdminSupabase } from "./supabaseAdmin";
-import { bestVenueMatch, extractVenueNameFromAddress, slugifyVenueKey, type MatchableThing, type MatchableVenue } from "./venuePool";
-
-export interface ApprovedPhoto {
-  id: string;
-  source: string;
-  serving_url: string | null;
-  attribution: string | null;
-  sort_order: number;
-}
-
-export interface CandidatePhoto {
-  id: string;
-  source: string;
-  serving_url: string | null;
-  attribution: string | null;
-}
+import { bestVenueMatch, extractVenueNameFromAddress, slugifyVenueKey, type MatchableThing, type MatchableVenue } from "./venueMatch";
 
 export interface VenueRow {
   id: string;
@@ -34,8 +19,6 @@ export interface VenueRow {
   radius_m: number;
   name_patterns: string[];
   attachedCount: number;
-  approvedPhotos: ApprovedPhoto[];
-  candidatePhotos: CandidatePhoto[];
   /** Data Arch Redesign, Occasion Tags spec §3. Founder-marked; a thing at a
    *  dog_friendly venue is stamped `dog_friendly` live (lib/things.ts), the
    *  same read-time-derivation pattern as `indoor` -> `rainy_day` (Doc 22 §2.2). */
@@ -186,14 +169,11 @@ export async function loadVenuesData(): Promise<VenuesData> {
   const sb = getAdminSupabase();
   if (!sb) return { venues: [], matches: [], archivedVenues: [], noMatchCatcher: [] };
 
-  const [venuesRes, photosRes, attachedRes, unmatchedRes, archivedRes] = await Promise.all([
+  const [venuesRes, attachedRes, unmatchedRes, archivedRes] = await Promise.all([
     sb.from("venues")
       .select("id, key, display_name, place_id, lat, lng, radius_m, name_patterns, dog_friendly")
       .eq("status", "active")
       .order("display_name", { ascending: true }),
-    sb.from("venue_photos")
-      .select("id, venue_id, source, serving_url, attribution, approved, sort_order")
-      .order("sort_order", { ascending: true }),
     sb.from("things")
       .select("venue_id, happening_category")
       .not("venue_id", "is", null)
@@ -220,28 +200,8 @@ export async function loadVenuesData(): Promise<VenuesData> {
     attachedCategories.set(id, cats);
   }
 
-  const photosByVenue = new Map<string, { approved: ApprovedPhoto[]; candidates: CandidatePhoto[] }>();
-  for (const p of photosRes.data ?? []) {
-    const vid = p.venue_id as string;
-    if (!photosByVenue.has(vid)) photosByVenue.set(vid, { approved: [], candidates: [] });
-    const bucket = photosByVenue.get(vid)!;
-    if (p.approved) {
-      bucket.approved.push({
-        id: p.id as string, source: p.source as string,
-        serving_url: (p.serving_url as string) ?? null, attribution: (p.attribution as string) ?? null,
-        sort_order: (p.sort_order as number) ?? 0,
-      });
-    } else {
-      bucket.candidates.push({
-        id: p.id as string, source: p.source as string,
-        serving_url: (p.serving_url as string) ?? null, attribution: (p.attribution as string) ?? null,
-      });
-    }
-  }
-
   const venueRows = venuesRes.data ?? [];
   const venues: VenueRow[] = venueRows.map((v) => {
-    const bucket = photosByVenue.get(v.id as string);
     const id = v.id as string;
     const cats = attachedCategories.get(id) ?? [];
     const outdoorish = cats.filter((c) => c === "outdoor_activity" || c === "scenic_chill").length;
@@ -252,8 +212,6 @@ export async function loadVenuesData(): Promise<VenuesData> {
       place_id: (v.place_id as string) ?? null, lat: (v.lat as number) ?? null, lng: (v.lng as number) ?? null,
       radius_m: (v.radius_m as number) ?? 150, name_patterns: (v.name_patterns as string[]) ?? [],
       attachedCount: attachedCounts.get(id) ?? 0,
-      approvedPhotos: bucket?.approved ?? [],
-      candidatePhotos: bucket?.candidates ?? [],
       dog_friendly: (v.dog_friendly as boolean) ?? false,
       dogFriendlySuggested: categorySuggests || nameSuggests,
     };

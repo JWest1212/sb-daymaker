@@ -16,7 +16,7 @@
 import { unstable_cache } from "next/cache";
 import { cache } from "react";
 import { getPublishedThings, getThingBySlugOrId } from "./things";
-import { getVenueNames, getVenuePhotoPools } from "./venues";
+import { getVenueNames } from "./venues";
 import { getGuideBySlugOrId } from "./guides";
 
 /** One tag for everything public; revalidatePublic() expires it. */
@@ -29,12 +29,6 @@ const opts = { revalidate: WINDOW_SECONDS, tags: [PUBLIC_DATA_TAG] };
 export const getPublishedThingsCached = unstable_cache(
   async () => getPublishedThings(),
   ["published-things-v1"],
-  opts,
-);
-
-export const getVenuePhotoPoolsCached = unstable_cache(
-  async () => getVenuePhotoPools(),
-  ["venue-photo-pools-v1"],
   opts,
 );
 

@@ -1,13 +1,12 @@
 "use client";
 
 import { Fragment, useCallback, useEffect, useState } from "react";
-import { NEIGHBORHOODS, OCCASION_TAGS, type CatalogRow, type PhotoOption } from "@/lib/review";
+import { NEIGHBORHOODS, OCCASION_TAGS, type CatalogRow } from "@/lib/review";
 import { OCCASIONS, OCCASION_BY_KEY } from "@/lib/occasions";
 import { ZONES, ZONE_LABEL } from "@/lib/zones";
 import { WeightNudge } from "../WeightNudge";
 import { Sheet } from "../../ui/Sheet";
 import { TIER_WORD, TIER_WORD_PLURAL } from "../../ui/vocab";
-import { CatalogImagePicker, type AppliedPhoto } from "./CatalogImagePicker";
 
 interface CatalogResult { rows: CatalogRow[]; total: number; page: number; pageSize: number; }
 type Tier = "all" | "1" | "2" | "3";
@@ -49,8 +48,7 @@ export function CatalogView({ initial }: { initial: CatalogResult }) {
 
   useEffect(() => { const t = setTimeout(() => setQDebounced(q), 350); return () => clearTimeout(t); }, [q]);
 
-  // S3b, the draft zone's dirty count (the live zone's photo picker applies
-  // instantly and isn't part of this, it has its own per-action Undo toast).
+  // S3b, the draft zone's dirty count.
   const editDirtyCount = editing && draft ? [
     draft.title !== editing.title,
     draft.blurb !== (editing.blurb ?? ""),
@@ -60,11 +58,10 @@ export function CatalogView({ initial }: { initial: CatalogResult }) {
   ].filter(Boolean).length : 0;
 
   // Cancel (and Esc/scrim, same handler via Sheet's onClose) only confirms
-  // when there's something to lose, and says so accurately: the live zone's
-  // photo changes are already saved, only the draft zone is at stake.
+  // when there's something to lose.
   const cancelEdit = useCallback(() => {
     if (editDirtyCount > 0 && !window.confirm(
-      `Discard ${editDirtyCount} unsaved change${editDirtyCount === 1 ? "" : "s"} to the draft fields?\n\nAny photo change you made is already live and unaffected.`,
+      `Discard ${editDirtyCount} unsaved change${editDirtyCount === 1 ? "" : "s"} to the draft fields?`,
     )) return;
     setEditing(null);
     setDraft(null);
@@ -126,35 +123,6 @@ export function CatalogView({ initial }: { initial: CatalogResult }) {
 
   const toggleDraftTag = (tag: string) =>
     setDraft((d) => d ? { ...d, tags: d.tags.includes(tag) ? d.tags.filter((t) => t !== tag) : [...d.tags, tag] } : d);
-
-  // Photo picks apply instantly (their own network call inside CatalogImagePicker), // this just syncs the already-applied result into the row list + the open sheet,
-  // so the thumbnail behind the sheet and the sheet's own "currently live" state
-  // both reflect it without a page reload.
-  const applyPhoto = useCallback((thingId: string, photo: AppliedPhoto) => {
-    setRows((rs) => rs.map((r) => (r.id === thingId
-      ? { ...r, photo_url: photo.url, photo_source: photo.source, photo_attribution: photo.attribution }
-      : r)));
-    setEditing((e) => (e && e.id === thingId
-      ? { ...e, photo_url: photo.url, photo_source: photo.source, photo_attribution: photo.attribution }
-      : e));
-  }, []);
-
-  // 2026-07-10 addendum: a fetch can auto-attach/auto-create a venue for a thing
-  // that didn't have one, sync venue_id so a second fetch in the same sheet
-  // session reuses it instead of re-running the attach/create logic.
-  const applyVenueId = useCallback((thingId: string, venueId: string) => {
-    setRows((rs) => rs.map((r) => (r.id === thingId ? { ...r, venue_id: venueId } : r)));
-    setEditing((e) => (e && e.id === thingId ? { ...e, venue_id: venueId } : e));
-  }, []);
-
-  // LC-9: sync a fresh fetch's candidates into row + sheet state so closing and
-  // reopening the edit sheet doesn't discard them, otherwise CatalogImagePicker
-  // remounts from editing.photo_options (only ever-applied picks), losing any
-  // fetched-but-not-yet-applied candidates from this session.
-  const applyOptions = useCallback((thingId: string, options: PhotoOption[]) => {
-    setRows((rs) => rs.map((r) => (r.id === thingId ? { ...r, photo_options: options } : r)));
-    setEditing((e) => (e && e.id === thingId ? { ...e, photo_options: options } : e));
-  }, []);
 
   // Admin edits apply directly to the live row, no review queue.
   const submitEdit = useCallback(async () => {
@@ -479,7 +447,7 @@ export function CatalogView({ initial }: { initial: CatalogResult }) {
           <span className="lcheck">
             <input type="checkbox" checked={selected.has(r.id)} onChange={() => toggleSelect(r.id)} aria-label={`Select ${r.title}`} />
           </span>
-          {r.photo_url ? <img className="lthumb" src={r.photo_url} alt="" /> : <div className="lthumb" />}
+          <div className="lthumb" aria-hidden="true" />
           <div className="lmain">
             <div className="lt">
               <span className="ttl">{r.title}</span>
@@ -547,28 +515,6 @@ export function CatalogView({ initial }: { initial: CatalogResult }) {
       >
         {editing && draft ? (
           <>
-            <div className="zone live">
-              <div className="zone-head">⚡ Photo &middot; applies to the live site immediately</div>
-              <div className="zone-body">
-                <CatalogImagePicker
-                  thingId={editing.id}
-                  photoUrl={editing.photo_url}
-                  photoSource={editing.photo_source}
-                  photoAttribution={editing.photo_attribution}
-                  options={editing.photo_options}
-                  venueId={editing.venue_id}
-                  placeId={editing.place_id}
-                  lat={editing.lat}
-                  lng={editing.lng}
-                  onApplied={(photo) => applyPhoto(editing.id, photo)}
-                  onVenueAttached={(venueId) => applyVenueId(editing.id, venueId)}
-                  onOptionsFetched={(options) => applyOptions(editing.id, options)}
-                  onToast={showToast}
-                />
-                <p className="zone-note">Each apply goes live at once and gets its own Undo toast.</p>
-              </div>
-            </div>
-
             <div className="zone draft">
               <div className="zone-head">&#9998; Details &middot; saved together when you press Save</div>
               <div className="zone-body">

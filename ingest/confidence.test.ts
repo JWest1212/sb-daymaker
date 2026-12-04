@@ -72,8 +72,8 @@ describe('fieldCompletenessScore', () => {
   it('Tier-2 with a time-TBD schedule (unconfirmed) is missing its date/time slot', () => {
     expect(fieldCompletenessScore(thing({ happening_tier: 2, starts_at: null, scheduleConfirmed: false }))).toBe(0.75);
   });
-  it('a placeholder photo does not count as an image', () => {
-    expect(fieldCompletenessScore(thing({ photo_source: 'placeholder' }))).toBe(0.75);
+  it('no stored photo costs nothing: every thing has its S06 art', () => {
+    expect(fieldCompletenessScore(thing({ photo_url: null, photo_source: 'placeholder' }))).toBe(1.0);
   });
 });
 
@@ -149,7 +149,7 @@ describe('confidenceReasons', () => {
   it('names the specific missing fields, not the weight name', () => {
     const reasons = confidenceReasons(thing({ address: null, photo_source: 'placeholder' }), trustedSource, NOW);
     expect(reasons).toContain('no address');
-    expect(reasons).toContain('no photo yet');
+    expect(reasons).not.toContain('no photo yet');
   });
   it('flags a single-source item', () => {
     expect(confidenceReasons(thing({ source_count: 1 }), trustedSource, NOW)).toContain('single source');

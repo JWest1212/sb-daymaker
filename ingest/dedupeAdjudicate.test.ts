@@ -23,7 +23,7 @@ function cand(over: Partial<Candidate>): Candidate {
   } as Candidate;
 }
 
-// Mirrors imageRelevance.test.ts / enrich.test.ts's scope: exercise the
+// Mirrors enrich.test.ts's scope: exercise the
 // deterministic guard behavior (empty input, missing key) without making a
 // live Claude call. The chunking/prompt/schema plumbing is exercised
 // end-to-end via the real shadow report, not here.

@@ -100,14 +100,13 @@ function toThingRow(c: Candidate, dictionary: VenueDictEntry[] = []): Record<str
     verify_method: c.verify_method ?? null,
     buy_url: c.buy_url ?? null,
     place_id: c.place_id ?? null,
-    photo_url: c.photo_url ?? null,
-    photo_source: c.photo_source ?? 'placeholder',
-    photo_options: c.photo_options ?? [],
-    photo_attribution: c.photo_attribution ?? null,
-    // Card Imagery Build Spec Phase 3 §6.2, set by resolveImages() alongside
-    // photo_source: 'motif'; null for anything else (a real photo, or a row that
-    // predates Phase 3 and hasn't been re-resolved yet).
-    visual_kind: c.visual_kind ?? null,
+    // Rebuild Wave 4 (section 6.4): no photos. Every row shows its S06 art,
+    // picked at read time from its kind and area (lib/art/pick.ts).
+    photo_url: null,
+    photo_source: 'motif',
+    photo_options: [],
+    photo_attribution: null,
+    visual_kind: 'motif',
     visual_key: c.visual_key ?? null,
     visual_seed: c.visual_seed ?? null,
     // Card Imagery Build Spec Phase 2 §5.2, only ever set here on an exact

@@ -8,7 +8,8 @@
 //   check     verification drops, the strict gate, the recurring-registry
 //             check and the publish rule (Rebuild Wave 2: no review queue)
 //   dedupe    drop repeats, give survivors their event identity
-//   describe  voice, tags and images
+//   describe  voice and tags (Rebuild Wave 4: no pictures are fetched; every
+//             picture is S06 art chosen at render time by lib/art/pick.ts)
 //   publish   land as published, then the catalog passes (confidence, the
 //             leftover pass, tiers, slugs, archiving past events, ...)
 //   report    source health, the summary, the weekly backup, the nightly email
@@ -108,10 +109,8 @@ async function main() {
       landed,
       gateDropped: checked.totalGateDropped,
       dedupeDropped: deduped.drops.length,
-      images: described.imageStats,
       runs,
       closed: upkeep.closed,
-      venueFallbacks: upkeep.venueFallbacks,
       silentSources,
       backup: backup ?? 'failed tonight, see the run log',
       shadowLines: shadowReportLines(shadow.summary),

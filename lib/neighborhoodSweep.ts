@@ -30,7 +30,7 @@ export interface SweepTriageItem {
   confidence: number;
   method: ResolveMethod;
   /** A candidate venue name extracted from the address (same heuristic as the
-   *  Card Imagery venue-pool seeding, lib/venuePool.ts's extractVenueNameFromAddress),
+   *  Card Imagery venue-pool seeding, lib/venueMatch.ts's extractVenueNameFromAddress),
    *  offered as the default when a triage tap adds this to the dictionary. */
   venueNameGuess: string | null;
 }

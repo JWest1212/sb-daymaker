@@ -161,15 +161,10 @@ jobs:
           TICKETMASTER_API_KEY: ${{ secrets.TICKETMASTER_API_KEY }}
           # Phase 11: batch enrichment. If unset, the run still lands rows with plain titles.
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          # Phase 13: images + digest. Each is optional: missing keys degrade gracefully
-          # (free image sources only / placeholders / digest skipped), never a hard failure.
-          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          # Rebuild Wave 4 (section 6.4): no photos are fetched. Google Places is
+          # read for text only (opening hours, closed check), capped by this
+          # repo variable in ingest/adapters/googlePlaces.ts.
           GOOGLE_PLACES_KEY: ${{ secrets.GOOGLE_PLACES_KEY }}
-          # Card Imagery Phase 2 §7: runaway-guard cap, shared with the closure checker.
-          # ingest/images.ts falls back to 500 if this is unset, so set it explicitly per spec.
-          # A repo VARIABLE, not a secret (Jim's choice, confirmed 2026-07-09): vars.*,
-          # not secrets.* (a cap number isn't sensitive; every other line here is a real
-          # credential, hence secrets.*).
           IMAGE_MONTHLY_CALL_CAP: ${{ vars.IMAGE_MONTHLY_CALL_CAP }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           DIGEST_TO: ${{ secrets.DIGEST_TO }}

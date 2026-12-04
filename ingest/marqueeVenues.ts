@@ -16,7 +16,7 @@
 
 import type { PhotoSource } from '../packages/shared/types';
 // Card Imagery Build Spec Phase 2 §5.2, moved to lib/geo.ts so app-side code
-// (lib/venuePool.ts) can share it too (lib/ can't import from ingest/); re-exported
+// (lib/venueMatch.ts) can share it too (lib/ can't import from ingest/); re-exported
 // here unchanged so this file's own existing haversineMeters call + every other
 // import site (ingest/images.ts, ingest/marqueeVenues.test.ts) keeps working as-is.
 export { haversineMeters } from '../lib/geo';

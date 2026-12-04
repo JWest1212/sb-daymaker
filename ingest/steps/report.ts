@@ -14,9 +14,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { assessSourceNights, medianCount, HISTORY_DAYS, type RunHistoryRow } from '../sourceHealth';
 import { toThingRow, type RunRow } from '../land';
-import { sendDigest, type VenueFallbackEvent } from '../digest';
+import { sendDigest } from '../digest';
 import { loadD8Week, recordNightlyMetrics, d8Lines, type D8Week } from '../funnel';
-import type { ResolveStats } from '../images';
 import type { Candidate } from '../../packages/shared/types';
 
 /** Successful runs with a non-zero landed count the expected_yield median looks at. */
@@ -114,10 +113,8 @@ export interface NightlyReport {
   landed: number;
   gateDropped: number;
   dedupeDropped: number;
-  images: ResolveStats | null;
   runs: RunRow[];
   closed: number;
-  venueFallbacks: VenueFallbackEvent[];
   silentSources: SilentSource[];
   backup?: string;
   /** Rebuild Wave 2 (D7): side-by-side reader lines. */
