@@ -111,7 +111,7 @@ Jazz and blues (jazz-1). Scene: a saxophone resting on a chair beside an upright
 3. jazz-1-day: afternoon light through the arched window, the candle unlit.
 4. jazz-1-night: the candle and brass wall lamps glowing, the window showing a peach and lavender twilight sky.
 
-Classical music (classical-1). Scene: a grand piano and a cello on a concert hall stage with tall arched windows and warm wood paneling. Santa Barbara touch: the hall is Spanish Colonial, and its arched windows look out on palm trees and red tile roofs.
+Classical music (classical-1). Scene: a grand piano and a cello on a concert hall stage, seen at an angle from one side, with tall arched windows along the side wall and warm wood paneling. Santa Barbara touch: the hall is Spanish Colonial, and its arched windows look out on palm trees and red tile roofs.
 5. classical-1-day: daylight streaming through the arched windows across the stage.
 6. classical-1-night: warm stage lights on the piano and cello, the arched windows showing a soft twilight sky.
 
@@ -151,7 +151,7 @@ STYLE REFERENCES: I attached three finished paintings from this set: a farmers m
 
 THIS BATCH, 8 images, in this order, one separate image for each numbered line:
 
-DJ and dance (dj-1). Scene: DJ turntables and a mixer on a booth at the edge of an open-air rooftop dance floor, palm trees and the city beyond. Santa Barbara touch: the rooftop looks over red tile roofs and palms to the green Santa Ynez Mountains.
+DJ and dance (dj-1). Scene: DJ turntables and a mixer on a booth at one edge of an open-air rooftop dance floor, seen at an angle from the side, with palm trees and the city beyond. Santa Barbara touch: the rooftop looks over red tile roofs and palms to the green Santa Ynez Mountains.
 1. dj-1-day: a daytime party set up in bright sun under a blue sky.
 2. dj-1-night: party lights in sun gold, terracotta and ocean blue glowing over the empty dance floor, a peach twilight sky behind.
 
@@ -163,7 +163,7 @@ Open mic and karaoke (open-mic-1). Scene: a lone microphone on a stand and a woo
 5. open-mic-1-day: afternoon light from the cafe's front windows, the spotlight off.
 6. open-mic-1-night: the spotlight casting a warm circle on the stool and microphone, the windows showing twilight.
 
-Theater (theater-1). Scene: a deep red velvet curtain parting on an empty stage with ornate gilded trim. Santa Barbara touch: the stage's frame is carved in Spanish Colonial style with painted tiles, like Santa Barbara's historic theaters.
+Theater (theater-1). Scene: a deep red velvet curtain parting on an empty stage with ornate gilded trim, seen at an angle from a side box so the stage sits off-center. Santa Barbara touch: the stage's frame is carved in Spanish Colonial style with painted tiles, like Santa Barbara's historic theaters.
 7. theater-1-day: house lights up: soft, even light over the stage and the curtain.
 8. theater-1-night: one warm golden spotlight on the empty stage, the curtain glowing deep red and gold.
 
@@ -202,7 +202,7 @@ THIS BATCH, 8 images, in this order, one separate image for each numbered line:
 Theater (theater-2). Scene: the stage of an ornate Spanish Colonial Revival theater, deep red curtains drawn open, carved balconies on both sides. Santa Barbara touch: the Spanish Colonial Revival balconies and carved details of the theater. The night version already exists, so make only the day version.
 1. theater-2-day: house lights fully up, soft even light across the balconies and the empty stage.
 
-Theater (theater-3). Scene: a simple stage set of a white house front with a ladder and a single wooden chair. Santa Barbara touch: the painted house front on the set is a little Santa Barbara adobe with a red tile roof and an arched door.
+Theater (theater-3). Scene: a simple stage set of a white house front with a ladder and a single wooden chair, seen at an angle from the side of the auditorium so the house front sits off-center; the stage fills the picture, with no frame around it. Santa Barbara touch: the painted house front on the set is a little Santa Barbara adobe with a red tile roof and an arched door.
 2. theater-3-day: rehearsal work lights: bright, even and plain.
 3. theater-3-night: warm amber stage lights on the set, the edges of the stage softly glowing.
 
@@ -304,7 +304,7 @@ Gallery opening (gallery-3). Scene: an open gallery doorway on a tiled street wi
 3. gallery-3-day: a sunny street, crisp shade in the doorway.
 4. gallery-3-night: the doorway glowing warm from inside, a street lamp lit, a peach twilight sky above.
 
-Gallery opening (gallery-4). Scene: a large handmade ceramic vase on a plinth in a gallery with tall arched windows. Santa Barbara touch: the arched windows look out on palm trees and the green Santa Ynez Mountains.
+Gallery opening (gallery-4). Scene: a large handmade ceramic vase on a plinth to one side of a gallery, seen at an angle, with tall arched windows running along the side wall. Santa Barbara touch: the arched windows look out on palm trees and the green Santa Ynez Mountains.
 5. gallery-4-day: sunlight through the arched windows across the floor.
 6. gallery-4-night: warm gallery lamps on the vase, the windows showing twilight.
 
@@ -351,7 +351,7 @@ Art walk and studio (art-walk-1). Scene: an easel with a half-finished abstract 
 Workshop or class (workshop-1). Scene: a studio table with a potter's wheel, a few handmade clay pots and glazing brushes, a window looking out to red tile roofs. Santa Barbara touch: the window looking out on red tile roofs. The day version already exists, so make only the night version.
 3. workshop-1-night: a warm lamp lit over the table, the window showing the tile roofs under a peach twilight sky.
 
-Museum (museum-1). Scene: a grand museum hall with columns, a sculpture on a pedestal and paintings of Santa Barbara landscapes on the walls, with no labels or placards. Santa Barbara touch: the paintings on the walls show Santa Barbara: the coast, the mountains and red tile roofs.
+Museum (museum-1). Scene: a museum hall seen at an angle from one corner, a row of columns receding along one side, an abstract bronze sculpture on a pedestal off to one side, and paintings of Santa Barbara landscapes on the walls, with no labels or placards. Santa Barbara touch: the paintings on the walls show Santa Barbara: the coast, the mountains and red tile roofs.
 4. museum-1-day: soft daylight from a skylight.
 5. museum-1-night: warm evening lighting in the hall, the skylight showing twilight.
 
@@ -398,7 +398,7 @@ Wine (wine-3). Scene: a tasting bar with a row of wine glasses and two bottles w
 1. wine-3-day: sunlight from an open doorway across the bar.
 2. wine-3-night: pendant lamps glowing warm over the bar.
 
-Wine (wine-4). Scene: oak barrels stacked in a barrel room under whitewashed arches. Santa Barbara touch: the open arched doorway at the far end shows a red tile roof and a palm tree.
+Wine (wine-4). Scene: oak barrels stacked along one side of a barrel room under whitewashed arches, seen at an angle so the room runs off to one side. Santa Barbara touch: the open arched doorway at the far end shows a red tile roof and a palm tree.
 3. wine-4-day: daylight from an open arched doorway at the far end.
 4. wine-4-night: warm lanterns glowing along the arches.
 
@@ -938,7 +938,7 @@ Sound bath or meditation (sound-bath-1). Scene: crystal singing bowls and a mall
 5. sound-bath-1-day: soft daylight through the window, the candles unlit.
 6. sound-bath-1-night: the candles glowing, the window showing a lavender twilight sky.
 
-Spectator sports (spectator-sports-1). Scene: a baseball diamond seen from the stands, with tall stadium lights and palm trees beyond and no scoreboard. Santa Barbara touch: the green Santa Ynez Mountains rising behind the outfield and the palms.
+Spectator sports (spectator-sports-1). Scene: a baseball diamond seen at an angle from the stands along the first base line, with tall stadium lights and palm trees beyond and no scoreboard. Santa Barbara touch: the green Santa Ynez Mountains rising behind the outfield and the palms.
 7. spectator-sports-1-day: bright afternoon sun on the green field.
 8. spectator-sports-1-night: the stadium lights on, the field glowing green under a peach twilight sky.
 

@@ -47,6 +47,14 @@ MANUAL_CROPS = {
     ("theater-3-day", 1): (107, 106, 918, 917),  # a ragged plaster margin, face x 87..938, y 86..937
     ("latin-1-day", 1): (100, 0, 1024, 924),  # a scribble like a signature at x 50..85, y 929..944
     ("theater-4-day", 3): (180, 140, 1024, 984),  # three tries came back straight down the aisle; off-center crop
+    # Dec 4, the rest of the set
+    ("beer-4-day", 1): (47, 45, 981, 979),  # a ragged plaster margin
+    ("dance-1-night", 1): (47, 25, 977, 955),  # a ragged border, and a small signature at x 820..870, y 965..975
+    ("talk-1-day", 1): (46, 44, 980, 978),  # a white deckle margin, face x 38..988, y 38..983
+    ("wine-4-day", 1): (66, 66, 957, 957),  # a photo of the canvas lying on a wooden floor
+    ("dinner-1-night", 1): (28, 24, 1000, 996),  # a ragged plaster margin
+    ("farmers-market-5-day", 1): (68, 64, 954, 950),  # a photo of a canvas, face x 61..961, y 56..1000
+    ("farmers-market-2-day", 1): (166, 157, 858, 849),  # a small canvas photographed on a wall, face x 157..866, y 145..855
 }
 
 
