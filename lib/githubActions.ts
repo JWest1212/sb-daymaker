@@ -31,7 +31,9 @@ export async function dispatchWorkflow(
 ): Promise<DispatchResult> {
   const token = process.env.GITHUB_DISPATCH_TOKEN;
   if (!token) return { ok: false, error: "GITHUB_DISPATCH_TOKEN is not configured on the server" };
-  const ref = process.env.GITHUB_WORKFLOW_REF || "main";
+  // Always main. (Not GITHUB_WORKFLOW_REF: GitHub Actions sets that name itself
+  // to the running workflow's own ref, which would leak into tests in CI.)
+  const ref = "main";
   try {
     const res = await fetchImpl(`https://api.github.com/repos/${repo()}/actions/workflows/${workflowFile()}/dispatches`, {
       method: "POST",
