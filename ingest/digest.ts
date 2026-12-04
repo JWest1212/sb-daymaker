@@ -105,7 +105,7 @@ export async function sendDigest(sb: SupabaseClient, s: DigestSummary): Promise<
     (queued ? `, ${queued} left in review` : '');
 
   const line = (label: string, val: string) =>
-    `<tr><td style="padding:4px 14px 4px 0;color:#4A4038">${label}</td><td style="font-family:monospace;color:#241C16">${val}</td></tr>`;
+    `<tr><td style="padding:4px 14px 4px 0;color:#686360">${label}</td><td style="font-family:monospace;color:#403A36">${val}</td></tr>`;
 
   // Tonight's funnel per source, busiest first. Sources that returned nothing
   // and did not error are left out to keep the email short.
@@ -114,15 +114,15 @@ export async function sendDigest(sb: SupabaseClient, s: DigestSummary): Promise<
     .sort((a, b) => (b.fetched ?? 0) - (a.fetched ?? 0));
   const sourceRows = funnelRuns.map((r) =>
     `<tr><td style="padding:2px 14px 2px 0;vertical-align:top">${r.ok === false ? '🔴' : '🟢'} ${r.source}</td>` +
-    `<td style="font-family:monospace;color:#4A4038">${funnelLine(r)}</td></tr>`,
+    `<td style="font-family:monospace;color:#686360">${funnelLine(r)}</td></tr>`,
   ).join('');
   const d8Rows = s.d8 ? d8Lines(s.d8).map((l) => `<li>${l}</li>`).join('') : '';
   const shadowRows = s.shadowLines?.length ? s.shadowLines.map((l) => `<li>${l}</li>`).join('') : '';
 
   const html = `
-  <div style="font-family:system-ui,sans-serif;max-width:560px;margin:0 auto;color:#241C16">
+  <div style="font-family:system-ui,sans-serif;max-width:560px;margin:0 auto;color:#403A36">
     <h1 style="font-family:Georgia,serif;font-size:22px;margin:0 0 4px">Tonight's ingest</h1>
-    <p style="color:#4A4038;margin:0 0 16px">${new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</p>
+    <p style="color:#686360;margin:0 0 16px">${new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</p>
     <table style="border-collapse:collapse;font-size:14px;margin-bottom:18px">
       ${line('Published tonight', String(totals.published || s.landed))}
       ${line('Fetched', `${totals.fetched} · ${totals.duplicate} duplicate · ${totals.verified} verified` +
@@ -150,10 +150,10 @@ export async function sendDigest(sb: SupabaseClient, s: DigestSummary): Promise<
     ${shadowRows ? `<h2 style="font-size:16px;margin:0 0 6px">Readers running side by side</h2><ul style="font-size:14px;margin:0 0 18px;padding-left:18px">${shadowRows}</ul>` : ''}
     <h2 style="font-size:16px;margin:0 0 6px">Each source tonight</h2>
     <table style="border-collapse:collapse;font-size:13px;margin-bottom:22px">${sourceRows}</table>
-    <a href="${site}/admin" style="display:inline-block;background:#16586A;color:#FCFAF5;text-decoration:none;font-weight:600;padding:11px 20px;border-radius:999px">Open the cockpit →</a>
-    ${(failedEditions.length || heldEditions.length) ? `<a href="${site}/admin/edition-draft" style="display:inline-block;margin-left:10px;background:#B0592A;color:#FCFAF5;text-decoration:none;font-weight:600;padding:11px 20px;border-radius:999px">Review the edition →</a>` : ''}
-    ${s.venueFallbacks?.length ? `<a href="${site}/admin/venues" style="display:inline-block;margin-left:10px;background:#7E8B6B;color:#FCFAF5;text-decoration:none;font-weight:600;padding:11px 20px;border-radius:999px">Review venue photos →</a>` : ''}
-    ${(belowBaseline.length || silentSources.length) ? `<a href="${site}/admin/coverage" style="display:inline-block;margin-left:10px;background:#B23A2E;color:#FCFAF5;text-decoration:none;font-weight:600;padding:11px 20px;border-radius:999px">Review source health →</a>` : ''}
+    <a href="${site}/admin" style="display:inline-block;background:#377196;color:#FFFFFF;text-decoration:none;font-weight:600;padding:11px 20px;border-radius:999px">Open the cockpit →</a>
+    ${(failedEditions.length || heldEditions.length) ? `<a href="${site}/admin/edition-draft" style="display:inline-block;margin-left:10px;background:#99553A;color:#FFFFFF;text-decoration:none;font-weight:600;padding:11px 20px;border-radius:999px">Review the edition →</a>` : ''}
+    ${s.venueFallbacks?.length ? `<a href="${site}/admin/venues" style="display:inline-block;margin-left:10px;background:#64745A;color:#FFFFFF;text-decoration:none;font-weight:600;padding:11px 20px;border-radius:999px">Review venue photos →</a>` : ''}
+    ${(belowBaseline.length || silentSources.length) ? `<a href="${site}/admin/coverage" style="display:inline-block;margin-left:10px;background:#B42318;color:#FFFFFF;text-decoration:none;font-weight:600;padding:11px 20px;border-radius:999px">Review source health →</a>` : ''}
   </div>`;
 
   const ok = await sendEmail({ to, subject, html });

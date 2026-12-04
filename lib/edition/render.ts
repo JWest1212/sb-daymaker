@@ -4,7 +4,7 @@
 // the Thursday email, its preview for Jim (with the check results on top) and
 // the public edition page (/edition/[date], /digest/sample).
 //
-// The look is the new site's (Wave 3 tokens) with email-safe fallbacks: the
+// The look is the site's (Soft terracotta tokens) with email-safe fallbacks: the
 // colors written out, Figtree first then the system faces, tables for layout,
 // every style inline, and one column that fits a 375 pixel phone with no
 // sideways scroll (images scale, nothing has a fixed width wider than the
@@ -14,17 +14,19 @@ import type { EditionContent, EditionPick } from "./content";
 import { checkLines, type EditionChecks } from "./checks";
 import { cleanText } from "../text/stripEmDash";
 
-/** Wave 3 tokens, written out (mail apps do not read CSS variables). */
+/** The Soft terracotta tokens (app/sbdaymaker_tokens.css), written out because
+ *  mail apps do not read CSS variables. Times are roof red, as on the site. */
 export const EMAIL = {
-  ground: "#F4F7FA",
+  ground: "#FAF5EC",
   surface: "#FFFFFF",
-  ink: "#0E2238",
-  muted: "#5B6B7C",
-  rule: "#E1E7EE",
-  accent: "#0B6BCB",
-  accentSoft: "#E7F0FA",
-  warm: "#F2A33A",
-  warmSoft: "#FDF0DC",
+  ink: "#403A36",
+  muted: "#686360",
+  rule: "#E6E5E5",
+  accent: "#377196",
+  accentSoft: "#E8F1F6",
+  roofText: "#99553A",
+  warm: "#E8BC6E",
+  warmSoft: "#FBF4E8",
   danger: "#B42318",
 } as const;
 const C = EMAIL;
@@ -138,7 +140,7 @@ function leadCard(p: EditionPick): string {
     <tr><td style="padding:16px 18px 18px;font-family:${FONT};">
       <p style="margin:0 0 6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:${C.accent};">The pick</p>
       <h2 style="margin:0 0 6px;font-size:22px;line-height:1.25;font-weight:800;"><a href="${esc(p.href)}" style="color:${C.ink};text-decoration:none;">${esc(p.title)}</a></h2>
-      <p style="margin:0;font-size:15px;line-height:1.45;color:${C.accent};font-weight:600;">${esc(factsOf(p))}</p>
+      <p style="margin:0;font-size:15px;line-height:1.45;color:${C.roofText};font-weight:600;">${esc(factsOf(p))}</p>
       ${p.sentence ? `<p style="margin:8px 0 0;font-size:16px;line-height:1.5;color:${C.ink};">${esc(p.sentence)}</p>` : ""}
     </td></tr>
   </table>
@@ -151,7 +153,7 @@ function otherRow(p: EditionPick, last: boolean): string {
     <td style="width:88px;vertical-align:top;padding-right:12px;"><a href="${esc(p.href)}"><img src="${esc(p.image)}" width="88" height="88" alt="" style="display:block;width:88px;height:88px;border:0;border-radius:12px;"></a></td>
     <td style="vertical-align:top;font-family:${FONT};">
       <p style="margin:0 0 4px;font-size:17px;line-height:1.3;font-weight:700;"><a href="${esc(p.href)}" style="color:${C.ink};text-decoration:none;">${esc(p.title)}</a></p>
-      <p style="margin:0;font-size:14px;line-height:1.4;color:${C.accent};font-weight:600;">${esc(factsOf(p))}</p>
+      <p style="margin:0;font-size:14px;line-height:1.4;color:${C.roofText};font-weight:600;">${esc(factsOf(p))}</p>
       ${p.sentence ? `<p style="margin:6px 0 0;font-size:15px;line-height:1.45;color:${C.ink};">${esc(p.sentence)}</p>` : ""}
     </td>
   </tr></table>
@@ -171,7 +173,7 @@ function dayBlock(d: EditionContent["days"][number]): string {
   const rows = d.rows
     .map(
       (r) => `<tr>
-      <td style="width:64px;vertical-align:top;padding:9px 8px 9px 0;border-top:1px solid ${C.rule};font-family:${FONT};font-size:14px;line-height:1.4;color:${C.muted};white-space:nowrap;">${esc(r.clock)}</td>
+      <td style="width:64px;vertical-align:top;padding:9px 8px 9px 0;border-top:1px solid ${C.rule};font-family:${FONT};font-size:14px;line-height:1.4;color:${C.roofText};white-space:nowrap;">${esc(r.clock)}</td>
       <td style="vertical-align:top;padding:9px 0;border-top:1px solid ${C.rule};font-family:${FONT};font-size:15px;line-height:1.4;"><a href="${esc(r.href)}" style="color:${C.ink};text-decoration:none;font-weight:600;">${esc(clip(r.title, ROW_TITLE_MAX))}</a>${r.where ? `<span style="color:${C.muted};"> · ${esc(r.where)}</span>` : ""}</td>
     </tr>`,
     )

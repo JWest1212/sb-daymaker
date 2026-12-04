@@ -14,11 +14,11 @@ describe("renderTransactionalEmail", () => {
     cadence: true,
   });
 
-  it("carries the wordmark, Plaster ground, a display heading, one Pacific button and the address", () => {
+  it("carries the wordmark, the stucco ground, a display heading, one ocean button and the address", () => {
     expect(out.html).toContain("SB Daymaker");
-    expect(out.html).toContain("#F6F1E7");
+    expect(out.html).toContain("#FAF5EC");
     expect(out.html).toContain("Georgia");
-    expect((out.html.match(/background-color:#16586A/g) ?? []).length).toBe(1);
+    expect((out.html.match(/background-color:#377196/g) ?? []).length).toBe(1);
     expect(out.html).toContain(MAILING_ADDRESS.replace("·", "&middot;").split(" &middot; ")[0]);
     expect(out.html).toContain("78 Brandon Drive");
   });
