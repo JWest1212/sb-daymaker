@@ -4,7 +4,7 @@ import { sizedPhoto } from "@/lib/photoSize";
 
 import { Fragment, useEffect } from "react";
 import Link from "next/link";
-import { Wordmark } from "@/components/brand/Mark";
+import { BannerImage } from "@/components/brand/Banner";
 import { shortStamp } from "@/lib/plan/dates";
 import { BLOCK_LABEL } from "@/lib/plan/labels";
 import { trackEvent } from "@/lib/analytics";
@@ -39,12 +39,14 @@ export function SharedPlanView({ payload }: { payload: SharedPlanPayload }) {
   return (
     <div className="sbd-shplan">
       <a href="#main" className="sbd-skip">Skip to content</a>
-      {/* Sticky header */}
+      {/* The brand banner, then the view-only line */}
       <header className="sbd-shplan__hd">
-        <div className="sbd-shplan__hd-inner">
-          <Link href="/" className="sbd-bar__home" aria-label="Daymaker, home">
-            <Wordmark />
+        <div className="sbd-shplan__banner">
+          <Link href="/" className="sbd-bar__home" aria-label="Santa Barbara Daymaker, home">
+            <BannerImage />
           </Link>
+        </div>
+        <div className="sbd-shplan__hd-inner">
           <span className="sbd-shplan__lock" aria-label="View-only shared plan">
             🔒 View-only
           </span>

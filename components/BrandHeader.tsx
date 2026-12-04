@@ -1,18 +1,13 @@
-import Link from "next/link";
 import { HeaderSearch } from "@/components/explore/HeaderSearch";
-import { Wordmark } from "@/components/brand/Mark";
+import { BrandBanner } from "@/components/brand/Banner";
 
-/** Rebuild Wave 3 (V12). The compact brand bar: mark, wordmark, search. No hero.
+/** The brand banner across the top (December 4, 2026; it replaced the Rebuild
+ *  Wave 3 mark-and-wordmark bar), with search over the water at its right.
  *  A server component, rendered once by the (app) layout and the not-found page. */
 export default function BrandHeader() {
   return (
-    <header className="sbd-bar">
-      <div className="sbd-bar__row">
-        <Link href="/" className="sbd-bar__home" aria-label="Daymaker, home">
-          <Wordmark />
-        </Link>
-        <HeaderSearch />
-      </div>
-    </header>
+    <BrandBanner>
+      <HeaderSearch />
+    </BrandBanner>
   );
 }

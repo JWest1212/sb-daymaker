@@ -1231,7 +1231,7 @@
 /* ---- SectionHeader: replaces .sbd-sh emoji headers -------------------- */
 .sbd-sh2 {
   position: sticky;
-  top: 60px;
+  top: var(--sbd-header-h);
   z-index: 18;
   background: color-mix(in srgb, var(--bg) 96%, transparent);
   backdrop-filter: blur(6px);
@@ -1392,7 +1392,7 @@
 }
 .sbd-dayhead {
   position: sticky;
-  top: 60px;
+  top: var(--sbd-header-h);
   z-index: 18;
   background: color-mix(in srgb, var(--bg) 96%, transparent);
   backdrop-filter: blur(6px);
@@ -1435,7 +1435,7 @@
 }
 .sbd-weekhead {
   position: sticky;
-  top: 60px;
+  top: var(--sbd-header-h);
   z-index: 18;
   background: color-mix(in srgb, var(--bg) 96%, transparent);
   backdrop-filter: blur(6px);
@@ -1710,8 +1710,16 @@
    what this is, and a footer link that is always there. */
 .sbd-public__hd {
   margin: 0 calc(-1 * var(--space-5)) var(--space-6);
-  padding: calc(env(safe-area-inset-top, 0px) + var(--space-4)) var(--space-5) 0;
+  padding: env(safe-area-inset-top, 0px) 0 var(--space-3);
   background: var(--paper);
+}
+/* December 4, 2026: the brand banner, whole and edge to edge, over the line. */
+.sbd-public__banner {
+  max-width: 560px;
+  margin: 0 auto;
+}
+.sbd-public__hd .sbd-public__inner {
+  padding: 0 var(--space-5);
 }
 .sbd-public__explainer {
   margin: var(--space-2) 0 0;
@@ -3111,16 +3119,19 @@ textarea.sbd-field__input {
 
 /* Sticky header */
 .sbd-shplan__hd {
-  position: sticky;
-  top: 0;
+  position: relative;
   z-index: 30;
   background: var(--pacific-dark, var(--pacific));
   border-bottom: 1px solid color-mix(in srgb, var(--paper) 15%, transparent);
 }
+.sbd-shplan__banner {
+  max-width: 560px;
+  margin: 0 auto;
+}
 .sbd-shplan__hd-inner {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   max-width: 480px;
   margin: 0 auto;
   padding: var(--space-3) var(--space-5);

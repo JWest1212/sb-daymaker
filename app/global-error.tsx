@@ -10,7 +10,7 @@ import "./sbdaymaker_tokens.css";
 import "./globals.css";
 import "./components.css";
 import "./daymaker.css";
-import { Wordmark } from "@/components/brand/Mark";
+import { BrandBanner } from "@/components/brand/Banner";
 
 /**
  * Rebuild Wave 1, task 12 (R12, T2). The last-resort error screen, shown when
@@ -78,13 +78,7 @@ export default function GlobalError({
           <a href="#main" className="sbd-skip">
             Skip to content
           </a>
-          <header className="sbd-bar">
-            <div className="sbd-bar__row">
-              <Link href="/" className="sbd-bar__home" aria-label="Daymaker, home">
-                <Wordmark />
-              </Link>
-            </div>
-          </header>
+          <BrandBanner />
           <main id="main" className="sbd-shell__main">
             <div className="sbd-notfound">
               <h1 className="sbd-notfound__title">Something went wrong on this page</h1>

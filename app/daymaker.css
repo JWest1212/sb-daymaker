@@ -26,52 +26,70 @@ body {
   padding-right: var(--space-4);
 }
 
-/* ---- Brand bar (V12) -------------------------------------------------- */
+/* ---- Brand banner (December 4, 2026; replaced the V12 brand bar) ------
+   Jim's painted banner, shown whole across the top of the page: full width,
+   its own height, never cropped. It scrolls away with the page (a sticky
+   banner would hold a sixth of a phone screen), so --sbd-header-h is only
+   the notch and the filter bar pins to the top of the screen. Search sits
+   over the water at the banner's right, clear of the wordmark and pins. */
 .sbd-bar {
-  position: sticky;
-  top: 0;
+  position: relative;
   z-index: 50;
   background: var(--surface);
-  border-bottom: 1px solid var(--rule);
   padding-top: env(safe-area-inset-top, 0px);
 }
-.sbd-bar__row {
-  height: 56px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: 0 var(--space-2) 0 var(--space-4);
-}
 .sbd-bar__home {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--tap-min);
+  display: block;
+  line-height: 0;
   color: var(--ink);
   text-decoration: none;
-  border-radius: var(--radius-control);
 }
 .sbd-bar__home:focus-visible {
   outline: 3px solid var(--accent);
-  outline-offset: 2px;
+  outline-offset: -3px;
+}
+.sbd-bar__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1179 / 300;
+  background: var(--accent-soft);
 }
 .sbd-bar .sbd-search-btn {
+  position: absolute;
+  right: var(--space-1);
+  bottom: var(--space-1);
   width: var(--tap-min);
   height: var(--tap-min);
   display: grid;
   place-items: center;
   border: none;
-  border-radius: var(--radius-control);
+  border-radius: 50%;
   background: transparent;
   color: var(--ink);
   cursor: pointer;
 }
-.sbd-bar .sbd-search-btn:hover {
-  background: var(--ground);
+/* The visible circle is smaller than the 44px button, so it hides less of
+   the painting; the whole button stays the tap target. */
+.sbd-bar .sbd-search-btn::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  box-shadow: var(--shadow-card);
+}
+.sbd-bar .sbd-search-btn > svg {
+  position: relative;
+}
+.sbd-bar .sbd-search-btn:hover::before {
+  background: var(--surface);
 }
 .sbd-bar .sbd-search-btn:focus-visible {
   outline: 3px solid var(--accent);
-  outline-offset: -3px;
+  outline-offset: 2px;
 }
 
 /* ---- The mark (V10) ------------------------------------------------------ */
@@ -321,7 +339,7 @@ body {
   font-size: var(--text-sm);
   font-weight: var(--weight-bold);
   line-height: var(--leading-snug);
-  color: var(--accent);
+  color: var(--roof-text); /* Soft terracotta: times in the roof red */
 }
 .sbd-card2__dates {
   font-size: var(--text-xs);
@@ -435,7 +453,7 @@ body {
   stroke: currentColor;
 }
 .sbd-heart2.is-saved {
-  color: var(--accent);
+  color: var(--roof);
 }
 .sbd-heart2.is-saved path {
   fill: currentColor;
@@ -761,7 +779,7 @@ body {
   margin: var(--space-3) 0 0;
   font-size: var(--text-md);
   font-weight: var(--weight-bold);
-  color: var(--accent);
+  color: var(--roof-text);
 }
 .sbd-ev__where {
   margin: var(--space-1) 0 0;
@@ -803,8 +821,8 @@ body {
   border-color: var(--accent);
 }
 .sbd-ev .sbd-detailact--on {
-  border-color: var(--accent);
-  color: var(--accent);
+  border-color: var(--roof);
+  color: var(--roof-text);
 }
 .sbd-ev .sbd-detailact:focus-visible {
   outline: 3px solid var(--accent);
