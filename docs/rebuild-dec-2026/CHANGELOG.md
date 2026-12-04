@@ -124,6 +124,30 @@ One short entry per wave (spec section 1, rule 9).
 
 **Database (wave-3.sql):** one read-only function, `public_venue_sources()`, that hands the site the address, name and calendar page of sources that read one venue's own calendar. Nothing dropped or changed. Applied by Claude.
 
+## Wave 4 · Reliability, coverage and art only (December 2026)
+
+**The nightly starts on time (R1)**
+- Vercel starts the nightly (daily 07:17 UTC) and the Wednesday edition draft (19:43 UTC) by calling GitHub's workflow_dispatch on `main` with `GITHUB_DISPATCH_TOKEN` (`lib/githubActions.ts`, `/api/cron/start-nightly`, `/api/cron/start-edition`). GitHub's own schedule stays as the backup. A guard job in the workflow skips a timer or scheduled run when the same kind started in the 12 hours before, and lets the run go if it cannot tell. A refused dispatch alerts at once; `/api/cron/nightly-started` (09:00 UTC) alerts when no nightly has started. Every run is named on the Actions page ("Nightly · Vercel timer", "Edition draft · GitHub schedule").
+
+**Coverage (R2)**
+- A numbered address on a Santa Barbara street whose blocks lie in one area gives that area (`ingest/streetArea.ts`): Upper State, the Mesa, Goleta (Hollister west of Upper State, Turnpike, Kellogg) and others. Corktree Cellars, CAMA and SB Improv join the seeded venues. The D8 count leaves out civic rows, which never reach the public pool.
+- The Independent's listing names only the town, so the reader opens each event page (up to 80 a night) and takes the venue and street from its own event data. The library calendar writes times with an en dash, which the parser missed: every timed library event had been dropped as having no start (717 in a week).
+- A listing whose own venue or address names a town outside the 8 areas (Solvang, Los Olivos, Ojai, Ventura, the Getty) is dropped as `out_of_area`. A street named for a town ("Los Olivos St") is not the town.
+- Outside Downtown in the coming week: 27.3% on December 4, about 36% expected once the rules run (D8 target 30%), so no new sources were added. Still not read well: the Draughtsmen calendar (times), Live Notes, and Independent date pages that say only "Santa Barbara".
+
+**Email tracking (R3, R4)**
+- The webhook secret is in Vercel; a preview send recorded its open on December 4. The site refresh after each nightly needs `CRON_SECRET` in GitHub too; without it pages refresh within 5 minutes anyway.
+
+**Art only (6.4, tasks 6 to 8 and 10)**
+- Every picture is S06 art. No photographs, no uploads, no outside photo service. Cards, event and place pages, guides, shared lists and plans, link previews and structured data show the painting. A list moves to the subject's other variant when the card above shows the same painting.
+- The nightly no longer fetches, refreshes or stores any photo. The Images desk, the catalog, review and edition photo pickers, the venue photo pools and every photo API route are gone; new rows land with no photo, and quality and confidence scores count the art as the picture. `GOOGLE_PLACES_KEY` stays for opening hours and closed-business checks only.
+- `wave-4-google-images-delete.sql` empties `venue_photos` and `image_cache` and clears the photo fields on `things` (place IDs stay). A one-off workflow input, "stored photos", deletes the 126 copied Google photos and the 4 unused email JPEGs from storage, which refuses SQL deletes.
+
+**Guide maps and the mark (tasks 9 and 11)**
+- Guide map numbers sit on the text-safe roof color (5.7:1, was 3.4:1). The arch mark and wordmark components and their styles are deleted.
+
+**Database (wave-4.sql):** archives the 7 published events outside the area and gives Paseo Nuevo and the Pollock Theater their stated addresses. No new tables or columns.
+
 ## Wave 5 · Digest, to Gate D (December 2026)
 
 **Schedule (E2, task 1)**
