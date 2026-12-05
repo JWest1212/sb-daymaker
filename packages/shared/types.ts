@@ -36,7 +36,10 @@ export type OccasionTag =
 // historical name so existing Candidate/enrich call sites don't change.
 export type ActivityTag = ActivityKey;
 
-export type PhotoSource = 'pexels' | 'wikimedia' | 'google' | 'owned' | 'placeholder' | 'motif';
+// Rebuild Wave 4 (section 6.4): every row is 'motif' once the photo delete
+// runs. The database enum keeps its retired values (additive only); the code
+// no longer names them.
+export type PhotoSource = 'google' | 'owned' | 'placeholder' | 'motif';
 
 /** Card Imagery Build Spec Phase 3 §6.1, the motif tier. `visual_key` is only set
  *  for kind `'motif'`; a `'bigtype'` card computes its own text at render time from

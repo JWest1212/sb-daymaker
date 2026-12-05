@@ -9,7 +9,7 @@
 //                       location match.
 //
 // Rebuild Wave 4, section 6.4: the image waterfall, the Google photo refresh
-// and the Wikimedia prefetch are gone. Every picture is S06 art, picked from
+// and the outside photo prefetch are gone. Every picture is S06 art, picked from
 // the thing's kind and area (lib/art/pick.ts), so nothing is fetched here.
 //
 // Each piece is isolated by its caller: a failure logs and never sinks the run.
