@@ -143,6 +143,11 @@ One short entry per wave (spec section 1, rule 9).
 - The nightly no longer fetches, refreshes or stores any photo. The Images desk, the catalog, review and edition photo pickers, the venue photo pools and every photo API route are gone; new rows land with no photo, and quality and confidence scores count the art as the picture. `GOOGLE_PLACES_KEY` stays for opening hours and closed-business checks only.
 - `wave-4-google-images-delete.sql` empties `venue_photos` and `image_cache` and clears the photo fields on `things` (place IDs stay). A one-off workflow input, "stored photos", deletes the 126 copied Google photos and the 4 unused email JPEGs from storage, which refuses SQL deletes.
 
+**After the merge (December 5)**
+- Ran `wave-4.sql` and the photo delete statements; a second run changed 0 rows. The workflow deleted the 126 copied Google photos and the 4 unused email JPEGs.
+- Jim's yes: the 135 Google photos in `edition-media/things` and the 79 photos the old email pipeline copied into `edition-media/sources` go too, and the email pick records stop pointing at them. Pictures in emails sent before Wave 5 go blank.
+- The edition desk's per-pick editor and its subject box are removed. The send builds every word and picture from the data and never read what they saved. Swap, reorder, Approve, Hold and Reset stay.
+
 **Guide maps and the mark (tasks 9 and 11)**
 - Guide map numbers sit on the text-safe roof color (5.7:1, was 3.4:1). The arch mark and wordmark components and their styles are deleted.
 

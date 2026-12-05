@@ -25,13 +25,6 @@ export interface CockpitPick {
   position: number;
   thingId: string;
   thing: CockpitThing;
-  override_title: string | null;
-  override_blurb: string | null;
-  override_when: string | null;
-  override_neighborhood: string | null;
-  override_local_note: string | null;
-  override_image_url: string | null;
-  cached_image_url: string | null;
   is_manual: boolean;
 }
 

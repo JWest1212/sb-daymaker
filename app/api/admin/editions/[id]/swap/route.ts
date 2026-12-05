@@ -48,11 +48,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     .maybeSingle();
   if (thingErr || !thing) return NextResponse.json({ error: "thing not found or not published" }, { status: 400 });
 
-  // Rebuild Wave 5: the email carries the event art, not photos, and the send
-  // builds each pick's picture itself (lib/edition/art.ts). Nothing is copied
-  // here any more; the old blurb and photo top-ups went with the old drafter.
-  const hostedUrl: string | null = null;
-
+  // The email carries the event art, which the send builds itself
+  // (lib/edition/art.ts). Nothing is copied here.
   const { data: existingPick } = await sb
     .from("edition_picks")
     .select("id, thing_id")
@@ -66,17 +63,14 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       .from("edition_picks")
       .update({
         thing_id: thing.id,
-        cached_image_url: hostedUrl,
         is_manual: true,
-        override_title: null, override_blurb: null, override_when: null,
-        override_neighborhood: null, override_local_note: null, override_image_url: null,
       })
       .eq("id", existingPick.id);
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   } else {
     const { error } = await sb.from("edition_picks").insert({
       edition_id: editionId, slot: body.slot, position, thing_id: thing.id,
-      cached_image_url: hostedUrl, is_manual: true,
+      is_manual: true,
     });
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   }
