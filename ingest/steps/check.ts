@@ -21,6 +21,7 @@
 // itself stays pure. If the table cannot be read (or on a dry run with no
 // database) the gate falls back to its built-in list.
 
+import { isOutOfArea } from '../adapters/_shared/geoFilter';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { gate, FALLBACK_VENUES, venuesFromTable, type VenueRecord, type VenueTableRow } from '../gate';
 import { isAlreadyInRegistry } from '../adapters/recurringRegistry';
@@ -127,6 +128,11 @@ export function checkSource(
     // Verification ran in the reader; a failure there never reaches the gate.
     if (r.verification?.method === 'failed') {
       drop(r, sourceKey === SUBMISSION_SOURCE ? 'unverifiable_submission' : 'unverified', r.verification.detail);
+      continue;
+    }
+    // Rebuild Wave 4 (R2): a listing that says it is in another town.
+    if (isOutOfArea(r)) {
+      drop(r, 'out_of_area', `${r.venueName ?? ''} ${r.address ?? ''}`.trim());
       continue;
     }
     const g = gate(r, venues, now);

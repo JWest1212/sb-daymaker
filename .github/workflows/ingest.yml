@@ -10,6 +10,24 @@ name: nightly-ingest
 # Rebuild Wave 5: both times sit off the top of the hour, because GitHub may
 # drop scheduled runs when it is busy and the top of the hour is its busiest
 # time (the 07:00 run of December 3 never started).
+# Rebuild Wave 4, task R1 (spec section 3, item 17): GitHub's scheduler proved
+# unreliable (one run since the rebuild, 8.5 hours late; December 3 skipped), so
+# Vercel cron now starts both jobs on time through workflow_dispatch with
+# `timer: nightly` (07:17 UTC daily) or `timer: edition` (Wednesday 19:43 UTC),
+# see lib/cron/startRun.ts. The schedule below stays as the backup. The guard
+# job skips a timer or scheduled run when a run of the same kind (named by
+# run-name) already started in the last 12 hours and did not fail.
+run-name: >-
+  ${{ (github.event_name == 'schedule' && github.event.schedule == '43 19 * * 3' && 'Edition draft · GitHub schedule')
+  || (github.event_name == 'schedule' && 'Nightly · GitHub schedule')
+  || (inputs.timer == 'edition' && 'Edition draft · Vercel timer')
+  || (inputs.timer == 'nightly' && 'Nightly · Vercel timer')
+  || (inputs.directive_id != '' && 'Run now · cockpit')
+  || (inputs.edition != '' && format('Edition {0} · by hand', inputs.edition))
+  || (inputs.publish_gate_now && 'Publish leftovers · by hand')
+  || (inputs.stored_photos != '' && format('Stored photos {0} · by hand', inputs.stored_photos))
+  || 'Nightly · by hand' }}
+
 on:
   schedule:
     - cron: '17 7 * * *'
@@ -29,34 +47,22 @@ on:
         description: 'Re-enrich all needs_review rows with no blurb (ENRICH_BACKFILL=1)'
         type: boolean
         default: false
-      image_backfill:
-        description: 'Refresh images for needs_review rows (IMAGE_BACKFILL=1)'
-        type: boolean
-        default: false
-      image_force:
-        description: 'With image_backfill: re-resolve every row, skip cache (IMAGE_FORCE=1). Card Imagery Phase 0 triage'
-        type: boolean
-        default: false
-      image_backfill_published:
-        description: 'Re-resolve PUBLISHED rows too (IMAGE_BACKFILL_PUBLISHED=1). Card Imagery Phase 0, Jim-authorized broader pass. May overwrite a founder-picked photo (no way to detect one).'
-        type: boolean
-        default: false
-      image_backfill_food:
-        description: 'Re-resolve published food/drink rows through the new direct-Google routing (IMAGE_BACKFILL_FOOD=1). Card Imagery Phase 1 §4.5, scoped/forced'
-        type: boolean
-        default: false
-      repeat_backfill:
-        description: 'Re-resolve repeat-offender photos for variety (REPEAT_BACKFILL=1)'
-        type: boolean
-        default: false
-      repeat_threshold:
-        description: 'Repeat-offender share threshold (1 = spread even pairs; default 3)'
-        type: string
-        default: '3'
       publish_gate_now:
         description: 'Publish or hold every row still waiting in needs_review now (CONFIDENCE_GATE_APPLY=1), the same leftover pass the nightly runs. Skips the full ingest.'
         type: boolean
         default: false
+      # Rebuild Wave 4 (R1). Set only by Vercel cron: nightly or edition. A
+      # timer run is skipped by the guard when the same kind already ran.
+      timer:
+        description: 'Set by the Vercel timer only (nightly or edition). Leave empty for a run by hand.'
+        type: string
+        default: ''
+      # Rebuild Wave 4 (section 6.4, step 4). One-off: delete the stored photo
+      # files through the Storage API (ingest/storedPhotos.ts).
+      stored_photos:
+        description: 'One-off, Wave 4: dry-run counts the stored photo files, delete removes them. Skips the nightly ingest.'
+        type: string
+        default: ''
       directive_id:
         description: 'Restock Run-now (C2b): process only this restock_directives.id: full fresh pass, finalizes just that directive, skips the nightly digest.'
         type: string
@@ -83,7 +89,47 @@ jobs:
           gh api -X PUT "repos/${{ github.repository }}/actions/workflows/ingest.yml/enable"
           echo "nightly-ingest workflow is enabled"
 
+  # Rebuild Wave 4 (R1). Decides whether this run goes ahead. Runs by hand and
+  # the cockpit's Run-now always go. A timer or scheduled run is skipped when a
+  # run of the same kind (Nightly or Edition draft, read from run-name) was
+  # created up to 12 hours before this one and is still going or succeeded.
+  # The earlier copy wins, so two that start together never both run.
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      go: ${{ steps.check.outputs.go }}
+    steps:
+      - name: Skip if this job already started in the last 12 hours
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          GUARDED: ${{ github.event_name == 'schedule' || inputs.timer != '' }}
+        run: |
+          if [ "$GUARDED" != "true" ]; then echo "go=true" >> "$GITHUB_OUTPUT"; echo "Started by hand: no guard"; exit 0; fi
+          # Fails open: if GitHub's API cannot be read, the run goes ahead.
+          me=$(gh api "repos/$REPO/actions/runs/$RUN_ID" --jq '[.created_at, .display_title] | @tsv') || me=""
+          if [ -z "$me" ]; then echo "go=true" >> "$GITHUB_OUTPUT"; echo "Could not read this run; going ahead"; exit 0; fi
+          created=$(printf '%s' "$me" | cut -f1)
+          title=$(printf '%s' "$me" | cut -f2)
+          case "$title" in "Edition draft"*) kind="Edition draft" ;; *) kind="Nightly" ;; esac
+          since=$(date -u -d "$created - 12 hours" +%Y-%m-%dT%H:%M:%SZ)
+          earlier=$(gh api -X GET "repos/$REPO/actions/workflows/ingest.yml/runs" -f per_page=100 -f created=">=$since" \
+            --jq ".workflow_runs[] | select(.id != $RUN_ID) | select(.created_at < \"$created\") | select(.display_title | startswith(\"$kind\")) | select(.status != \"completed\" or .conclusion == \"success\") | \"\(.id) \(.created_at) \(.display_title)\"") || earlier=""
+          if [ -n "$earlier" ]; then
+            echo "go=false" >> "$GITHUB_OUTPUT"
+            echo "Skipped: a $kind run already started in the 12 hours before this one ($created):"
+            echo "$earlier"
+          else
+            echo "go=true" >> "$GITHUB_OUTPUT"
+            echo "No $kind run in the 12 hours before $created: going ahead"
+          fi
+
   ingest:
+    needs: guard
+    if: needs.guard.outputs.go == 'true'
     runs-on: ubuntu-latest
     # Rebuild Wave 2: about 70 AI-read pages (54 new) and the side-by-side
     # readers. The first night reads every new page once; later nights skip
@@ -110,17 +156,18 @@ jobs:
           SUPABASE_SERVICE_ROLE: ${{ secrets.SUPABASE_SERVICE_ROLE }}
           NEXT_PUBLIC_SITE_URL: ${{ secrets.NEXT_PUBLIC_SITE_URL }}
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
+      - name: Delete the stored photo files
+        if: inputs.stored_photos != '' && inputs.stored_photos != null
+        run: npx tsx ingest/run.ts
+        env:
+          STORED_PHOTOS: ${{ inputs.stored_photos }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE: ${{ secrets.SUPABASE_SERVICE_ROLE }}
       - name: Nightly ingest
-        if: github.event.schedule != '43 19 * * 3' && inputs.publish_gate_now != true && inputs.edition == ''
+        if: github.event.schedule != '43 19 * * 3' && inputs.publish_gate_now != true && inputs.edition == '' && inputs.timer != 'edition' && (inputs.stored_photos == '' || inputs.stored_photos == null)
         run: npx tsx ingest/run.ts
         env:
           ENRICH_BACKFILL: ${{ inputs.enrich_backfill == true && '1' || '' }}
-          IMAGE_BACKFILL: ${{ inputs.image_backfill == true && '1' || '' }}
-          IMAGE_FORCE: ${{ inputs.image_force == true && '1' || '' }}
-          IMAGE_BACKFILL_PUBLISHED: ${{ inputs.image_backfill_published == true && '1' || '' }}
-          IMAGE_BACKFILL_FOOD: ${{ inputs.image_backfill_food == true && '1' || '' }}
-          REPEAT_BACKFILL: ${{ inputs.repeat_backfill == true && '1' || '' }}
-          REPEAT_THRESHOLD: ${{ inputs.repeat_threshold }}
           # Restock Run-now (C2b): when set, run.ts finalizes only this directive.
           DIRECTIVE_ID: ${{ inputs.directive_id }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -128,15 +175,10 @@ jobs:
           TICKETMASTER_API_KEY: ${{ secrets.TICKETMASTER_API_KEY }}
           # Phase 11: batch enrichment. If unset, the run still lands rows with plain titles.
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          # Phase 13: images + digest. Each is optional: missing keys degrade gracefully
-          # (free image sources only / placeholders / digest skipped), never a hard failure.
-          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          # Rebuild Wave 4 (section 6.4): no photos are fetched. Google Places is
+          # read for text only (opening hours, closed check), capped by this
+          # repo variable in ingest/adapters/googlePlaces.ts.
           GOOGLE_PLACES_KEY: ${{ secrets.GOOGLE_PLACES_KEY }}
-          # Card Imagery Phase 2 §7: runaway-guard cap, shared with the closure checker.
-          # ingest/images.ts falls back to 500 if this is unset, so set it explicitly per spec.
-          # A repo VARIABLE, not a secret (Jim's choice, confirmed 2026-07-09): vars.*,
-          # not secrets.* (a cap number isn't sensitive; every other line here is a real
-          # credential, hence secrets.*).
           IMAGE_MONTHLY_CALL_CAP: ${{ vars.IMAGE_MONTHLY_CALL_CAP }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           DIGEST_TO: ${{ secrets.DIGEST_TO }}
@@ -151,7 +193,7 @@ jobs:
           # Wave 4: SeatGeek backstop (free client_id; omit to skip)
           SEATGEEK_CLIENT_ID: ${{ secrets.SEATGEEK_CLIENT_ID }}
       - name: Draft the edition
-        if: github.event.schedule == '43 19 * * 3' || inputs.edition != ''
+        if: github.event.schedule == '43 19 * * 3' || inputs.edition != '' || inputs.timer == 'edition'
         run: npx tsx ingest/draftEdition.ts
         env:
           # "draft", "preview", "dry-run" or "dry-run-stale", optionally a date.

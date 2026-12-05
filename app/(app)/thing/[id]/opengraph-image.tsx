@@ -2,9 +2,12 @@ import { ImageResponse } from "next/og";
 import { OG } from "@/lib/seo/ogCard";
 import { getThingBySlugOrId } from "@/lib/things";
 import { ZONE_LABEL } from "@/lib/zones";
+import { pictureFor } from "@/lib/home/picture";
+import { ogArtDataUri } from "@/lib/seo/ogArt";
 
 // Elevation v1 · Gate 2 · G2.4, per-thing OG card. A shared link previews as a
-// designed artifact (title + key line over the thing's photo or a branded motif)
+// designed artifact (title + key line over the thing's S06 painting, Rebuild
+// Wave 4 task 10; the colour backing only if the painting cannot be read)
 // instead of the generic sitewide card. Brand hexes are hardcoded because
 // ImageResponse (satori) can't read CSS tokens; they come from OG in
 // lib/seo/ogCard.tsx, the Soft terracotta palette.
@@ -34,10 +37,8 @@ export default async function Image({ params }: { params: Promise<{ id: string }
     );
   }
 
-  // Image rights: never bake a Google-sourced photo into a cached OG image (ToS +
-  // CLAUDE.md no-cache rule). Google photos fall back to the branded motif card;
-  // owned/wikimedia/pexels are fine to composite.
-  const usePhoto = !!t.photo_url && t.photo_source !== "google";
+  // Rebuild Wave 4 (task 10, section 6.4): the same painting as the card, never a photograph.
+  const art = await ogArtDataUri(pictureFor(t));
   const zone = t.nearby_zone ? ZONE_LABEL[t.nearby_zone] : pretty(t.neighborhood);
   const price = t.free ? "Free" : t.price_band;
   const metaLine = [price, pretty(t.happening_category), zone].filter(Boolean).join("   ·   ");
@@ -45,9 +46,9 @@ export default async function Image({ params }: { params: Promise<{ id: string }
   return new ImageResponse(
     (
       <div style={{ height: "100%", width: "100%", display: "flex", flexDirection: "column", position: "relative", background: OG.ground }}>
-        {usePhoto ? (
+        {art ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={t.photo_url as string} alt="" style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0, width: "100%", height: "100%", objectFit: "cover" }} />
+          <img src={art} alt="" style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0, width: "100%", height: "100%", objectFit: "cover" }} />
         ) : (
           <div style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0, background: `linear-gradient(135deg, ${OG.accent}, ${OG.roof})` }} />
         )}

@@ -28,8 +28,9 @@ export interface JsonLdThing {
   buy_url: string | null;
   starts_at: string | null;
   ends_at: string | null;
-  photo_url: string | null;
-  photo_source: string | null;
+  /** Rebuild Wave 4 (section 6.4). The row's S06 painting as an absolute URL,
+   *  the only image structured data carries. Stored photos are never read. */
+  art?: string | null;
   hours: { dow: number; open: string; close: string }[] | null;
   /** Rebuild Wave 2 (R06). The venue, the Event's location name. Optional so
    *  older callers and fixtures still type-check. */
@@ -86,12 +87,6 @@ function postalAddress(t: JsonLdThing): Json | undefined {
 
 const DOW = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
-/** Rebuild Wave 2 (R06). The photo sources that are our own art, the only
- *  images an Event's structured data may carry. Google, Wikimedia and venue
- *  photos are never offered to search as ours. Empty until the Wave 4
- *  illustrated art set lands; it adds its photo_source value here. */
-export const OWN_ART_PHOTO_SOURCES: ReadonlySet<string> = new Set<string>();
-
 /** Rebuild Wave 2 (R06). The Event's location name: the venue, never a bare
  *  street address. Falls back to the address's first part only when that part
  *  is a name ("Lobero Theatre, 33 E. Canon Perdido St"), not a street number. */
@@ -141,7 +136,7 @@ export function eventJsonLd(t: JsonLdThing, canonical: string): Json {
     eventStatus: "https://schema.org/EventScheduled",
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
     description: description(t),
-    image: t.photo_url && t.photo_source && OWN_ART_PHOTO_SOURCES.has(t.photo_source) ? [t.photo_url] : undefined,
+    image: t.art ? [t.art] : undefined,
     url: canonical,
     location: {
       "@type": "Place",
@@ -182,7 +177,7 @@ export function localBusinessJsonLd(t: JsonLdThing, canonical: string): Json {
     "@type": type,
     name: t.title,
     description: description(t),
-    image: t.photo_url ? [t.photo_url] : undefined,
+    image: t.art ? [t.art] : undefined,
     url: canonical,
     address: postalAddress(t),
     geo:

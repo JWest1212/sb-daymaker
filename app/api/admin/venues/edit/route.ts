@@ -7,9 +7,7 @@ export const dynamic = "force-dynamic";
 // POST { venue_id, display_name?, radius_m?, name_patterns?, status?, place_id?,
 // lat?, lng? } -> Card Imagery Build Spec Phase 2 §5.3 venue editor: rename, adjust
 // radius, add name patterns, archive. 2026-07-10 addendum: place_id/lat/lng are
-// editable too, several seeded venues (the address-cluster ones with neither) have
-// no way to fetch ANY candidates without one of these set, and Google fetching
-// specifically needs a place_id (Wikimedia only needs lat/lng). Send an empty
+// editable too (the venue match uses them). Send an empty
 // string for place_id / null for lat or lng to clear it back out.
 // Archiving (`status: "archived"`) drops the venue from public RLS reads
 // (public_read_venues filters on status='active') and from the resolver/matcher's

@@ -1,4 +1,4 @@
-import { getGuideBySlugOrIdOnce, getPublishedThingsCached, getVenuePhotoPoolsCached } from "@/lib/cachedData";
+import { getGuideBySlugOrIdOnce, getPublishedThingsCached } from "@/lib/cachedData";
 import { SBIcon } from "@/components/ui/SBIcon";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -99,7 +99,7 @@ export default async function GuidePage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const [result, things, venuePools] = await Promise.all([getGuideBySlugOrIdOnce(id), getPublishedThingsCached(), getVenuePhotoPoolsCached()]);
+  const [result, things] = await Promise.all([getGuideBySlugOrIdOnce(id), getPublishedThingsCached()]);
 
   // R1 W6.8 (TP-B-01). The server's clock, read once here and passed down, so
   // the "Now" chapter badge is identical on both sides of hydration. Reading it
@@ -206,7 +206,7 @@ export default async function GuidePage({
               <h2 className="sbd-disc__title">What&rsquo;s on right now</h2>
             </div>
             {happenings.length > 0 ? (
-              <CascadeFeed items={stripForBrowse(happenings)} horizon="today" venuePools={venuePools} />
+              <CascadeFeed items={stripForBrowse(happenings)} horizon="today" />
             ) : (
               <EmptyState
                 icon="🌙"

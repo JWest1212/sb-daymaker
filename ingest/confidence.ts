@@ -86,7 +86,9 @@ export function extractionMethodScore(source: SourceMeta | undefined, sourceCoun
  *  merely having a recurring_schedules row. */
 export function fieldCompletenessScore(t: ThingForConfidence): number {
   const hasDescription = !!(t.blurb && t.blurb.trim());
-  const hasImage = !!(t.photo_url && t.photo_source && t.photo_source !== 'placeholder');
+  // Rebuild Wave 4 (section 6.4): every thing has its S06 art, so the picture
+  // slot is always filled. Stored photos are gone and no longer read.
+  const hasImage = true;
   const hasAddress = !!(t.address && t.address.trim());
 
   if (t.happening_tier === 3) {
@@ -163,7 +165,6 @@ export function confidenceReasons(
   now: Date = new Date(),
 ): string[] {
   const hasDescription = !!(t.blurb && t.blurb.trim());
-  const hasImage = !!(t.photo_url && t.photo_source && t.photo_source !== 'placeholder');
   const hasAddress = !!(t.address && t.address.trim());
   const hasDateTime = t.happening_tier === 3 ? true
     : t.happening_tier === 1 ? !!t.starts_at
@@ -179,7 +180,6 @@ export function confidenceReasons(
 
   if (!hasAddress) candidates.push({ score: 0, label: 'no address' });
   if (!hasDescription) candidates.push({ score: 0, label: 'no blurb yet' });
-  if (!hasImage) candidates.push({ score: 0, label: 'no photo yet' });
   if (!hasDateTime) candidates.push({ score: 0, label: t.happening_tier === 1 ? 'no confirmed start time' : 'time not confirmed' });
 
   const cross = crossSourceAgreementScore(t.source_count);

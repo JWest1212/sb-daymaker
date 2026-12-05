@@ -13,7 +13,6 @@ import { getAdminSupabase } from "./supabaseAdmin";
 import { rollupSources } from "./review";
 import { loadSourceHealth } from "./sourcesServer";
 import { countMatchesToReview } from "./venuesServer";
-import { countImagesBacklog } from "./imagesServer";
 import { countOpenFlags } from "./flagsServer";
 import { loadPendingEditions } from "./edition/cockpitServer";
 import { sendAtFor } from "./edition/window";
@@ -35,7 +34,7 @@ const DROP_REASON_LABEL: Record<string, string> = {
 export type TodayDot = "ok" | "warn" | "bad" | "idle";
 
 export interface TodayRow {
-  key: "queue" | "edition" | "venues" | "images" | "coverage" | "flags" | "hero" | "sources";
+  key: "queue" | "edition" | "venues" | "coverage" | "flags" | "hero" | "sources";
   label: string;
   dot: TodayDot;
   count: number;
@@ -95,7 +94,7 @@ export async function loadToday(now: number = Date.now()): Promise<TodayData> {
 
     const [
       queueRes, overlayRes, dropsRes, runsRes,
-      sourceHealthRows, venueMatches, imagesBacklog, openFlags,
+      sourceHealthRows, venueMatches, openFlags,
       pendingEditions, heroPlan, coverageVibe, coverageZone, rejectedRes, intake,
     ] = await Promise.all([
       sb.from("things").select("id", { count: "exact", head: true }).eq("status", "needs_review"),
@@ -104,7 +103,6 @@ export async function loadToday(now: number = Date.now()): Promise<TodayData> {
       sb.from("source_runs").select("source, landed, fetched, ok, started_at").order("started_at", { ascending: false }).limit(60),
       loadSourceHealth(),
       countMatchesToReview(),
-      countImagesBacklog(),
       countOpenFlags(),
       loadPendingEditions(sb),
       loadHeroPlan(now),
@@ -197,14 +195,6 @@ export async function loadToday(now: number = Date.now()): Promise<TodayData> {
           : `${venueMatches} fuzzy venue match${venueMatches === 1 ? "" : "es"} waiting to approve.`,
       },
       {
-        key: "images", label: "Images", href: "/admin/images", goLabel: "Open the desk →",
-        dot: "ok",
-        count: imagesBacklog, countLabel: "need photos",
-        story: imagesBacklog === 0
-          ? "Every published thing has a real photo."
-          : `${imagesBacklog} published thing${imagesBacklog === 1 ? "" : "s"} still on a placeholder or motif.`,
-      },
-      {
         key: "coverage", label: "Coverage", href: "/admin/coverage", goLabel: "See the grid →",
         dot: "ok",
         count: thinCellCount, countLabel: "thin cells",
@@ -295,7 +285,6 @@ export interface ShellCounts {
   down: number;
   editionPending: boolean;
   venueMatches: number;
-  imagesBacklog: number;
   openFlags: number;
   thinCells: number;
   heroGaps: number;
@@ -303,7 +292,7 @@ export interface ShellCounts {
 
 const EMPTY_SHELL_COUNTS: ShellCounts = {
   queue: 0, dropped: 0, down: 0, editionPending: false,
-  venueMatches: 0, imagesBacklog: 0, openFlags: 0, thinCells: 0, heroGaps: 0,
+  venueMatches: 0, openFlags: 0, thinCells: 0, heroGaps: 0,
 };
 
 /** The layout-level shell's topbar stats + every tab badge (Today's cheap
@@ -318,7 +307,7 @@ export async function loadShellCounts(): Promise<ShellCounts> {
   try {
     const [
       queueRes, dropRes, runsRes,
-      venueMatches, imagesBacklog, openFlags,
+      venueMatches, openFlags,
       pendingEditions, heroPlan, coverageVibe, coverageZone,
     ] = await Promise.all([
       sb.from("things").select("id", { count: "exact", head: true }).eq("status", "needs_review"),
@@ -326,7 +315,6 @@ export async function loadShellCounts(): Promise<ShellCounts> {
       sb.from("source_runs").select("source, landed, fetched, ok, started_at")
         .order("started_at", { ascending: false }).limit(60),
       countMatchesToReview(),
-      countImagesBacklog(),
       countOpenFlags(),
       loadPendingEditions(sb),
       loadHeroPlan(),
@@ -343,7 +331,7 @@ export async function loadShellCounts(): Promise<ShellCounts> {
       dropped: dropRes.count ?? 0,
       down,
       editionPending: pendingEditions.some((e) => e.status !== "skipped"),
-      venueMatches, imagesBacklog, openFlags, thinCells, heroGaps,
+      venueMatches, openFlags, thinCells, heroGaps,
     };
   } catch (err) {
     console.error("[shell] counts load failed:", err instanceof Error ? err.message : err);

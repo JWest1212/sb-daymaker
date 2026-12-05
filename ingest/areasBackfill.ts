@@ -35,13 +35,14 @@ import venueData from './data/venues.json';
 import { loadVenueIndex } from '../lib/venueIndexData';
 import { resolveVenue, venueCoords, type VenueIndex } from '../lib/venueResolve';
 import { zoneForNeighborhood } from '../lib/zones';
+import { areaForStreetAddress } from './streetArea';
 
 /** How far from an area's centre a coordinate may sit and still be called that
  *  area. Santa Barbara's areas are small; beyond this the nearest centroid is a
  *  guess rather than a resolution. Roughly 2.5 miles. */
 export const MAX_CENTROID_DEGREES = 0.036;
 
-export type ResolveVia = 'venue' | 'seeded_venue' | 'source_venue' | 'postcode' | 'coordinates' | 'venue_location' | 'unresolved';
+export type ResolveVia = 'venue' | 'seeded_venue' | 'source_venue' | 'street' | 'postcode' | 'coordinates' | 'venue_location' | 'unresolved';
 
 interface SeededVenue { match: string; area: AreaKey; note?: string; review?: boolean }
 /** `neighborhood` names the town inside a combined area (Island Brewing is
@@ -165,8 +166,10 @@ export function resolveArea(
   //    resolver: the bounding boxes below are an acknowledged weak spot and
   //    were, for instance, putting the Arts and Crafts Show on Cabrillo
   //    Boulevard in the Funk Zone rather than on the Waterfront it runs along.
+  //    Rebuild Wave 4 (R2): the address too, since listing sites often put
+  //    the venue's name there ("Paseo Nuevo", "The Red Piano").
   {
-    const key = seededAreaForTitle(r.title);
+    const key = seededAreaForTitle(r.title) ?? (r.address ? seededAreaForTitle(r.address) : null);
     if (key) return { via: 'seeded_venue', neighborhood: AREA_CANONICAL_NEIGHBORHOOD[key] };
   }
 
@@ -192,6 +195,15 @@ export function resolveArea(
   {
     const src = seededSourceFor(r.source);
     if (src) return { via: 'source_venue', neighborhood: src.neighborhood ?? AREA_CANONICAL_NEIGHBORHOOD[src.area] };
+  }
+
+  // 3b. Rebuild Wave 4 (R2). A numbered address on a street whose blocks lie
+  //     in one area (ingest/streetArea.ts): "618 Anacapa Street" is Downtown,
+  //     "1250 Coast Village Road" is Montecito. Before the town rule, so
+  //     "115 E Montecito St" stays in the city rather than the town.
+  {
+    const key = areaForStreetAddress(r.address);
+    if (key) return { via: 'street', neighborhood: AREA_CANONICAL_NEIGHBORHOOD[key] };
   }
 
   // 4. An unambiguous postcode. 122 of the unplaced rows sit in 93103, the
@@ -329,7 +341,7 @@ export async function backfillAreas(
       areaLabel: areaKey ? AREA_BY_KEY[areaKey].label : null,
     };
     const h = host(r.source);
-    bySource[h] ??= { venue: 0, seeded_venue: 0, source_venue: 0, postcode: 0, coordinates: 0, venue_location: 0, unresolved: 0 };
+    bySource[h] ??= { venue: 0, seeded_venue: 0, source_venue: 0, street: 0, postcode: 0, coordinates: 0, venue_location: 0, unresolved: 0 };
     bySource[h][via]++;
     if (neighborhood) {
       resolved.push(row);

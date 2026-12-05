@@ -277,7 +277,9 @@ describe("area fill (nightly, Wave 6 rule 6)", () => {
       { title: "Demetri Martin", address: "33 East Canon Perdido Street, Santa Barbara, CA, 93101", source: null, lat: null, lng: null, venueAt: at },
       [],
     );
-    expect(r).toEqual({ via: "venue_location", neighborhood: "downtown" });
+    // Rebuild Wave 4: the street table now places this address first; the
+    // venue position, checked above, agrees.
+    expect(r).toEqual({ via: "street", neighborhood: "downtown" });
   });
 
   it("leaves the city-wide placeholder unresolved", () => {

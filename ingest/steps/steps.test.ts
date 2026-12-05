@@ -88,12 +88,13 @@ describe('modes: pickMode', () => {
 
   it('keeps the modes still in use', () => {
     for (const flag of [
-      'ENRICH_BACKFILL', 'IMAGE_BACKFILL', 'IMAGE_BACKFILL_PUBLISHED', 'IMAGE_BACKFILL_FOOD', 'REPEAT_BACKFILL',
-      'CONFIDENCE_GATE_APPLY', 'RETIRE_DRYRUN', 'RETIRE_APPLY', 'AREAS_DRYRUN', 'AREAS_BACKFILL',
+      'ENRICH_BACKFILL', 'CONFIDENCE_GATE_APPLY', 'RETIRE_DRYRUN', 'RETIRE_APPLY', 'AREAS_DRYRUN', 'AREAS_BACKFILL',
       'TITLES_DRYRUN', 'TITLES_BACKFILL',
     ]) {
       expect(typeof pickMode({ [flag]: '1' }), flag).toBe('function');
     }
+    expect(typeof pickMode({ STORED_PHOTOS: 'dry-run' })).toBe('function');
+    expect(pickMode({ STORED_PHOTOS: '1' })).toBeNull();
   });
 
   it('ignores the deleted one-off modes, so the nightly job runs instead', () => {
@@ -103,6 +104,8 @@ describe('modes: pickMode', () => {
       'DEDUPE_VENUE_SHADOW', 'DEDUPE_ADJUDICATE_SHADOW', 'EVENT_SOURCES_BACKFILL', 'CIVIC_DRYRUN',
       'CIVIC_BACKFILL', 'HERO_ELIGIBLE_DRYRUN', 'HERO_ELIGIBLE_APPLY', 'RECAT_MEALS_DRYRUN',
       'RECAT_MEALS_APPLY', 'SERIES_DRYRUN', 'SERIES_BACKFILL',
+      // Rebuild Wave 4, section 6.4: the image backfills are gone.
+      'IMAGE_BACKFILL', 'IMAGE_BACKFILL_PUBLISHED', 'IMAGE_BACKFILL_FOOD', 'REPEAT_BACKFILL',
     ]) {
       expect(pickMode({ [flag]: '1' }), flag).toBeNull();
     }
@@ -110,7 +113,7 @@ describe('modes: pickMode', () => {
 
   it('checks the flags in their old order', () => {
     const enrichOnly = pickMode({ ENRICH_BACKFILL: '1' });
-    expect(pickMode({ ENRICH_BACKFILL: '1', IMAGE_BACKFILL: '1' })).toBe(enrichOnly);
+    expect(pickMode({ ENRICH_BACKFILL: '1', RETIRE_APPLY: '1' })).toBe(enrichOnly);
   });
 });
 
@@ -121,6 +124,19 @@ describe('check: the Wave 2 publish rule', () => {
     address: '100 State St, Santa Barbara, CA', tier: 1, category: 'live_music', type: 'event',
     startISO: '2099-12-12T19:30:00-08:00', startStrategy: 'ai_extracted',
   };
+
+  it('drops a listing whose venue or address is in another town (Wave 4, R2)', () => {
+    const items: RawCandidate[] = [
+      { ...base, venueName: 'Ojai Art Center Theater', address: '113 S. Montgomery st., Ojai, CA', verification: { method: 'code' } },
+      { ...base, venueName: 'The Getty Center', address: 'The Getty Center', verification: { method: 'code' } },
+      { ...base, title: 'Ojai Valley Songs', verification: { method: 'code' } },
+      { ...base, title: 'Mission Hike', address: 'SB Mission, Laguna & Los Olivos St, Santa Barbara, CA', verification: { method: 'code' } },
+    ];
+    const { gated, drops, tally } = checkSource('site.example', items, FALLBACK_VENUES, 'generic');
+    expect(drops.map((d) => d.reason)).toEqual(['out_of_area', 'out_of_area']);
+    expect(tally.dropReasons.out_of_area).toBe(2);
+    expect(gated.map((g) => g.cand.title)).toEqual(['Ojai Valley Songs', 'Mission Hike']);
+  });
 
   it('publishes an AI-read event the code check verified', () => {
     const { gated, tally } = checkSource('site.example', [{ ...base, verification: { method: 'code' } }], FALLBACK_VENUES, 'generic');

@@ -5,7 +5,7 @@
 // the table ingest/adapters/recurringRegistry.ts's nightly fetch() now reads.
 
 import { getAdminSupabase } from "./supabaseAdmin";
-import { slugifyVenueKey } from "./venuePool";
+import { slugifyVenueKey } from "./venueMatch";
 import type { RecurringRhythmRow, RecurringRhythmInput } from "./recurringRhythms";
 
 export async function loadRecurringRhythms(): Promise<RecurringRhythmRow[]> {

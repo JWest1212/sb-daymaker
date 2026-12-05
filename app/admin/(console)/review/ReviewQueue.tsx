@@ -21,9 +21,7 @@ export function ReviewQueue({ initial }: { initial: CockpitData }) {
   const [filter, setFilter] = useState<Filter>("all");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [edits, setEdits] = useState<Record<string, ReviewDraft>>({});
-  const [picks, setPicks] = useState<Record<string, number>>({});
   const [heroOverride, setHeroOverride] = useState<Record<string, boolean>>({});
-  const [fetchingId, setFetchingId] = useState<string | null>(null);
   const [leavingId, setLeavingId] = useState<string | null>(null);
   const [toast, setToast] = useState<Toast | null>(null);
   const pending = useRef(new Map<string, Pending>());
@@ -114,23 +112,21 @@ export function ReviewQueue({ initial }: { initial: CockpitData }) {
     };
   }, [edits]);
 
-  // A single press: commit any pending edits + hero flag + chosen photo, then publish.
+  // A single press: commit any pending edits + hero flag, then publish.
   // For a thing_edits overlay card, approve applies the edit to the LIVE row.
   const approve = useCallback((item: QueueRow) => {
     const index = queue.findIndex((c) => c.id === item.id);
-    const opt = item.photo_options[picks[item.id] ?? 0];
-    const photo = opt?.url ? { url: opt.url, source: opt.source } : undefined;
     const edits_ = editPayloadFor(item);
     if (item.overlay_id) {
       commitAction([item.id], [{ item, index }], "Replaced live", () =>
-        post("/api/review/approve", { overlay_id: item.overlay_id, edits: edits_, photo, hero_eligible: isHero(item) }), "Publish");
+        post("/api/review/approve", { overlay_id: item.overlay_id, edits: edits_, hero_eligible: isHero(item) }), "Publish");
       return;
     }
     commitAction([item.id], [{ item, index }], "Published", () =>
       post("/api/review/approve", {
-        ids: [item.id], photo, edits: edits_, hero_eligible: isHero(item),
+        ids: [item.id], edits: edits_, hero_eligible: isHero(item),
       }), "Publish");
-  }, [queue, picks, commitAction, editPayloadFor, isHero]);
+  }, [queue, commitAction, editPayloadFor, isHero]);
 
   // For an overlay card, reject discards the pending edit (live row untouched).
   const reject = useCallback((item: QueueRow) => {
@@ -189,29 +185,6 @@ export function ReviewQueue({ initial }: { initial: CockpitData }) {
     });
   }, []);
 
-  const cycle = useCallback((id: string, dir: "prev" | "next") => {
-    setPicks((p) => {
-      const item = queue.find((c) => c.id === id);
-      const n = item?.photo_options.length ?? 0;
-      if (!n) return p;
-      const cur = p[id] ?? 0;
-      return { ...p, [id]: (cur + (dir === "next" ? 1 : -1) + n) % n };
-    });
-  }, [queue]);
-
-  const tryFetch = useCallback(async (id: string) => {
-    setFetchingId(id);
-    const res = await post("/api/review/image-fetch", { id }).then((r) => r.json()).catch(() => null);
-    setFetchingId(null);
-    // Fold the fetched candidates into the card so the picker appears
-    // immediately (they're also persisted server-side to photo_options).
-    if (res?.ok && Array.isArray(res.options) && res.options.length) {
-      setQueue((q) => q.map((c) => (c.id === id ? { ...c, photo_options: res.options } : c)));
-      setPicks((p) => ({ ...p, [id]: 0 }));
-    }
-    showToast(res?.message ?? "No image available yet.");
-  }, [showToast]);
-
   // Flush any pending commits if the page is leaving (keepalive makes them land).
   useEffect(() => {
     const flush = () => pending.current.forEach((p) => { clearTimeout(p.timer); p.commit(); });
@@ -230,14 +203,13 @@ export function ReviewQueue({ initial }: { initial: CockpitData }) {
       if (e.key.toLowerCase() === "u" && toast?.undo) { e.preventDefault(); toast.undo(); return; }
       // While a card is being edited: the focus guard above already blocks keys
       // typed into fields, so out-of-field shortcuts stay live. A commits the
-      // pending edits + publishes in one press (mockup), H toggles hero, ←/→
-      // cycle the photo, E/Esc leave edit mode (keeping the draft). R is withheld
+      // pending edits + publishes in one press (mockup), H toggles hero,
+      // E/Esc leave edit mode (keeping the draft). R is withheld
       // so a mis-key can't reject a card you're actively editing.
       if (editingId) {
         const ed = queue.find((c) => c.id === editingId);
         const k = e.key.toLowerCase();
-        if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); cycle(editingId, e.key === "ArrowRight" ? "next" : "prev"); }
-        else if (e.key === "Escape" || k === "e") { e.preventDefault(); exitEdit(); }
+        if (e.key === "Escape" || k === "e") { e.preventDefault(); exitEdit(); }
         else if (k === "a" && ed) { e.preventDefault(); approve(ed); }
         else if (k === "h" && ed) { e.preventDefault(); toggleHero(ed); }
         return;
@@ -254,7 +226,7 @@ export function ReviewQueue({ initial }: { initial: CockpitData }) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [visible, activeIdx, editingId, queue, approve, reject, bulkGreen, cycle, startEdit, exitEdit, toggleHero, toast]);
+  }, [visible, activeIdx, editingId, queue, approve, reject, bulkGreen, startEdit, exitEdit, toggleHero, toast]);
 
   const dropBreakdown = useMemo(() => {
     const by: Record<string, number> = {};
@@ -308,8 +280,6 @@ export function ReviewQueue({ initial }: { initial: CockpitData }) {
                 active={i === activeIdx}
                 editing={editingId === item.id}
                 hero={isHero(item)}
-                pickIndex={picks[item.id] ?? 0}
-                fetching={fetchingId === item.id}
                 leaving={leavingId === item.id}
                 draft={edits[item.id] ?? null}
                 onAct={(kind) => {
@@ -319,8 +289,6 @@ export function ReviewQueue({ initial }: { initial: CockpitData }) {
                   else if (editingId === item.id) exitEdit();
                   else startEdit(item);
                 }}
-                onCycle={(dir) => cycle(item.id, dir)}
-                onTryFetch={() => tryFetch(item.id)}
                 onDraftChange={(patch) => updateDraft(item.id, patch)}
                 onToggleTag={(t) => toggleTag(item.id, t)}
                 onToast={showToast}
@@ -340,7 +308,7 @@ export function ReviewQueue({ initial }: { initial: CockpitData }) {
             <h3>Shortcuts</h3>
             <div className="keys">
               <div className="kr"><span className="kk">A</span> Approve, commits edits + publishes</div>
-              <div className="kr"><span className="kk">E</span> Edit in place (title · blurb · tags · photo)</div>
+              <div className="kr"><span className="kk">E</span> Edit in place (title · blurb · tags)</div>
               <div className="kr"><span className="kk">H</span> Toggle ★ Hero flag</div>
               <div className="kr"><span className="kk">R</span> Reject, restorable for 14 days</div>
               <div className="kr"><span className="kk">↑↓</span> Move between cards</div>

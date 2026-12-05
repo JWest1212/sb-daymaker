@@ -1,6 +1,5 @@
 "use client";
 
-import { sizedPhoto, type PhotoSlot } from "@/lib/photoSize";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -10,7 +9,7 @@ import { Pill, DateEyebrow, PlacePill } from "./Pill";
 import { CardActions } from "./CardActions";
 import { SBIcon } from "./SBIcon";
 import { MOTIFS, BigTypeArt, BIGTYPE_TINT_CLASS } from "@/components/visuals";
-import type { MotifKey } from "@/lib/visualAssignment";
+import type { MotifKey } from "@/components/visuals/motifs";
 
 /** Card Imagery Build Spec Phase 3 §6.2, the motif tier's render-order input.
  *  `undefined`/no match means "no motif assigned", the card falls through to the
@@ -27,38 +26,14 @@ export interface CardVisual {
 }
 
 /**
- * Performance pass (2026-09-22). The photo to show, at the size the slot needs.
- * Tries the resized copy first (lib/photoSize.ts); if that fails to load, the
- * original; only if both fail does the card fall back to its colour art. So
- * asking for a smaller photo can never cost a card its picture.
+ * Rebuild Wave 4 (section 6.4). The picture is always S06 art from public/art
+ * (lib/home/picture.ts artUrlFor), already the right size. If the file ever
+ * fails to load, the card falls back to its colour art.
  */
-export function usePhoto(
-  original: string | null | undefined,
-  slot: PhotoSlot,
-): { src: string | null; onError: () => void; broken: boolean } {
-  const sized = sizedPhoto(original, slot);
-  // The stage is remembered together with the URL it belongs to, so a new photo
-  // starts fresh at the resized copy without an effect to reset it.
-  const [fail, setFail] = useState<{ url: string | null | undefined; stage: number }>({ url: original, stage: 0 });
-  const stage = fail.url === original ? fail.stage : 0; // 0 sized, 1 original, 2 broken
-  const src = !original ? null : stage === 0 ? sized : stage === 1 ? original : null;
-  const onError = () =>
-    setFail({ url: original, stage: stage === 0 && sized !== original ? 1 : 2 });
-  return { src, onError, broken: !original || stage === 2 };
-}
-
-/** Card Imagery Build Spec Phase 2 §5.5, "fallback resilience": a Google
- *  `serving_url` can 403/404 between nightly refreshes (no cheap server-side way to
- *  detect that ahead of render), so the client falls back to the gradient itself.
- *  Resets whenever the photo URL changes so a fresh pick gets its own chance to
- *  load rather than inheriting a prior URL's failure. */
-
-export function usePhotoFallback(photo: string | undefined): [boolean, () => void] {
-  // The failure is remembered with the URL it belongs to (same shape as usePhoto
-  // above), so a new photo starts unbroken without an effect to reset it.
-  const [failed, setFailed] = useState<{ url: string | undefined } | null>(null);
-  const broken = failed !== null && failed.url === photo;
-  return [broken, () => setFailed({ url: photo })];
+export function usePhoto(src: string | null | undefined): { src: string | null; onError: () => void; broken: boolean } {
+  const [failed, setFailed] = useState<string | null | undefined>(undefined);
+  const broken = !src || failed === src;
+  return { src: broken ? null : src, onError: () => setFailed(src), broken };
 }
 
 type MediaTone = "gold" | "sage" | "pacific";
@@ -134,7 +109,7 @@ export function PickCard({
    *  the thing being recommended and is therefore not decorative. */
   photoAlt?: string;
 }) {
-  const pic = usePhoto(photo, "card");
+  const pic = usePhoto(photo);
   return (
     <article className="sbd-card sbd-card--interactive sbd-pick">
       {ribbonLabel ? (
@@ -231,7 +206,7 @@ export function ListCard({
   visual?: CardVisual | null;
 }) {
   const occ = occasionKey ? OCCASION_BY_KEY[occasionKey] : null;
-  const pic = usePhoto(photo, "rail");
+  const pic = usePhoto(photo);
   const nophoto = pic.broken;
 
   const motif = nophoto && visual?.kind === "motif" && visual.key ? MOTIFS[visual.key as MotifKey] : undefined;

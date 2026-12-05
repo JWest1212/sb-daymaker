@@ -14,7 +14,7 @@ const FULL: TierInput = {
   nearby_zone: "downtown",
   local_note: "Go just before closing to catch the light without the crowd.",
   photo_url: "https://example.com/tower.jpg",
-  photo_source: "wikimedia",
+  photo_source: "motif",
   price_band: null,
   free: true,
 };
@@ -28,14 +28,9 @@ describe("tierScore", () => {
     expect(tierScore({ ...FULL, local_note: null, practical_note: null })).toBe(2);
   });
 
-  it("demotes to Tier 2 when the image is a bare placeholder", () => {
-    expect(tierScore({ ...FULL, photo_url: null, photo_source: "placeholder", visual_kind: null })).toBe(2);
-  });
-
-  it("keeps Tier 1 when the image is an intentional motif", () => {
-    expect(
-      tierScore({ ...FULL, photo_url: null, photo_source: "motif", visual_kind: "motif" }),
-    ).toBe(1);
+  it("keeps Tier 1 with no stored photo: every thing has its S06 art", () => {
+    expect(tierScore({ ...FULL, photo_url: null, photo_source: "placeholder", visual_kind: null })).toBe(1);
+    expect(tierScore({ ...FULL, photo_url: null, photo_source: "motif", visual_kind: "motif" })).toBe(1);
   });
 
   it("demotes to Tier 2 when the price is unresolved", () => {

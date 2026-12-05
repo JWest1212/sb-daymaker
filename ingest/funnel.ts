@@ -146,6 +146,9 @@ export async function loadD8Week(sb: SupabaseClient, now: Date = new Date()): Pr
     .from('things')
     .select('id, starts_at, ends_at, happening_tier, neighborhood, nearby_zone, source')
     .eq('status', 'published')
+    // Rebuild Wave 4 (R2): civic meetings and notices never reach the public
+    // pool (D3, D14), so they are not part of the week a visitor sees.
+    .not('is_civic', 'is', true)
     .gte('starts_at', from)
     .lt('starts_at', to)
     .limit(5000);

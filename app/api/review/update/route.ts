@@ -20,7 +20,6 @@ export async function POST(req: Request) {
     blurb_long?: string;
     neighborhood?: string | null;
     tags?: string[];
-    photo?: { url: string; source: string } | null;
   };
   if (!body.id) return NextResponse.json({ error: "no id" }, { status: 400 });
 
@@ -45,11 +44,6 @@ export async function POST(req: Request) {
     blurb_long: body.blurb_long?.trim() || null,
     neighborhood,
   };
-  // Persist the chosen image when the founder picked an alternate in the editor.
-  if (body.photo?.url) {
-    patch.photo_url = body.photo.url;
-    patch.photo_source = body.photo.source;
-  }
   const { error: upErr } = await sb.from("things").update(patch).eq("id", body.id);
   if (upErr) return NextResponse.json({ error: upErr.message }, { status: 500 });
 

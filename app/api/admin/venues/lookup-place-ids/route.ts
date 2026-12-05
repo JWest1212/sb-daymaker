@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { getAdminUser } from "@/lib/reviewServer";
 import { getAdminSupabase } from "@/lib/supabaseAdmin";
-import { searchPlaceByText, searchNearbyNamedPlaces } from "@/ingest/images";
-import { isWeakPlaceMatch } from "@/lib/venuePool";
+import { searchPlaceByText, searchNearbyNamedPlaces } from "@/ingest/googlePlacesText";
+import { isWeakPlaceMatch } from "@/lib/venueMatch";
 
 export const dynamic = "force-dynamic";
 

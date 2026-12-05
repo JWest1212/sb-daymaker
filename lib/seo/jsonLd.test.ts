@@ -19,8 +19,6 @@ const EVENT: JsonLdThing = {
   buy_url: "https://www.axs.com/events/123",
   starts_at: "2026-08-01T03:00:00.000Z",
   ends_at: "2026-08-01T06:00:00.000Z",
-  photo_url: "https://cdn.example.com/bowl.jpg",
-  photo_source: "wikimedia",
   hours: null,
 };
 
@@ -42,8 +40,6 @@ const PLACE: JsonLdThing = {
   buy_url: null,
   starts_at: null,
   ends_at: null,
-  photo_url: "https://cdn.example.com/lark.jpg",
-  photo_source: "owned",
   hours: [
     { dow: 3, open: "17:00", close: "22:00" },
     { dow: 4, open: "17:00", close: "22:00" },
@@ -146,10 +142,10 @@ describe("eventJsonLd, Wave 2 (R06)", () => {
     const unknown = eventJsonLd({ ...EVENT, buy_url: null, price_note: null }, canonical);
     expect(unknown.offers).toBeUndefined();
   });
-  it("never offers a Google, Wikimedia or venue photo as the event image", () => {
-    for (const photo_source of ["wikimedia", "google", "owned", "motif"]) {
-      expect(eventJsonLd({ ...EVENT, photo_source }, canonical).image).toBeUndefined();
-    }
+  it("offers only the S06 painting as the image, never a stored photo (Wave 4)", () => {
+    expect(eventJsonLd({ ...EVENT, art: null }, canonical).image).toBeUndefined();
+    const art = "https://www.sbdaymaker.com/art/1024/band-3-night.webp";
+    expect(eventJsonLd({ ...EVENT, art }, canonical).image).toEqual([art]);
   });
   it("an all-day event has date-only start and end", () => {
     const j = eventJsonLd(

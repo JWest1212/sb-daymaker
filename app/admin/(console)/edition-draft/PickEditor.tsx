@@ -3,11 +3,9 @@
 import { forwardRef, useImperativeHandle, useState } from "react";
 import type { CockpitPick } from "@/lib/edition/cockpitTypes";
 import type { EditionSlot } from "@/lib/edition/types";
-import { EditionImageEditor } from "./EditionImageEditor";
 
 const SHOWS_WHEN_LOCATOR: Record<EditionSlot, boolean> = { hero: true, secondary: true, nonevent: false, anchor: false };
 const SHOWS_LOCAL_SECRET: Record<EditionSlot, boolean> = { hero: true, secondary: false, nonevent: false, anchor: false };
-const SHOWS_IMAGE: Record<EditionSlot, boolean> = { hero: true, secondary: true, nonevent: false, anchor: false };
 
 interface Fields {
   title: string; blurb: string; when: string; neighborhood: string; localNote: string;
@@ -50,8 +48,6 @@ interface PickEditorProps {
   pick: CockpitPick;
   onSave: (pickId: string, fields: Fields, opts?: { silent?: boolean }) => Promise<boolean>;
   onSwap: () => void;
-  onImageSaved: (pickId: string, url: string) => void;
-  onMoreImagesFound: () => void;
   onDirtyChange: (pickId: string, dirty: boolean) => void;
   editionId: string;
   saving: boolean;
@@ -59,7 +55,7 @@ interface PickEditorProps {
 }
 
 export const PickEditor = forwardRef<PickEditorHandle, PickEditorProps>(function PickEditor({
-  pick, onSave, onSwap, onImageSaved, onMoreImagesFound, onDirtyChange, editionId, saving, reorder,
+  pick, onSave, onSwap, onDirtyChange, editionId, saving, reorder,
 }, ref) {
   const [fields, setFields] = useState<Fields>(() => fieldsFrom(pick));
   const [dirty, setDirty] = useState(false);
@@ -121,17 +117,6 @@ export const PickEditor = forwardRef<PickEditorHandle, PickEditorProps>(function
         <span className="spacer" />
         <button className="btn btn-quiet btn-sm" onClick={onSwap} type="button">Swap</button>
       </div>
-
-      {SHOWS_IMAGE[pick.slot] ? (
-        <EditionImageEditor
-          editionId={editionId}
-          pickId={pick.id}
-          currentUrl={pick.override_image_url ?? pick.cached_image_url}
-          photoOptions={pick.thing.photo_options}
-          onSaved={(url) => onImageSaved(pick.id, url)}
-          onMoreFound={onMoreImagesFound}
-        />
-      ) : null}
 
       <label className="ed-field">
         <span>Title</span>

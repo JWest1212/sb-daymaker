@@ -134,7 +134,7 @@ export interface Thing {
   visual_key: string | null;
   visual_seed: number | null;
   /** Card Imagery Build Spec Phase 2 §5.1, the venue this thing is attached to (if
-   *  any), the join key for the venue photo pool + per-feed dedupe (lib/venuePool.ts). */
+   *  any), the venue match join key (lib/venueMatch.ts). */
   venue_id: string | null;
   tags: OccasionKey[];
   /** Home Rework spec §6, the Activity taxonomy (supabase/migrations/

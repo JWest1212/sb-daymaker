@@ -1,6 +1,9 @@
 import { ImageResponse } from "next/og";
 import { OG } from "@/lib/seo/ogCard";
 import { getGuideBySlugOrId, shortGuideTitle } from "@/lib/guides";
+import { areaForThing } from "@/lib/areas";
+import { artFor } from "@/lib/art/pick";
+import { ogArtDataUri } from "@/lib/seo/ogArt";
 
 // Gate 2 · G2.4, per-guide OG card. Same branded treatment as the per-thing card
 // so a shared guide previews as a designed artifact. Brand hexes come from OG
@@ -30,13 +33,18 @@ export default async function Image({ params }: { params: Promise<{ id: string }
   const g = result.guide;
   const eyebrow = `${g.kind === "theme" ? "Theme guide" : "Neighborhood guide"}   ·   Discover SB`;
   const title = shortGuideTitle(g.title);
+  // Rebuild Wave 4 (task 10): the guide's area painting (a theme guide gets the
+  // painting its title names), never a cover photograph.
+  const art = await ogArtDataUri(
+    artFor({ id: g.id, title: g.title, area: areaForThing({ neighborhood: null, nearby_zone: g.zone as never }) }),
+  );
 
   return new ImageResponse(
     (
       <div style={{ height: "100%", width: "100%", display: "flex", flexDirection: "column", position: "relative", background: OG.ground }}>
-        {g.cover_url ? (
+        {art ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={g.cover_url} alt="" style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0, width: "100%", height: "100%", objectFit: "cover" }} />
+          <img src={art} alt="" style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0, width: "100%", height: "100%", objectFit: "cover" }} />
         ) : (
           <div style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0, background: `linear-gradient(135deg, ${OG.roof}, ${OG.accent})` }} />
         )}

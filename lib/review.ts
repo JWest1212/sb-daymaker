@@ -33,21 +33,15 @@ export function filterTags(
 
 export interface PhotoOption {
   url: string;
-  source: string; // pexels | wikimedia | google | owned | placeholder
+  source: string; // a retired photo source; unused since Wave 4 (section 6.4)
   attribution?: string;
-  /** Card Imagery Build Spec Phase 2 §5, Live-catalog follow-up (2026-07-10), set
-   *  ONLY for an option sourced from a venue's photo pool (google/wikimedia fetched
-   *  via the venue system). Lets the apply route also approve the underlying
-   *  venue_photos row (compliant refresh/fallback) instead of just writing a raw
-   *  URL onto the thing. Undefined for every other source (pexels, a plain
-   *  find-more-images result, owned, placeholder). */
+  /** Retired with the venue photo pools (Wave 4, section 6.4). */
   venuePhotoId?: string;
 }
 
-/** Jim (2026-07-11): retired sources must never appear as pickable candidates, *  Wikimedia / Google / owned only. Historical 'pexels' entries still survive in
- *  older rows' stored photo_options; strip them wherever options are served to a
- *  picker (ingest's rankOptions also scrubs them on every merge-and-persist, so
- *  touched rows clean themselves over time). */
+/** Strips retired 'pexels' entries from stored photo_options. Rebuild Wave 4
+ *  (section 6.4) empties photo_options on every row, so this only guards rows
+ *  read before that delete runs. */
 export function dropRetiredPhotoOptions<T extends { source: string }>(options: T[]): T[] {
   return options.filter((o) => o.source !== "pexels");
 }

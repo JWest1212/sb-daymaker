@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { artUrlFor, artUrlsFor } from "@/lib/home/picture";
 import { thingPath } from "@/lib/seo/site";
 import { ListCard, Button } from "@/components/ui";
 import { PublicFrame } from "@/components/public/PublicFrame";
@@ -22,6 +23,7 @@ export function SharedListView({ items, nowMs }: { items: Thing[]; nowMs: number
 
   // R1 W7.3 (SHR-002). The frame carries the wordmark, the explainer and the
   // persistent way in; hearts start empty because nothing here is saved yet.
+  const art = artUrlsFor(items);
   return (
     <PublicFrame>
         <p className="sbd-public__eyebrow">Shared with you</p>
@@ -44,7 +46,7 @@ export function SharedListView({ items, nowMs }: { items: Thing[]; nowMs: number
                 blurb={cardBlurb(t)}
                 when={[alreadyHappenedLine(t, nowMs), cardFacts(t).join(" · ")].filter(Boolean).join(" · ")}
                 href={thingPath(t)}
-                photo={t.photo_url ?? undefined}
+                photo={art.get(t.id) ?? artUrlFor(t)}
                 photoAlt={imageAlt(t)}
                 visual={cardVisual(t)}
               />

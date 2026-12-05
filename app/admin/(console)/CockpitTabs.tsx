@@ -14,7 +14,6 @@ const TABS = [
   { href: "/admin/heroes", label: "Hero plan" },
   { href: "/admin/edition-draft", label: "Edition draft" },
   { href: "/admin/venues", label: "Venues" },
-  { href: "/admin/images", label: "Images" },
   { href: "/admin/flags", label: "Flags" },
 ] as const;
 
@@ -29,7 +28,6 @@ function badgeFor(href: string, c: ShellCounts): { count: number; hot: boolean }
     case "/admin/heroes": return c.heroGaps > 0 ? { count: c.heroGaps, hot: false } : null;
     case "/admin/edition-draft": return c.editionPending ? { count: 1, hot: true } : null;
     case "/admin/venues": return c.venueMatches > 0 ? { count: c.venueMatches, hot: false } : null;
-    case "/admin/images": return c.imagesBacklog > 0 ? { count: c.imagesBacklog, hot: false } : null;
     case "/admin/flags": return c.openFlags > 0 ? { count: c.openFlags, hot: false } : null;
     default: return null;
   }

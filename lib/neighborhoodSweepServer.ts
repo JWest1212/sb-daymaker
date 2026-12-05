@@ -17,7 +17,7 @@ import {
 } from "../ingest/adapters/_shared/resolveNeighborhood";
 import { DOOR_ZONES, DOOR_ZONE_BY_KEY, doorZoneForNeighborhood, canonicalNeighborhoodForZone, type DoorZoneKey } from "./doorZones";
 import { deriveNearbyZone } from "./geo";
-import { extractVenueNameFromAddress } from "./venuePool";
+import { extractVenueNameFromAddress } from "./venueMatch";
 import type { SweepSummary, SweepMethodCount, SweepZoneCount, SweepTriageItem, DictionaryEntry } from "./neighborhoodSweep";
 
 // extractVenueNameFromAddress's "first comma segment that isn't digit-led" rule

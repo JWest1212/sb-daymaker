@@ -1,6 +1,6 @@
 "use client";
 
-import { sizedPhoto } from "@/lib/photoSize";
+import { pictureSrc } from "@/lib/home/picture";
 
 import { Fragment, useEffect } from "react";
 import Link from "next/link";
@@ -112,10 +112,10 @@ export function SharedPlanView({ payload }: { payload: SharedPlanPayload }) {
                   {node.glyph}
                 </div>
                 <div className="sbd-rcard">
-                  {s.photo_url ? (
+                  {s.pic ? (
                     <img
                       className="sbd-rcard__thumb"
-                      src={sizedPhoto(s.photo_url, "rail") ?? s.photo_url}
+                      src={pictureSrc(s.pic)}
                       alt=""
                       loading="lazy"
                     />
