@@ -4,6 +4,7 @@ import { sendEmail } from "@/lib/email";
 import { renderTransactionalEmail } from "@/lib/email/transactional";
 import { pacificDate } from "@/lib/alerts";
 import { SITE_URL } from "@/lib/seo/site";
+import { alertSubscriberRollup } from "@/lib/desk/subscriberAlert";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +14,8 @@ export const dynamic = "force-dynamic";
 //   · A subscriber pending more than 7 days gets ONE reminder (reminded_at).
 //   · A subscriber still pending at 14 days is marked expired; the confirm
 //     link stops working, and signing up again starts fresh.
+//   · Rebuild Wave 7 (C2): a day with five or more new subscribers arrives as
+//     one alert line the next morning (the first four were sent one by one).
 // Vercel Cron sends `Authorization: Bearer ${CRON_SECRET}` automatically.
 
 const DAY_MS = 86_400_000;
@@ -91,6 +94,13 @@ export async function GET(req: NextRequest) {
     else reminded++;
   }
   report.remindersSent = reminded;
+
+  // 4. Yesterday's new subscribers in one line, when there were five or more.
+  try {
+    report.subscriberRollup = await alertSubscriberRollup(sb, now);
+  } catch (e) {
+    problems.push(`subscriber rollup: ${(e as Error).message}`);
+  }
 
   return NextResponse.json({ ok: problems.length === 0, ...report, problems }, { status: problems.length ? 500 : 200 });
 }

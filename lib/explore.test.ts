@@ -530,3 +530,14 @@ describe("pickAutoHero eligibility (R1 W2.4)", () => {
     expect(pickAutoHero([good({ id: "tmrw", starts_at: at(30) })], TODAY_KEY, NOW)).toBeNull();
   });
 });
+
+describe("Rebuild Wave 7 pin: the pinned lead sits first in its day", () => {
+  const day = (h: number) => new Date(Date.UTC(2026, 11, 5, h)).toISOString(); // Sat Dec 5
+  it("in cascade and byDayThenScore, without moving other days", () => {
+    const big = thing({ id: "big", happening_tier: 1, starts_at: day(20), editorial_weight: 5 });
+    const pinned = thing({ id: "pinned", happening_tier: 1, starts_at: day(22), editorial_weight: 0, pinned_lead: true });
+    const fri = thing({ id: "fri", happening_tier: 1, starts_at: new Date(Date.UTC(2026, 11, 5, 3)).toISOString() });
+    expect(cascade([big, pinned, fri]).map((t) => t.id)).toEqual(["fri", "pinned", "big"]);
+    expect(byDayThenScore([big, pinned, fri]).map((t) => t.id)).toEqual(["fri", "pinned", "big"]);
+  });
+});

@@ -234,3 +234,33 @@ One short entry per wave (spec section 1, rule 9).
 - The Home Screen icon is now Jim's painted icon: the roof red map pin with the "D" over the Santa Barbara coast. iPhones and iPads get the picture at its own 180 px; Android gets 192 and 512 px sizes and a shaped (maskable) version, where the picture sits at 82% with its sky and sea carried out to the corners so a circle crop never clips the pin. The browser tab icon (`favicon.ico`, 16, 32 and 48 px) is the same picture.
 - `scripts/gen-icons.mjs` makes every size from `scripts/assets/app-icon-source.png`. The SVG arch icon is gone from the manifest (Android would have picked it over the PNGs), and the service worker's cache is bumped to `sbd-v6` because it keeps a copy of `icon-192.png`.
 - A phone that already has the app on its Home Screen keeps the old icon until it is removed and added again.
+
+## Wave 7 · Cockpit, beside the old tabs to Gate E (December 2026)
+
+Built on December 4 on its own branch, before Wave 4 merged; brought onto current `main` and finished on December 5.
+
+**One screen (C1, C4, task 1)**
+- `/admin` is the cockpit: one status, the Needs you items, a search box and six health lines (nightly intake, live in the next 7 days against 150 to 250, sources, Thursday email, site, guides), each a dot, a number and one sentence. Phone first: one column, every control at least 44px on the control itself, tokens only. It reads again every minute while open. The bar shows the painted pin (the arch mark went in Wave 4).
+- Green "All clear" uses the accent color with a check mark (the tokens have no green). The status is red whenever the last good intake run is more than 36 hours old or the run log cannot be read, and that item cannot be dismissed.
+- The site line counts errors from the error log. Uptime cannot be measured from inside the app, so it says the site is up when the page rendered.
+
+**Needs you and alerts (C2, task 2)**
+- Items come only from the C2 conditions: intake missed a night or its volume collapsed, the site erroring, an edition held or sent short, a visitor flag ("Fix the time" or "Open the event", and Done), a guide stop whose listing is no longer live. Other items can be dismissed.
+- A new subscriber is an alert only: the first four of a day one by one, from the fifth on one line the next morning, never an address. The first visitor flag of a day is also an alert.
+
+**Search and edit (C6, task 3)**
+- Search finds any event, place or venue; a venue opens its events. The editor hides or shows, changes the title, time or venue, chooses the picture's subject and variant from the S06 set (or goes back to automatic), and pins the event as its day's lead. No photo upload.
+- Every change writes `audit_log` with the steps to restore it, and answers with a 10-second Undo.
+- Hide sets the row to draft with `hidden_at`; the nightly rescue step skips hidden rows, so it stays hidden until shown.
+- A pin now puts the event first in its day's list on the site (home, list pages, `/weekend`) and stays the email lead in the edition window. A chosen picture is never swapped by the no-repeat rule.
+
+**Sources and edition (C5, C7, tasks 4 and 5)**
+- `/admin/sources`: each source's name, last result, and Pause or Resume.
+- `/admin/edition`: "Sending is on" or "Sending is off until you approve" with one button. Turning it on asks once (it is Gate D) and sends nothing itself; the next Thursday goes at its normal time. Then the preview, when it sends, which checks passed, and one Hold button. Holding raises nothing. Releasing after the send time re-runs the checks and sends at once.
+
+**Beside the old tabs (task 7)**
+- Login, two-step and `/cockpit` land on `/admin`; the old tabs gain "New cockpit" first and stay reachable by address for seven days, until Gate E. Nothing was deleted.
+
+**Acceptance (December 5):** 375px and 320px with no sideways scroll and every control at least 44px on all screens (home all clear, home red, sources, edition with sending off, on and the confirm open, the editor), pass after two fixes (the two-step banner link and the All day checkbox were under 44px). Intake stopped 36 hours reads red, pass (tests, and the live reading at 39 hours on December 4). Hide leaves the public catalog and Undo restores it, pass (tests; live on December 4, 241 to 240 to 241). A visitor flag appears as an item and closes in one tap, pass (tests; live test row on December 4, then deleted). 1,360 tests, type check, lint and the production build pass.
+
+**Database (wave-7.sql):** `things.hidden_at` and `things.art_variant`; new table `cockpit_dismissals` (RLS on, service role only); a read policy on `hero_pins` so the site can see pins. Nothing dropped or changed. Applied by Claude on December 4; checked again December 5, nothing new to run.

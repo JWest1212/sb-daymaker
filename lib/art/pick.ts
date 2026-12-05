@@ -132,6 +132,25 @@ export interface ArtInput {
   /** The short description. Only its first sentence is read, and only for
    *  the performance subjects a bare name cannot show ("Hilary Hahn"). */
   blurb?: string | null;
+  /** Rebuild Wave 7 (C6). A variant Jim chose by hand in the cockpit
+   *  ("band-3"). Wins over every rule; lighting still follows the start. */
+  art_variant?: string | null;
+}
+
+/** The subject a variant key belongs to ("band-3" is "band"), or null when
+ *  the key is not a picture in the set. */
+export function subjectOfVariant(variant: string | null | undefined): string | null {
+  if (!variant) return null;
+  for (const [key, s] of Object.entries(SUBJECTS)) if (s.variants.includes(variant)) return key;
+  return null;
+}
+
+/** Every subject in the set with its plain name and variants, for the
+ *  cockpit's picture chooser. Areas come last. */
+export function artSubjects(): { key: string; name: string; variants: string[] }[] {
+  return Object.entries(SUBJECTS)
+    .map(([key, s]) => ({ key, name: s.name, variants: s.variants }))
+    .sort((a, b) => Number(a.key.startsWith("area-")) - Number(b.key.startsWith("area-")) || a.name.localeCompare(b.name));
 }
 
 /** Subjects the description's first sentence may decide, when the title does not. */
@@ -154,10 +173,12 @@ function plain(s: string): string {
 
 /** How a row's subject was found: from its own words, its category or
  *  activity, its area, or the last resort when nothing names one. */
-export type SubjectBasis = "title" | "lead" | "category" | "place" | "activity" | "area" | "default";
+export type SubjectBasis = "chosen" | "title" | "lead" | "category" | "place" | "activity" | "area" | "default";
 
 /** The subject for a row and how it was found, by the rules above. */
 export function subjectMatch(t: ArtInput): { subject: string; basis: SubjectBasis } {
+  const chosen = subjectOfVariant(t.art_variant);
+  if (chosen) return { subject: chosen, basis: "chosen" };
   const title = plain(t.title ?? "");
   for (const [subject, re] of RULES) if (re.test(title) && SUBJECTS[subject]) return { subject, basis: "title" };
   const lead = plain(t.blurb ?? "").split(/[.!?](?:\s|$)/)[0] ?? "";
@@ -254,6 +275,7 @@ export function lightingFor(startsAt: string | null | undefined, allDay?: boolea
 
 /** The picture for a row: subject, variant by id, lighting by start. */
 export function artFor(t: ArtInput, bump = 0): ArtPic {
+  if (subjectOfVariant(t.art_variant)) return `${t.art_variant}-${lightingFor(t.starts_at, t.all_day)}`;
   const subject = subjectFor(t);
   const variants = SUBJECTS[subject].variants;
   const v = variants[(stableHash(t.id) + bump) % variants.length];
@@ -262,6 +284,8 @@ export function artFor(t: ArtInput, bump = 0): ArtPic {
 
 /** How many variants a row's subject has (1 means a neighbour can't differ). */
 export function variantCount(t: ArtInput): number {
+  // A picture Jim chose is never swapped for a neighbour's sake.
+  if (subjectOfVariant(t.art_variant)) return 1;
   return SUBJECTS[subjectFor(t)].variants.length;
 }
 

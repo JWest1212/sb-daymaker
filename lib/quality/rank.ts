@@ -11,7 +11,7 @@
 // next night, and the column stays what the spec calls it: an optional
 // override, not the main signal.
 //
-// TRUST RULE: this reads quality_score and editorial_weight only. It never
+// TRUST RULE: this reads quality_score, editorial_weight and Jim's pin only. It never
 // reads is_featured, sponsor_id or hero_eligible, so paid placement can never
 // buy rank.
 
@@ -25,14 +25,20 @@ export const EDITORIAL_NUDGE_PER_POINT = 0.04;
  *  pool with no scores at all orders exactly as it did before Wave 2. */
 export const UNSCORED = 0.5;
 
+/** Rebuild Wave 7 (C6). A pinned lead sits first in its day: far above any
+ *  score, so no nudge or score can pass it. */
+export const PIN_BOOST = 100;
+
 export interface Rankable {
   quality_score?: number | null;
   editorial_weight?: number | null;
+  /** Jim pinned it as the lead of its own day (lib/things.ts). */
+  pinned_lead?: boolean;
 }
 
 /** The score a list sorts by, higher first. Not clamped: an override past the
  *  ends of the scale is still an override. */
 export function rankScore(t: Rankable): number {
   const base = typeof t.quality_score === "number" && Number.isFinite(t.quality_score) ? t.quality_score : UNSCORED;
-  return base + (t.editorial_weight ?? 0) * EDITORIAL_NUDGE_PER_POINT;
+  return base + (t.editorial_weight ?? 0) * EDITORIAL_NUDGE_PER_POINT + (t.pinned_lead ? PIN_BOOST : 0);
 }

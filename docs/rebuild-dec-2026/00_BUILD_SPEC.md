@@ -26,7 +26,8 @@ Version 1.5 · December 4, 2026 (Jim's answers before Wave 4) · Owner: Jim · R
 | Wave 5 · Digest | #29 | Built and live to Gate D. Sending is off (`app_settings.edition_sending` is false), so nothing reaches subscribers yet |
 | Wave 6 · Search pages | #30 | Done, including Search Console (Jim, December 4) |
 | Brand: S06 art, Soft terracotta, painted banner, painted pin icon | #32 to #35 | Done December 4. Details in `docs/rebuild-dec-2026/CHANGELOG.md` and Jim's production log of December 4 |
-| Waves 7, 8, 9 | none | Not started |
+| Wave 7 · Cockpit | see the PR | Live beside the old tabs from December 5; Gate E after seven days |
+| Waves 8, 9 | none | Not started |
 
 **Live numbers (December 4)**
 - 168 events in the next 7 days. The coming week against D8: 175 events (target 150 to 250, met), library and city 12.6% (under 25%, met), outside Downtown 25.7% (target 30%, **missed**). 85 of the week's events have no area, which pulls the outside-Downtown share down.
@@ -224,7 +225,7 @@ Owner checks K1 to K5 were not answered. They are Owner actions in Wave 0.
 | 4 | Images, plus reliability fixes | Nightly job on time, photo machinery retired, no Google images | **Gate B** (passed) | Art done; next session |
 | 5 | Digest | Self-running Thursday email with checks, signup and growth hooks | **Gate D** | Built; waiting on Jim's approval |
 | 6 | Search pages | Full set of lasting pages and collections | none | Done |
-| 7 | Cockpit | One honest screen that fits a phone | **Gate E** | Not started |
+| 7 | Cockpit | One honest screen that fits a phone | **Gate E** | Beside the old tabs; Gate E about December 12 |
 | 8 | Guides | Guide platform changes, guide page restyle, then six guides | **Gate F**, once per guide | Not started |
 | 9 | Close out | Dead code gone, canon v12 | none | Not started |
 
@@ -558,7 +559,7 @@ Rules for guide writing: no em dashes; every factual claim (hours, prices, closu
 | Wave 4 | Read once and OK the statements that delete all stored Google and other outside photos (6.4, step 4) | Next session |
 | Any time | 4 unused email pictures, larger originals, logo | Answered December 4 (section 3, item 25) |
 | Optional | `CRON_SECRET` in GitHub (Wave 2, task B) | Open |
-| Gate E | Approve deleting the old cockpit screens | Wave 7 |
+| Gate E | Approve deleting the old cockpit screens | After seven days on the new screen (about December 12) |
 | Gate F, six times | Answer a ten-question brief and review one preview per guide | Wave 8 |
 
 ---|---|

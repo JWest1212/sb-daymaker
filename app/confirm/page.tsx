@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { after } from "next/server";
 import { getSupabase } from "@/lib/supabase";
 import { getAdminSupabase } from "@/lib/supabaseAdmin";
 import { PublicFrame } from "@/components/public/PublicFrame";
@@ -7,6 +8,7 @@ import { sendWelcomeEdition } from "@/lib/edition/deliver";
 import { siteUrlFromEnv } from "@/lib/edition/build";
 import { nextEditionDate } from "@/lib/edition/window";
 import { editionDateLabel } from "@/lib/edition/render";
+import { alertNewSubscriber } from "@/lib/desk/subscriberAlert";
 
 export const metadata: Metadata = {
   title: "Confirm subscription · SB Daymaker",
@@ -51,7 +53,19 @@ export default async function ConfirmPage({
       const { data } = await sb.rpc("confirm_subscription", { p_token: token });
       ok = Boolean(data);
     }
-    if (ok) sent = await welcome(token);
+    if (ok) {
+      sent = await welcome(token);
+      // Rebuild Wave 7 (C2): tell Jim, after the page has answered.
+      after(async () => {
+        const admin = getAdminSupabase();
+        if (!admin) return;
+        try {
+          await alertNewSubscriber(admin);
+        } catch (e) {
+          console.error("[confirm] subscriber alert failed", (e as Error).message);
+        }
+      });
+    }
   }
   // eslint-disable-next-line react-hooks/purity -- a dynamic server page; the clock says when the next edition is due
   const next = editionDateLabel(nextEditionDate(Date.now()));
