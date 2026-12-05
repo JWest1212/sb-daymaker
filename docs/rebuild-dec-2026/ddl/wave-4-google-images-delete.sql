@@ -17,7 +17,7 @@
 -- The files themselves are not in this file. Supabase refuses SQL deletes on
 -- storage.objects, so they go through the Storage API instead: GitHub, Actions,
 -- nightly-ingest, Run workflow, "stored photos" = dry-run, then delete
--- (ingest/storedPhotos.ts). That removes:
+-- (ingest/storedPhotos.ts). That removes (section 5 below adds two folders):
 --   126 files under edition-media/things-1200 (copied Google photos)
 --   4 unused email JPEGs in edition-media/art/: acoustic-1-night-wide.jpg,
 --     dance-1-night-square.jpg, festival-parade-1-day-square.jpg,
@@ -81,3 +81,32 @@ select
        or photo_options <> '[]'::jsonb or photo_source <> 'motif'
        or visual_kind is distinct from 'motif') as things_still_with_photo_fields,
   (select count(*) from public.things where place_id is not null) as things_keeping_place_id;
+
+-- 5. Added December 5, Jim's yes: the old email photo links ------------------
+-- The workflow's "stored photos" delete now also empties edition-media/things
+-- (135 Google photos a July script copied) and edition-media/sources (79
+-- photos the old email pipeline copied from Google, Pexels and Wikimedia).
+-- Pictures in emails sent before Wave 5 go blank; nothing on the site reads
+-- them. This clears the pick records that still point at those files or at
+-- outside photo links. Links to the S06 email art (edition-media/art/s06/)
+-- stay.
+select count(*) as pick_photo_links_before
+from public.edition_picks
+where (cached_image_url is not null and cached_image_url not like '%/edition-media/art/s06/%')
+   or override_image_url is not null;
+
+update public.edition_picks
+set cached_image_url = null
+where cached_image_url is not null and cached_image_url not like '%/edition-media/art/s06/%';
+
+update public.edition_picks
+set override_image_url = null
+where override_image_url is not null;
+
+select
+  (select count(*) from public.edition_picks
+    where (cached_image_url is not null and cached_image_url not like '%/edition-media/art/s06/%')
+       or override_image_url is not null) as pick_photo_links_after,
+  (select count(*) from storage.objects
+    where bucket_id = 'edition-media'
+      and split_part(name, '/', 1) in ('things-1200', 'things', 'sources')) as copied_photo_files_left;

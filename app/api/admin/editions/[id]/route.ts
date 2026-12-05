@@ -22,14 +22,13 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
 }
 
 interface PatchBody {
-  subject?: string;
-  preheader?: string;
-  greeting?: string;
   status?: "approved" | "skipped" | "draft";
   skip_reason?: string;
 }
 
-// PATCH, edit chrome fields and/or move status (approve / hold / back to draft).
+// PATCH, move status (approve / hold / back to draft). Rebuild Wave 4: the
+// subject, preheader and greeting are no longer edited here; the send writes
+// its own from the data.
 // Never touches a 'sent' or 'failed' edition (those are the send path's + drafter's
 // own territory), draft/approved/skipped (on hold) are all mutable here, including
 // moving OUT of 'skipped' again, a hold is an editorial note, not a lock.
@@ -52,9 +51,6 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 
   const body = (await req.json()) as PatchBody;
   const update: Record<string, unknown> = {};
-  if (body.subject !== undefined) update.subject = body.subject;
-  if (body.preheader !== undefined) update.preheader = body.preheader;
-  if (body.greeting !== undefined) update.greeting = body.greeting;
   if (body.skip_reason !== undefined) update.skip_reason = body.skip_reason;
   if (body.status !== undefined) {
     if (!["draft", "approved", "skipped"].includes(body.status)) {

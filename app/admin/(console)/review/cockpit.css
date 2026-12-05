@@ -360,7 +360,6 @@
 .sbd-cockpit .lacts { display: flex; gap: 8px; align-items: center; }
 .sbd-cockpit .pendpill { font-family: var(--font-mono); font-size: var(--text-dense-2); letter-spacing: .06em; background: var(--tint-gold-18); color: var(--gold-text); border-radius: var(--radius-pill); padding: 3px 8px; }
 
-
 /* R1 W2.7: what the R1 pipeline did, visible in the Live catalog.
    Civic: excluded from the public feed, pick, search and Plan (D3/D14).
    Archived: retired by the archive step, still reachable by saved/shared links. */
@@ -570,42 +569,15 @@
 .sbd-cockpit .ed-reorder-btn:hover:not(:disabled) { background: var(--paper); color: var(--pacific); }
 .sbd-cockpit .ed-reorder-btn:disabled { opacity: .3; }
 
-.sbd-cockpit .ed-field { display: flex; flex-direction: column; gap: 3px; font-size: var(--text-dense-13); color: var(--ink-2); }
-.sbd-cockpit .ed-field span { font-family: var(--font-mono); font-size: var(--text-dense-7); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
-.sbd-cockpit .ed-field span em { text-transform: none; font-style: italic; font-weight: 400; letter-spacing: 0; opacity: .8; }
-.sbd-cockpit .ed-field input, .sbd-cockpit .ed-field textarea, .sbd-cockpit .ed-search {
+.sbd-cockpit .ed-search {
   font-family: inherit; font-size: var(--text-dense-19); color: var(--ink); background: var(--plaster); border: 1px solid var(--line);
-  border-radius: var(--radius-sm); padding: 8px 10px; resize: vertical; min-height: 40px;
+  border-radius: var(--radius-sm); padding: 8px 10px; min-height: 38px;
 }
-.sbd-cockpit .ed-field input, .sbd-cockpit .ed-search { min-height: 38px; }
-.sbd-cockpit .ed-field input:focus-visible, .sbd-cockpit .ed-field textarea:focus-visible, .sbd-cockpit .ed-search:focus-visible {
+.sbd-cockpit .ed-search:focus-visible {
   outline: 3px solid var(--pacific); outline-offset: 1px;
 }
-.sbd-cockpit .ed-field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .sbd-cockpit .ed-hint { font-size: var(--text-dense-11); color: var(--ink-2); margin: 8px 0 0; }
 .sbd-cockpit .ed-select { font-family: var(--font-mono); font-size: var(--text-dense-14); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 6px 10px; background: var(--paper); }
-
-.sbd-cockpit .ed-image { display: flex; flex-direction: column; gap: 8px; }
-.sbd-cockpit .ed-image-current { width: 100%; height: 140px; border-radius: var(--radius-sm); overflow: hidden; background: linear-gradient(135deg, var(--plaster-2), var(--line)); display: flex; align-items: center; justify-content: center; }
-.sbd-cockpit .ed-image-current img { width: 100%; height: 100%; object-fit: cover; }
-.sbd-cockpit .ed-image-empty { font-family: var(--font-mono); font-size: var(--text-dense-8); color: var(--ink-2); text-transform: uppercase; letter-spacing: .08em; }
-.sbd-cockpit .ed-image-options { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; max-width: 420px; }
-/* S4, aligned 560->600 (3-column fallback triggers slightly earlier, more room per option). */
-@media (max-width: 600px) { .sbd-cockpit .ed-image-options { grid-template-columns: repeat(3, 1fr); max-width: none; } }
-.sbd-cockpit .ed-image-opt { padding: 0; border: 2px solid transparent; border-radius: var(--radius-sm); overflow: hidden; aspect-ratio: 1; width: 100%; background: none; }
-.sbd-cockpit .ed-image-opt:hover { border-color: var(--pacific); }
-.sbd-cockpit .ed-image-opt.ed-image-opt-active { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
-.sbd-cockpit .ed-image-opt img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.sbd-cockpit .ed-image-row { display: flex; gap: 8px; align-items: center; }
-.sbd-cockpit .ed-image-row input[type="url"] { flex: 1; font-size: var(--text-dense-15); padding: 7px 10px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--plaster); }
-.sbd-cockpit .ed-upload-btn { display: inline-flex; align-items: center; cursor: pointer; }
-.sbd-cockpit .ed-image-error { font-size: var(--text-dense-11); color: var(--sev-high); margin: 0; }
-.sbd-cockpit .ed-find-more {
-  align-self: flex-start; font-family: var(--font-mono); font-size: var(--text-dense-10); font-weight: 600; color: var(--pacific);
-  background: none; border: 1px dashed var(--line); border-radius: var(--radius-pill); padding: 6px 12px; min-height: 30px;
-}
-.sbd-cockpit .ed-find-more:hover:not(:disabled) { border-color: var(--pacific); background: var(--tint-pacific-06); }
-.sbd-cockpit .ed-find-more:disabled { opacity: .6; }
 
 .sbd-cockpit .ed-swap-heading { font-family: var(--font-mono); font-size: var(--text-dense-8); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); margin: 10px 0 6px; }
 .sbd-cockpit .ed-swap-empty { font-size: var(--text-dense-15); color: var(--ink-2); padding: 8px 0; }
@@ -613,14 +585,6 @@
 .sbd-cockpit .sbody .pickrow + .pickrow { margin-top: 8px; }
 .sbd-cockpit .pickrow { align-items: flex-start; }
 .sbd-cockpit .ed-swap-blurb { font-size: var(--text-dense-13); color: var(--ink-2); line-height: 1.4; margin-top: 4px; max-width: 46ch; }
-
-.sbd-cockpit .ed-ai-edit { display: flex; gap: 8px; align-items: center; margin-top: -2px; }
-.sbd-cockpit .ed-ai-edit-input {
-  flex: 1; font-family: inherit; font-size: var(--text-dense-14); color: var(--ink); background: var(--plaster);
-  border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 7px 10px; min-height: 34px;
-}
-.sbd-cockpit .ed-ai-edit-input:focus-visible { outline: 3px solid var(--pacific); outline-offset: 1px; }
-.sbd-cockpit .ed-ai-edit-input:disabled { opacity: .6; }
 
 .sbd-cockpit .ed-archive { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: var(--text-dense-16); }
 .sbd-cockpit .ed-archive th { text-align: left; font-family: var(--font-mono); font-size: var(--text-dense-8); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); padding: 8px 10px; border-bottom: 1px solid var(--line); }
@@ -696,53 +660,6 @@
 .sbd-cockpit .empty-note { font-size: var(--text-dense-14); color: var(--ink-2); padding: 6px 0; }
 .sbd-cockpit .empty-note a { color: var(--pacific); text-decoration: none; border-bottom: 1px dotted var(--pacific); }
 .sbd-cockpit .ed-archive-subject { max-width: 320px; }
-
-/* S6/D4, save-all dirty rollup (mockup r3) */
-.sbd-cockpit .ed-dirtydot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); flex: none; }
-.sbd-cockpit .ed-savebar { position: sticky; bottom: 0; z-index: 20; display: flex; align-items: center; gap: 14px; background: var(--ink); color: var(--paper); padding: 12px 20px; border-radius: var(--radius-md); margin: 8px 0 20px; box-shadow: var(--shadow-sheet); flex-wrap: wrap; }
-.sbd-cockpit .ed-savebar-who { font-size: var(--text-dense-17); }
-.sbd-cockpit .ed-savebar-who b { color: var(--gold); }
-.sbd-cockpit .ed-discard { background: none; border: 1.5px solid var(--tint-paper-35); color: var(--paper); border-radius: var(--radius-pill); min-height: 38px; padding: 0 16px; font-size: var(--text-dense-17); font-weight: 600; }
-.sbd-cockpit .ed-discard:hover { background: var(--tint-paper-08); }
-.sbd-cockpit .ed-saveall { background: var(--gold); border: none; color: var(--ink); border-radius: var(--radius-pill); min-height: 38px; padding: 0 18px; font-size: var(--text-dense-17); font-weight: 700; }
-.sbd-cockpit .ed-saveall:hover { background: var(--gold-text); color: var(--paper); }
-
-/* ============ IMAGES DESK (Images tab, 2026-07-11) ============ */
-/* S7/D5, resumable bulk run banner (mockup r3) */
-.sbd-cockpit .resume { display: flex; gap: 12px; align-items: center; background: var(--tint-gold-16); border: 1px solid var(--gold); border-radius: var(--radius-md); padding: 12px 16px; margin-bottom: 18px; flex-wrap: wrap; }
-.sbd-cockpit .resume p { font-size: var(--text-dense-17); color: var(--ink); margin: 0; }
-.sbd-cockpit .resume .mono { font-family: var(--font-mono); }
-.sbd-cockpit .resume .rb { background: var(--gold); border: none; color: var(--ink); font-weight: 700; border-radius: var(--radius-pill); min-height: 36px; padding: 0 16px; font-size: var(--text-dense-17); }
-.sbd-cockpit .resume .rb:hover:not(:disabled) { background: var(--gold-text); color: var(--paper); }
-.sbd-cockpit .resume .rb:disabled { opacity: .5; }
-
-/* current photo-state pill (motif / placeholder / no image) */
-.sbd-cockpit .idk-now { flex: none; align-self: flex-start; font-family: var(--font-mono); font-size: var(--text-dense-2); letter-spacing: .06em; text-transform: uppercase; background: var(--plaster-2); color: var(--ink-2); border-radius: var(--radius-pill); padding: 4px 9px; margin-top: 3px; white-space: nowrap; }
-
-/* venue suggestion / attachment line */
-.sbd-cockpit .idk-venue { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; font-size: var(--text-dense-16); background: var(--plaster); border: 1px dashed var(--line); border-radius: var(--radius-sm); padding: 8px 12px; }
-.sbd-cockpit .idk-venue b { color: var(--pacific); }
-.sbd-cockpit .idk-venue.is-attached { border-style: solid; }
-.sbd-cockpit .idk-venue .pm { font-family: var(--font-mono); font-size: var(--text-dense-9); color: var(--ink-2); }
-.sbd-cockpit .idk-venue-btns { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
-.sbd-cockpit .idk-warn { color: var(--sev-high); font-size: var(--text-dense-13); }
-
-/* candidate mini-strip, click to select, gold ring on the selected pick */
-.sbd-cockpit .idk-opts { display: flex; gap: 6px; flex-wrap: wrap; }
-.sbd-cockpit .idk-opt { padding: 0; border: 2px solid transparent; border-radius: var(--radius-sm); overflow: hidden; width: 56px; height: 56px; background: var(--plaster-2); flex: none; }
-.sbd-cockpit .idk-opt:hover { border-color: var(--pacific); }
-.sbd-cockpit .idk-opt.is-sel { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
-.sbd-cockpit .idk-opt img { width: 100%; height: 100%; object-fit: cover; display: block; }
-
-/* "Assigned this session" strip, eyeball + one-click revert */
-.sbd-cockpit .idk-strip { margin-bottom: 16px; }
-.sbd-cockpit .idk-striplist { max-height: 240px; overflow-y: auto; }
-.sbd-cockpit .idk-striprow { display: flex; align-items: center; gap: 12px; padding: 9px 16px; border-bottom: 1px solid var(--plaster-2); }
-.sbd-cockpit .idk-striprow:last-child { border-bottom: none; }
-.sbd-cockpit .idk-striprow .lthumb { width: 40px; height: 40px; }
-.sbd-cockpit .idk-thumb-venue { display: flex; align-items: center; justify-content: center; font-size: 1.1rem; }
-.sbd-cockpit .idk-striprow .lmain { flex: 1; min-width: 0; }
-.sbd-cockpit .idk-striprow .btn { flex: none; }
 
 /* S4, the "← Coverage" back-link, previously an identical inline style
    repeated in NeighborhoodSweepView/SourcesView/RecurringRhythmsView. */

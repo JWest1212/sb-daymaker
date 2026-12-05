@@ -5,9 +5,11 @@
 // trigger), so the files go through the Storage API here, and the database
 // rows go through docs/rebuild-dec-2026/ddl/wave-4-google-images-delete.sql.
 //
-// What goes: every file under edition-media/things-1200 (copied Google
-// photos) and the 4 unused email JPEGs at the top of edition-media/art/ that
-// Jim said yes to. Nothing under edition-media/art/s06/ is touched: that is
+// What goes: every file under edition-media/things-1200, things and sources
+// (copied Google photos, and the photos the old email pipeline copied from
+// Google, Pexels and Wikimedia; Jim said yes to the last two on December 5,
+// knowing pictures in emails sent before Wave 5 go blank), and the 4 unused
+// email JPEGs at the top of edition-media/art/ that Jim said yes to. Nothing under edition-media/art/s06/ is touched: that is
 // where the edition email keeps its own S06 art (lib/edition/art.ts).
 //
 // Run by hand from GitHub Actions: nightly-ingest, Run workflow, "stored
@@ -17,7 +19,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 export const PHOTO_BUCKET = 'edition-media';
-export const PHOTO_FOLDER = 'things-1200';
+export const PHOTO_FOLDERS = ['things-1200', 'things', 'sources'] as const;
 export const UNUSED_EMAIL_JPEGS = [
   'art/acoustic-1-night-wide.jpg',
   'art/dance-1-night-square.jpg',
@@ -52,14 +54,18 @@ async function listFolder(sb: SupabaseClient, folder: string): Promise<string[]>
 export async function deleteStoredPhotos(
   sb: SupabaseClient,
   mode: StoredPhotosMode,
-): Promise<{ things1200: number; emailJpegs: number; deleted: number }> {
-  const things = (await listFolder(sb, PHOTO_FOLDER)).map((n) => `${PHOTO_FOLDER}/${n}`);
+): Promise<{ photos: number; emailJpegs: number; deleted: number }> {
+  const photos: string[] = [];
+  for (const folder of PHOTO_FOLDERS) {
+    const names = (await listFolder(sb, folder)).map((n) => `${folder}/${n}`);
+    console.log(`[stored-photos] ${PHOTO_BUCKET}/${folder}: ${names.length} file(s)`);
+    photos.push(...names);
+  }
   const jpegs = unusedEmailJpegsPresent(await listFolder(sb, 'art'));
-  console.log(`[stored-photos] ${PHOTO_BUCKET}/${PHOTO_FOLDER}: ${things.length} file(s)`);
   console.log(`[stored-photos] unused email JPEGs in ${PHOTO_BUCKET}/art: ${jpegs.length} (${jpegs.join(', ') || 'none'})`);
-  if (mode === 'dry-run') return { things1200: things.length, emailJpegs: jpegs.length, deleted: 0 };
+  if (mode === 'dry-run') return { photos: photos.length, emailJpegs: jpegs.length, deleted: 0 };
 
-  const all = [...things, ...jpegs];
+  const all = [...photos, ...jpegs];
   let deleted = 0;
   for (let i = 0; i < all.length; i += 100) {
     const batch = all.slice(i, i + 100);
@@ -67,7 +73,8 @@ export async function deleteStoredPhotos(
     if (error) throw new Error(`remove: ${error.message}`);
     deleted += (data ?? []).length;
   }
-  const left = (await listFolder(sb, PHOTO_FOLDER)).length + unusedEmailJpegsPresent(await listFolder(sb, 'art')).length;
+  let left = unusedEmailJpegsPresent(await listFolder(sb, 'art')).length;
+  for (const folder of PHOTO_FOLDERS) left += (await listFolder(sb, folder)).length;
   console.log(`[stored-photos] deleted ${deleted} file(s); ${left} left`);
-  return { things1200: things.length, emailJpegs: jpegs.length, deleted };
+  return { photos: photos.length, emailJpegs: jpegs.length, deleted };
 }

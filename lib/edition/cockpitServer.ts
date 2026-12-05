@@ -72,8 +72,7 @@ export async function loadEditionDraftDetail(sb: SupabaseClient, editionId: stri
   const [picksRes, candsRes] = await Promise.all([
     sb
       .from("edition_picks")
-      .select(`id, slot, position, thing_id, override_title, override_blurb, override_when,
-        override_neighborhood, override_local_note, override_image_url, cached_image_url, is_manual,
+      .select(`id, slot, position, thing_id, is_manual,
         things ( ${THING_SELECT} )`)
       .eq("edition_id", editionId)
       .order("slot")
@@ -94,13 +93,6 @@ export async function loadEditionDraftDetail(sb: SupabaseClient, editionId: stri
     position: r.position as number,
     thingId: r.thing_id as string,
     thing: toCockpitThing(r.things as unknown as ThingJoinRow),
-    override_title: r.override_title as string | null,
-    override_blurb: r.override_blurb as string | null,
-    override_when: r.override_when as string | null,
-    override_neighborhood: r.override_neighborhood as string | null,
-    override_local_note: r.override_local_note as string | null,
-    override_image_url: r.override_image_url as string | null,
-    cached_image_url: r.cached_image_url as string | null,
     is_manual: r.is_manual as boolean,
   }));
 
