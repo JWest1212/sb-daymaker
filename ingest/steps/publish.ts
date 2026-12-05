@@ -446,7 +446,10 @@ export async function rescueHeldThings(sb: SupabaseClient): Promise<number> {
   const { data: rows, error } = await sb
     .from('things')
     .select('id, data_confidence, source, happening_tier, starts_at')
-    .eq('status', 'draft');
+    .eq('status', 'draft')
+    // Rebuild Wave 7 (C6): an event Jim hid in the cockpit stays hidden until
+    // he shows it again. Only rows the nightly path held are rescued.
+    .is('hidden_at', null);
   if (error) throw new Error(`rescue read: ${error.message}`);
 
   const today = new Date().toISOString().slice(0, 10);
@@ -455,7 +458,7 @@ export async function rescueHeldThings(sb: SupabaseClient): Promise<number> {
     const sourceKey = sourceKeyOf((r.source as string) ?? undefined);
     const input = leftoverInputFor(r, sourceByKey.get(sourceKey));
     if (decideRescue(input) !== 'publish') continue;
-    const { error: upErr } = await sb.from('things').update({ status: 'published', last_confirmed: today }).eq('id', r.id).eq('status', 'draft');
+    const { error: upErr } = await sb.from('things').update({ status: 'published', last_confirmed: today }).eq('id', r.id).eq('status', 'draft').is('hidden_at', null);
     if (upErr) { console.log(`  [rescue] failed for ${r.id}: ${upErr.message}`); continue; }
     await sb.from('audit_log').insert({
       entity_type: 'thing', entity_id: r.id, action: 'auto_rescue', actor: 'rule',

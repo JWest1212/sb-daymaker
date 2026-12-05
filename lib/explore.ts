@@ -98,6 +98,9 @@ export function cascade(things: Thing[]): Thing[] {
         return a.day.localeCompare(b.day);
       }
 
+      // Rebuild Wave 7 (C6): Jim's pinned lead sits first in its day.
+      if (!!a.t.pinned_lead !== !!b.t.pinned_lead) return a.t.pinned_lead ? -1 : 1;
+
       // Negatives sink within their day (Tier-1) or tier section (Tier-2/3).
       const aNeg = a.t.editorial_weight < 0;
       const bNeg = b.t.editorial_weight < 0;
@@ -131,6 +134,7 @@ export function byDayThenScore<T extends Thing>(items: T[]): T[] {
         if (!b.day) return -1;
         return a.day.localeCompare(b.day);
       }
+      if (!!a.t.pinned_lead !== !!b.t.pinned_lead) return a.t.pinned_lead ? -1 : 1;
       const aNeg = a.t.editorial_weight < 0;
       const bNeg = b.t.editorial_weight < 0;
       if (aNeg !== bNeg) return aNeg ? 1 : -1;

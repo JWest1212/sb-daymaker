@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 export default async function AdminMfaPage() {
   const { decision } = await getAdminAccess();
   if (decision === "anonymous") redirect("/admin/login");
-  if (decision === "ok") redirect("/admin/today");
+  if (decision === "ok") redirect("/admin");
   if (decision === "forbidden") {
     return (
       <div className="loginstage">

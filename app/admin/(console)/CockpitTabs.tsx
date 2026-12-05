@@ -6,7 +6,10 @@ import { usePathname } from "next/navigation";
 import { signOutOfCockpit } from "./actions";
 import type { ShellCounts } from "@/lib/todayServer";
 
+// Rebuild Wave 7: the one-screen cockpit is first. The tabs after it run
+// beside it for seven days, then go at Gate E.
 const TABS = [
+  { href: "/admin", label: "New cockpit" },
   { href: "/admin/today", label: "Today" },
   { href: "/admin/review", label: "Queue" },
   { href: "/admin/coverage", label: "Coverage" },
@@ -85,7 +88,7 @@ export function CockpitTabs({ counts }: { counts: ShellCounts }) {
       </div>
       <nav className="tabstrip" aria-label="Cockpit views">
         {TABS.map((t) => {
-          const selected = pathname === t.href || pathname.startsWith(t.href + "/");
+          const selected = pathname === t.href || (t.href !== "/admin" && pathname.startsWith(t.href + "/"));
           const badge = badgeFor(t.href, liveCounts);
           return (
             <Link

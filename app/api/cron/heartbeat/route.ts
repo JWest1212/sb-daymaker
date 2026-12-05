@@ -68,7 +68,7 @@ export async function GET(req: NextRequest) {
       lines: [
         `These sources normally return events but returned nothing (or failed) ${SILENT_NIGHTS} nights running:`,
         ...health.silent.map((s) => `· ${s.label}`),
-        "They stay switched on; nothing was paused. The cockpit's Coverage, Sources screen shows each one's last result.",
+        "They stay switched on; nothing was paused. The cockpit's Sources list shows each one's last result, with a Pause button.",
       ],
       detail: { sources: health.silent.map((s) => s.key) },
     });

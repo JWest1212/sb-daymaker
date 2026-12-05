@@ -5,10 +5,11 @@
 // contact/PII fields are accepted or stored (§8 PII boundary). Soft per-IP rate
 // limit (a server-side backstop; the client also throttles via localStorage).
 
-import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse, after, type NextRequest } from "next/server";
 import { getAdminSupabase } from "@/lib/supabaseAdmin";
 import { isFlagReason, FLAG_DETAIL_MAX } from "@/lib/flags";
 import { cleanText } from "@/lib/text/stripEmDash";
+import { alertVisitorFlag } from "@/lib/desk/flagAlert";
 
 export const dynamic = "force-dynamic";
 
@@ -57,5 +58,13 @@ export async function POST(req: NextRequest) {
     .from("content_flags")
     .insert({ thing_id, guide_id, reason, detail, status: "new" });
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  // Rebuild Wave 7 (C2): the first flag of the day is also an alert email.
+  after(async () => {
+    try {
+      await alertVisitorFlag(sb, { thing_id, guide_id, reason, detail });
+    } catch (e) {
+      console.error("[flags] alert failed", (e as Error).message);
+    }
+  });
   return NextResponse.json({ ok: true });
 }
